@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVOUCH // D1 Supplement Eligibility Screener</title>
+  <style>
+    :root {
+      --bg: #F4F3EE;
+      --ink: #111111;
+      --muted: #5C5B57;
+      --card: #FFFFFF;
+      --volt: #C8FF00;
+      --danger: #FF2E2E;
+      --warn: #FF8A00;
+      --safe: #00A859;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 60px;
+    }
+    .ticker {
+      background: var(--ink);
+      color: var(--volt);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 18px 0; }
+    .hero {
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .wordmark {
+      font-size: clamp(3rem, 8vw, 4.6rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+    }
+    .wordmark span {
+      background: var(--volt);
+      padding: 0 8px;
+      border: 2px solid var(--ink);
+    }
+    .hero-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      max-width: 310px;
+      color: var(--muted);
+    }
+    .gates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 2px solid var(--ink);
+      background: var(--card);
+      margin-bottom: 24px;
+    }
+    .gate { padding: 12px 14px; border-right: 2px solid var(--ink); }
+    .gate:last-child { border-right: none; }
+    .gate-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .gate-title {
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .panel {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      padding: 22px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 560px) {
+      .gates { grid-template-columns: 1fr; }
+      .gate { border-right: none; border-bottom: 2px solid var(--ink); }
+      .gate:last-child { border-bottom: none; }
+    }
+    label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%;
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+    }
+    textarea:focus {
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+    .cam-box {
+      border: 2px dashed var(--ink);
+      background: var(--bg);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: background 0.15s;
+    }
+    .cam-box:hover { background: var(--volt); }
+    .cam-box input { display: none; }
+    .cam-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; }
+    .cam-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .status-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .cta-btn {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--ink);
+      color: var(--volt);
+      border: 2px solid var(--ink);
+      padding: 15px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .cta-btn:hover {
+      background: var(--volt);
+      color: var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .report {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0px var(--ink);
+      overflow: hidden;
+    }
+    .stamp-bar {
+      padding: 14px 20px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .GOLD_CERTIFIED { background: var(--safe); color: #FFFFFF; }
+    .LABEL_SCREENED_UNVERIFIED_BATCH { background: var(--volt); color: var(--ink); }
+    .CAUTION_REVIEW { background: var(--warn); color: var(--ink); }
+    .HIGH_RISK_BANNED { background: var(--danger); color: #FFFFFF; }
+    .report-body { padding: 20px; }
+    .prod-head { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; text-transform: uppercase; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 560px) { .metrics { grid-template-columns: 1fr; } }
+    .metric { border: 2px solid var(--ink); padding: 10px 12px; background: var(--bg); }
+    .metric-k {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .metric-v { font-weight: 700; font-size: 0.98rem; margin-top: 3px; }
+    .flag-box {
+      border: 2px solid var(--ink);
+      background: #FFF5F5;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .swaps-wrap { border-top: 2px solid var(--ink); padding-top: 16px; margin-top: 16px; }
+    .swaps-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .swap-item {
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .swap-pill {
+      background: var(--safe);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+    .footer-note {
+      margin-top: 28px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ticker">
+    <span>AVOUCH // ELIGIBILITY TELEMETRY</span>
+    <span>NCAA BYLAW 31.2.3 SCREEN</span>
+  </div>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="wordmark">AVOUCH<span>.</span></div>
+      <div class="hero-tag">
+        Verify third-party batch testing, stimulant load, and banned aliases before it enters your system.
+      </div>
+    </header>
+
+    <div class="gates">
+      <div class="gate">
+        <div class="gate-num">GATE 01</div>
+        <div class="gate-title">NSF / BSCG / Informed</div>
+      </div>
+      <div class="gate">
+        <div class="gate-num">GATE 02</div>
+        <div class="gate-title">Stimulant &amp; Blend Audit</div>
+      </div>
+      <div class="gate">
+        <div class="gate-num">GATE 03</div>
+        <div class="gate-title">NCAA Banned Aliases</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <input id="brandInput" type="hidden" />
+      <input id="productInput" type="hidden" />
+
+      <label>Step 1 // Front of Tub</label>
+      <label class="cam-box">
+        <input type="file" id="frontPhoto" accept="image/*" capture="environment" onchange="scanFrontLabel()" />
+        <div class="cam-title">+ Snap Front of Tub</div>
+        <div class="cam-sub">Auto-matches against NSF &amp; BSCG certified registry</div>
+      </label>
+      <div id="frontStatus" class="status-line"></div>
+
+      <label>Step 2 // Ingredient Label</label>
+      <label class="cam-box">
+        <input type="file" id="labelPhoto" accept="image/*" capture="environment" onchange="runBrowserOCR()" />
+        <div class="cam-title">+ Snap Supplement Facts &amp; Ingredients</div>
+        <div class="cam-sub">Extracts panel text for banned alias &amp; stimulant check</div>
+      </label>
+      <div id="ocrStatus" class="status-line"></div>
+      <textarea id="ingredientsBox" rows="4" placeholder="Extracted ingredient label appears here (or paste directly)..."></textarea>
+
+      <button class="cta-btn" onclick="screenTub()">RUN COMPLIANCE AUDIT</button>
+    </div>
+
+    <div id="resultBox"></div>
+
+    <div class="footer-note">
+      INFORMATIONAL SCREENING ONLY. THE NCAA DOES NOT ENDORSE OR APPROVE DIETARY SUPPLEMENTS. ALWAYS CLEAR SUPPLEMENTS WITH YOUR TEAM ATHLETIC TRAINER.
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
