@@ -3,305 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AVOUCH // D1 Supplement Eligibility Screener</title>
+  <title>Avouch — Supplement Label Checker</title>
   <style>
     :root {
-      --bg: #F4F3EE;
-      --ink: #111111;
-      --muted: #5C5B57;
-      --card: #FFFFFF;
-      --volt: #C8FF00;
-      --danger: #FF2E2E;
-      --warn: #FF8A00;
-      --safe: #00A859;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --red: #dc2626;
+      --red-bg: #450a0a;
+      --yellow: #d97706;
+      --yellow-bg: #451a03;
+      --border: #334155;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.45;
-      padding-bottom: 60px;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .container { max-width: 480px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    label.upload-btn {
+      display: block; width: 100%; padding: 14px; margin-bottom: 10px;
+      border: 2px dashed var(--border); border-radius: 10px; text-align: center;
+      cursor: pointer; font-weight: 600; color: var(--text); background: rgba(255,255,255,0.03);
     }
-    .ticker {
-      background: var(--ink);
-      color: var(--volt);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 8px 16px;
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--ink);
+    label.upload-btn.ready { border-color: #22c55e; color: #86efac; }
+    input[type="file"] { display: none; }
+    button.primary {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: var(--accent); color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer;
     }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 18px 0; }
-    .hero {
-      border-bottom: 3px solid var(--ink);
-      padding-bottom: 20px;
-      margin-bottom: 28px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .verdict { border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .verdict.RED { background: var(--red-bg); border: 2px solid var(--red); }
+    .verdict.YELLOW { background: var(--yellow-bg); border: 2px solid var(--yellow); }
+    .verdict h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .verdict p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+    .pill {
+      display: inline-block; padding: 4px 10px; margin: 6px 4px 0 0;
+      border-radius: 999px; background: #991b1b; color: #fecaca; font-size: 0.82rem; font-weight: 600;
     }
-    .wordmark {
-      font-size: clamp(3rem, 8vw, 4.6rem);
-      font-weight: 900;
-      line-height: 0.9;
-      letter-spacing: -0.03em;
+    .btn-link {
+      display: block; width: 100%; padding: 12px; margin-top: 8px;
+      text-align: center; text-decoration: none; border-radius: 10px;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
+      color: var(--text); background: rgba(255,255,255,0.05);
     }
-    .wordmark span {
-      background: var(--volt);
-      padding: 0 8px;
-      border: 2px solid var(--ink);
+    .btn-link.trainer { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .notice {
+      background: rgba(217, 119, 6, 0.15); border-left: 3px solid var(--yellow);
+      padding: 10px 12px; font-size: 0.86rem; margin-top: 10px; border-radius: 6px;
     }
-    .hero-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      max-width: 310px;
-      color: var(--muted);
-    }
-    .gates {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border: 2px solid var(--ink);
-      background: var(--card);
-      margin-bottom: 24px;
-    }
-    .gate { padding: 12px 14px; border-right: 2px solid var(--ink); }
-    .gate:last-child { border-right: none; }
-    .gate-num {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .gate-title {
-      font-weight: 800;
-      font-size: 0.86rem;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
-    .panel {
-      background: var(--card);
-      border: 2px solid var(--ink);
-      box-shadow: 6px 6px 0px var(--ink);
-      padding: 22px;
-      margin-bottom: 28px;
-    }
-    @media (max-width: 560px) {
-      .gates { grid-template-columns: 1fr; }
-      .gate { border-right: none; border-bottom: 2px solid var(--ink); }
-      .gate:last-child { border-bottom: none; }
-    }
-    label {
-      display: block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-    textarea {
-      width: 100%;
-      border: 2px solid var(--ink);
-      background: var(--bg);
-      padding: 11px 12px;
-      font-family: inherit;
-      font-size: 0.98rem;
-      font-weight: 500;
-      color: var(--ink);
-      outline: none;
-    }
-    textarea:focus {
-      background: #FFFFFF;
-      box-shadow: 3px 3px 0px var(--ink);
-    }
-    .cam-box {
-      border: 2px dashed var(--ink);
-      background: var(--bg);
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 14px;
-      transition: background 0.15s;
-    }
-    .cam-box:hover { background: var(--volt); }
-    .cam-box input { display: none; }
-    .cam-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; }
-    .cam-sub {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-    .status-line {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--ink);
-    }
-    .cta-btn {
-      width: 100%;
-      margin-top: 16px;
-      background: var(--ink);
-      color: var(--volt);
-      border: 2px solid var(--ink);
-      padding: 15px;
-      font-weight: 900;
-      font-size: 1.15rem;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-    }
-    .cta-btn:hover {
-      background: var(--volt);
-      color: var(--ink);
-      box-shadow: 4px 4px 0px var(--ink);
-    }
-    .report {
-      background: var(--card);
-      border: 2px solid var(--ink);
-      box-shadow: 6px 6px 0px var(--ink);
-      overflow: hidden;
-    }
-    .stamp-bar {
-      padding: 14px 20px;
-      font-weight: 900;
-      font-size: 1.25rem;
-      letter-spacing: 0.04em;
-      border-bottom: 2px solid var(--ink);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .GOLD_CERTIFIED { background: var(--safe); color: #FFFFFF; }
-    .LABEL_SCREENED_UNVERIFIED_BATCH { background: var(--volt); color: var(--ink); }
-    .CAUTION_REVIEW { background: var(--warn); color: var(--ink); }
-    .HIGH_RISK_BANNED { background: var(--danger); color: #FFFFFF; }
-    .report-body { padding: 20px; }
-    .prod-head { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; text-transform: uppercase; }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 560px) { .metrics { grid-template-columns: 1fr; } }
-    .metric { border: 2px solid var(--ink); padding: 10px 12px; background: var(--bg); }
-    .metric-k {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .metric-v { font-weight: 700; font-size: 0.98rem; margin-top: 3px; }
-    .flag-box {
-      border: 2px solid var(--ink);
-      background: #FFF5F5;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-    .swaps-wrap { border-top: 2px solid var(--ink); padding-top: 16px; margin-top: 16px; }
-    .swaps-title {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-    .swap-item {
-      border: 2px solid var(--ink);
-      background: var(--bg);
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .swap-pill {
-      background: var(--safe);
-      color: #fff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      white-space: nowrap;
-    }
-    .footer-note {
-      margin-top: 28px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-align: center;
+    .legal { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-top: 14px; }
+    .hidden { display: none; }
+    #rawText {
+      width: 100%; min-height: 70px; background: #0f172a; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 0.8rem; margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="ticker">
-    <span>AVOUCH // ELIGIBILITY TELEMETRY</span>
-    <span>NCAA BYLAW 31.2.3 SCREEN</span>
-  </div>
+  <div class="container">
+    <h1>Avouch</h1>
+    <p class="sub">Free NCAA / UIL supplement label check. No app download or login.</p>
 
-  <div class="wrap">
-    <header class="hero">
-      <div class="wordmark">AVOUCH<span>.</span></div>
-      <div class="hero-tag">
-        Verify third-party batch testing, stimulant load, and banned aliases before it enters your system.
-      </div>
-    </header>
+    <div class="card">
+      <label class="upload-btn" id="frontLabel">
+        1. Tap to photograph Front of Tub
+        <input type="file" id="frontInput" accept="image/*" capture="environment" />
+      </label>
 
-    <div class="gates">
-      <div class="gate">
-        <div class="gate-num">GATE 01</div>
-        <div class="gate-title">NSF / BSCG / Informed</div>
+      <label class="upload-btn" id="ingLabel">
+        2. Tap to photograph Ingredient List
+        <input type="file" id="ingInput" accept="image/*" capture="environment" />
+      </label>
+
+      <button class="primary" id="scanBtn">Check Supplement</button>
+    </div>
+
+    <div id="resultArea" class="hidden">
+      <div id="verdictBox" class="verdict">
+        <h2 id="verdictTitle"></h2>
+        <p id="verdictSummary"></p>
+        <div id="flaggedList"></div>
+        <div id="propBlendWarn" class="notice hidden">
+          This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer.
+        </div>
       </div>
-      <div class="gate">
-        <div class="gate-num">GATE 02</div>
-        <div class="gate-title">Stimulant &amp; Blend Audit</div>
-      </div>
-      <div class="gate">
-        <div class="gate-num">GATE 03</div>
-        <div class="gate-title">NCAA Banned Aliases</div>
+
+      <div class="card">
+        <div style="font-weight: 700; margin-bottom: 4px;">Detected Product</div>
+        <div id="productName" style="color: var(--muted); font-size: 0.92rem; margin-bottom: 10px;"></div>
+
+        <div style="font-weight: 600; font-size: 0.9rem; margin-top: 8px;">Check Official Certifier Registries</div>
+        <a id="nsfLink" class="btn-link" target="_blank" rel="noopener">Search NSF Certified for Sport</a>
+        <a id="bscgLink" class="btn-link" target="_blank" rel="noopener">Search BSCG Certified Drug Free</a>
+        <a id="informedLink" class="btn-link" target="_blank" rel="noopener">Search Informed Sport</a>
+
+        <a id="trainerLink" class="btn-link trainer" href="#">Ask my trainer</a>
+        <a class="btn-link" href="https://www.drugfreesport.com/education/axis/" target="_blank" rel="noopener">
+          Check NCAA rules on AXIS. Create a free account and use your division's code.
+        </a>
+
+        <details style="margin-top: 12px;">
+          <summary style="font-size: 0.82rem; color: var(--muted); cursor: pointer;">Confirm scanned ingredient text</summary>
+          <textarea id="rawText" readonly></textarea>
+        </details>
       </div>
     </div>
 
-    <div class="panel">
-      <input id="brandInput" type="hidden" />
-      <input id="productInput" type="hidden" />
-
-      <label>Step 1 // Front of Tub</label>
-      <label class="cam-box">
-        <input type="file" id="frontPhoto" accept="image/*" capture="environment" onchange="scanFrontLabel()" />
-        <div class="cam-title">+ Snap Front of Tub</div>
-        <div class="cam-sub">Auto-matches against NSF &amp; BSCG certified registry</div>
-      </label>
-      <div id="frontStatus" class="status-line"></div>
-
-      <label>Step 2 // Ingredient Label</label>
-      <label class="cam-box">
-        <input type="file" id="labelPhoto" accept="image/*" capture="environment" onchange="runBrowserOCR()" />
-        <div class="cam-title">+ Snap Supplement Facts &amp; Ingredients</div>
-        <div class="cam-sub">Extracts panel text for banned alias &amp; stimulant check</div>
-      </label>
-      <div id="ocrStatus" class="status-line"></div>
-      <textarea id="ingredientsBox" rows="4" placeholder="Extracted ingredient label appears here (or paste directly)..."></textarea>
-
-      <button class="cta-btn" onclick="screenTub()">RUN COMPLIANCE AUDIT</button>
-    </div>
-
-    <div id="resultBox"></div>
-
-    <div class="footer-note">
-      INFORMATIONAL SCREENING ONLY. THE NCAA DOES NOT ENDORSE OR APPROVE DIETARY SUPPLEMENTS. ALWAYS CLEAR SUPPLEMENTS WITH YOUR TEAM ATHLETIC TRAINER.
+    <div class="legal">
+      Not affiliated with or endorsed by NSF, Informed Sport, or BSCG.<br />
+      No food or supplement is guaranteed. Check with your athletic trainer.
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script>
+    const frontInput = document.getElementById("frontInput");
+    const ingInput = document.getElementById("ingInput");
+    const frontLabel = document.getElementById("frontLabel");
+    const ingLabel = document.getElementById("ingLabel");
+    const scanBtn = document.getElementById("scanBtn");
+    const resultArea = document.getElementById("resultArea");
+
+    frontInput.addEventListener("change", () => {
+      if (frontInput.files[0]) {
+        frontLabel.textContent = "1. Front of Tub ready (" + frontInput.files[0].name + ")";
+        frontLabel.classList.add("ready");
+      }
+    });
+
+    ingInput.addEventListener("change", () => {
+      if (ingInput.files[0]) {
+        ingLabel.textContent = "2. Ingredient List ready (" + ingInput.files[0].name + ")";
+        ingLabel.classList.add("ready");
+      }
+    });
+
+    scanBtn.addEventListener("click", async () => {
+      if (!frontInput.files[0] && !ingInput.files[0]) {
+        alert("Please take or upload at least the Ingredient List photo.");
+        return;
+      }
+
+      scanBtn.disabled = true;
+      scanBtn.textContent = "Scanning label...";
+      resultArea.classList.add("hidden");
+
+      const formData = new FormData();
+      if (frontInput.files[0]) formData.append("front", frontInput.files[0]);
+      if (ingInput.files[0]) formData.append("ingredients", ingInput.files[0]);
+
+      try {
+        const res = await fetch("/scan", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Scan failed");
+
+        const verdictBox = document.getElementById("verdictBox");
+        verdictBox.className = "verdict " + data.status;
+        document.getElementById("verdictTitle").textContent = data.verdict;
+        document.getElementById("verdictSummary").textContent = data.summary;
+        document.getElementById("productName").textContent = data.product_name;
+
+        const flaggedList = document.getElementById("flaggedList");
+        flaggedList.innerHTML = "";
+        (data.flagged_ingredients || []).forEach(item => {
+          const span = document.createElement("span");
+          span.className = "pill";
+          span.textContent = item;
+          flaggedList.appendChild(span);
+        });
+
+        const propWarn = document.getElementById("propBlendWarn");
+        if (data.proprietary_blend) propWarn.classList.remove("hidden");
+        else propWarn.classList.add("hidden");
+
+        document.getElementById("nsfLink").href = data.certifier_links.nsf;
+        document.getElementById("bscgLink").href = data.certifier_links.bscg;
+        document.getElementById("informedLink").href = data.certifier_links.informed_sport;
+
+        const flaggedText = (data.flagged_ingredients || []).length
+          ? data.flagged_ingredients.join(", ")
+          : "None detected";
+        const mailSubject = encodeURIComponent("Supplement check: " + data.product_name);
+        const mailBody = encodeURIComponent(
+          "Hi,\n\nI scanned " + data.product_name + " on Avouch.\n" +
+          "Result: " + data.verdict + "\n" +
+          "Flagged terms: " + flaggedText + "\n\n" +
+          "Is this safe for me to take?"
+        );
+        document.getElementById("trainerLink").href = `mailto:?subject=${mailSubject}&body=${mailBody}`;
+
+        document.getElementById("rawText").value = data.extracted_ingredients || "(No text detected — try a clearer photo with less glare.)";
+        resultArea.classList.remove("hidden");
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.textContent = "Check Supplement";
+      }
+    });
+  </script>
 </body>
 </html>

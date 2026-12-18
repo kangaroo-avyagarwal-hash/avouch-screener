@@ -1,5 +1,4 @@
-fastapi
-uvicorn
-python-multipart
-easyocr
-pydantic
+flask
+flask-cors
+requests
+gunicorn
