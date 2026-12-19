@@ -1,130 +1,168 @@
+import json
 import os
+import random
 import re
 import requests
-from urllib.parse import quote_plus
-from flask import Flask, request, jsonify, send_from_directory
-from flask_cors import CORS
+from flask import Flask, jsonify, request, send_from_directory
 
-app = Flask(__name__, static_folder="static", static_url_path="")
-CORS(app)
+app = Flask(__name__, static_folder="static")
 
-# Uses OCR.space free demo key if you don't set an OCR_SPACE_API_KEY env var on Render
-OCR_API_KEY = os.environ.get("OCR_SPACE_API_KEY", "helloworld")
-OCR_URL = "https://api.ocr.space/parse/image"
+REGISTRY_PATH = "certified_registry.json"
+OCR_SPACE_API_KEY = os.environ.get("OCR_SPACE_API_KEY", "")
 
-# Common NCAA / UIL banned substances, stimulants, SARMs, and chemical aliases
+# Add or adjust banned keywords as needed
 BANNED_TERMS = [
-    "dmaa", "1,3-dimethylamylamine", "methylhexanamine", "geranamine",
-    "dmha", "2-aminoisoheptane", "octodrine", "juglans regia",
-    "dmba", "amp citrate", "1,3-dimethylbutylamine",
-    "ephedra", "ephedrine", "ma huang",
-    "synephrine", "bitter orange", "citrus aurantium",
-    "higenamine", "norcoclaurine", "nelumbo nucifera",
-    "hordenine", "yohimbine", "yohimbe", "rauwolscine",
-    "ostarine", "mk-2866", "enobosarm",
-    "ligandrol", "lgd-4033", "rad-140", "testolone",
-    "andarine", "s-4", "yk-11", "mk-677", "ibutamoren",
-    "cardarine", "gw-501516", "bpc-157", "tb-500",
-    "dehydroepiandrosterone", "dhea", "androstenedione",
-    "dinitrophenol", "dnp", "sibutramine"
+    "dmaa", "1,3-dimethylamylamine", "dmha", "2-aminoisoheptane",
+    "ephedrine", "ephedra", "synephrine", "yohimbine", "yohimbe",
+    "sarm", "ostarine", "ligandrol", "mk-2866", "lgd-4033",
+    "rad-140", "testolone", "yk-11", "andarine", "cardarine", "gw-501516",
+    "stenabolic", "sr9009", "ibutamoren", "mk-677", "higenamine",
+    "methylsynephrine", "oxilofrine", "b-phenethylamine", "bmpea",
+    "dehydroepiandrosterone", "dhea", "prohormone", "androstenedione",
+    "trestolone", "ment", "superdrol", "dmz", "tianeptine", "phenibut",
 ]
 
-def extract_text_from_file(file_storage):
-    """Send image to OCR.space and return extracted text."""
-    try:
-        file_bytes = file_storage.read()
-        if not file_bytes:
-            return ""
-        payload = {
-            "apikey": OCR_API_KEY,
+
+def load_registry():
+    if os.path.exists(REGISTRY_PATH):
+        with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+
+REGISTRY = load_registry()
+
+
+def clean_text(text):
+    """Lowercases text, strips symbols (®, ™, punctuation), and collapses spaces."""
+    if not text:
+        return ""
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9\s]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def ocr_image(file_storage):
+    """Sends an uploaded image to OCR.space and returns extracted text."""
+    if not OCR_SPACE_API_KEY:
+        raise RuntimeError("OCR_SPACE_API_KEY environment variable is not set.")
+
+    response = requests.post(
+        "https://api.ocr.space/parse/image",
+        files={"file": (file_storage.filename, file_storage.read(), file_storage.mimetype)},
+        data={
+            "apikey": OCR_SPACE_API_KEY,
             "language": "eng",
             "isOverlayRequired": False,
-            "OCREngine": 2,  # Engine 2 handles stylized fonts & labels much better
-        }
-        files = {
-            "file": (file_storage.filename or "label.jpg", file_bytes, file_storage.mimetype or "image/jpeg")
-        }
-        resp = requests.post(OCR_URL, data=payload, files=files, timeout=20)
-        data = resp.json()
-        parsed = data.get("ParsedResults")
-        if parsed and len(parsed) > 0:
-            return parsed[0].get("ParsedText", "").strip()
-        return ""
-    except Exception:
-        return ""
+            "OCREngine": 2,
+        },
+        timeout=30,
+    )
+    response.raise_for_status()
+    data = response.json()
 
-def guess_product_name(front_text):
-    """Pick a clean product name guess from the first non-empty lines of the front photo."""
-    if not front_text:
-        return "Unknown Supplement"
-    lines = [re.sub(r"\s+", " ", ln).strip() for ln in front_text.splitlines()]
-    lines = [ln for ln in lines if len(ln) >= 3]
-    if not lines:
-        return "Unknown Supplement"
-    return " ".join(lines[:2])[:80]
+    if data.get("IsErroredOnProcessing"):
+        error_msg = data.get("ErrorMessage") or ["Unknown OCR error"]
+        raise RuntimeError("; ".join(error_msg) if isinstance(error_msg, list) else str(error_msg))
+
+    parsed = data.get("ParsedResults") or []
+    return "\n".join(item.get("ParsedText", "") for item in parsed).strip()
+
+
+def find_banned_terms(text):
+    cleaned = clean_text(text)
+    found = []
+    for term in BANNED_TERMS:
+        clean_term = clean_text(term)
+        if clean_term and re.search(rf"\b{re.escape(clean_term)}\b", cleaned):
+            found.append(term)
+    return found
+
+
+def check_registry(front_text, registry):
+    """Matches OCR text against registry brand/product_name ignoring symbols and casing."""
+    cleaned_ocr = clean_text(front_text)
+    if not cleaned_ocr:
+        return None
+
+    for item in registry:
+        brand = clean_text(item.get("brand", ""))
+        product = clean_text(item.get("product_name", ""))
+        full_name = f"{brand} {product}".strip()
+
+        if product and (product in cleaned_ocr or (full_name and full_name in cleaned_ocr)):
+            return item
+    return None
+
+
+def get_random_alternatives(registry, keyword="pre workout", count=3):
+    """Returns up to `count` random matching items instead of the first 3 alphabetically."""
+    matches = [
+        item for item in registry
+        if keyword in clean_text(item.get("product_name", ""))
+    ]
+    if not matches:
+        matches = registry
+    if not matches:
+        return []
+    return random.sample(matches, min(count, len(matches)))
+
 
 @app.route("/")
-def serve_index():
+def index():
     return send_from_directory(app.static_folder, "index.html")
 
-@app.route("/health")
-def health():
-    return jsonify({"status": "ok"})
 
 @app.route("/scan", methods=["POST"])
-def scan_supplement():
-    front_img = request.files.get("front")
-    ing_img = request.files.get("ingredients")
+def scan():
+    front_file = request.files.get("front")
+    ingredients_file = request.files.get("ingredients")
 
-    if not ing_img and not front_img:
-        return jsonify({"error": "Please upload both photos (front of tub and ingredient list)."}), 400
+    if not front_file or not ingredients_file:
+        return jsonify({"error": "Both front label and ingredients photos are required."}), 400
 
-    front_text = extract_text_from_file(front_img) if front_img else ""
-    ing_text = extract_text_from_file(ing_img) if ing_img else ""
+    try:
+        front_text = ocr_image(front_file)
+        ingredients_text = ocr_image(ingredients_file)
+    except Exception as e:
+        return jsonify({"error": f"OCR failed: {str(e)}"}), 500
 
-    combined_lower = (ing_text + "\n" + front_text).lower()
-
-    # Check banned terms using word-boundary-safe matching for short acronyms
-    flagged = []
-    for term in BANNED_TERMS:
-        if len(term) <= 4:
-            if re.search(rf"\b{re.escape(term)}\b", combined_lower):
-                flagged.append(term.upper())
-        else:
-            if term in combined_lower:
-                flagged.append(term.title())
-
-    has_proprietary_blend = "proprietary blend" in combined_lower
-
-    product_name = guess_product_name(front_text)
-    query = quote_plus(f'"{product_name}"')
-
-    certifier_links = {
-        "nsf": f"https://www.google.com/search?q=site:nsfsport.com+{query}",
-        "bscg": f"https://www.google.com/search?q=site:bscg.org+{query}",
-        "informed_sport": f"https://www.google.com/search?q=site:informed-sport.com+{query}",
-    }
+    flagged = find_banned_terms(ingredients_text)
+    cert_match = check_registry(front_text, REGISTRY)
 
     if flagged:
         status = "RED"
-        verdict = "Banned ingredient found"
-        summary = "Flagged potential banned or risky substance(s) on this label. Do not take this product before checking with your athletic trainer."
+        headline = "FLAGGED TERMS DETECTED"
+        message = f"Found potential banned term(s): {', '.join(flagged)}. Do not use without verifying."
+        alternatives = get_random_alternatives(REGISTRY, keyword="pre workout", count=3)
+    elif cert_match:
+        status = "GREEN"
+        headline = "CERTIFIED PRODUCT FOUND"
+        message = (
+            f"Matched {cert_match.get('brand', '')} — {cert_match.get('product_name', '')} "
+            f"({cert_match.get('cert', 'Certified')}). No banned terms detected."
+        )
+        alternatives = []
     else:
         status = "YELLOW"
-        verdict = "Not verified, ask your trainer"
-        summary = "No banned terms from our list were detected, but uncertified supplements still carry contamination risk. Verify certification below."
+        headline = "NO FLAGGED TERMS — NOT FOUND IN CERTIFIED REGISTRY"
+        message = (
+            "No banned keywords were detected, but this product could not be confirmed as "
+            "third-party certified. Verify manually below before using."
+        )
+        alternatives = get_random_alternatives(REGISTRY, keyword="pre workout", count=3)
 
     return jsonify({
         "status": status,
-        "verdict": verdict,
-        "summary": summary,
-        "product_name": product_name,
-        "flagged_ingredients": sorted(list(set(flagged))),
-        "proprietary_blend": has_proprietary_blend,
-        "extracted_ingredients": ing_text[:1000],
-        "certifier_links": certifier_links
+        "headline": headline,
+        "message": message,
+        "flagged_terms": flagged,
+        "certified_match": cert_match,
+        "alternatives": alternatives,
+        "front_text": front_text,
+        "ingredients_text": ingredients_text,
     })
 
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(debug=True, port=int(os.environ.get("PORT", 5000)))
