@@ -1,106 +1,77 @@
+import os
 import json
-import re
-from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
 
-OUTPUT_FILE = "certified_registry.json"
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; AvouchScreenerSync/1.0)"
-}
-
-def scrape_nsf():
-    """Fetch NSF Certified for Sport listings including lot numbers (Product ID)."""
-    url = "https://info.nsf.org/Certified/bannedsub/listings.asp"
-    resp = requests.get(url, headers=HEADERS, timeout=30)
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
-
-    entries = []
-    for row in soup.find_all("tr"):
-        cols = [c.get_text(" ", strip=True) for c in row.find_all("td")]
-        # NSF table rows typically have: Trade Designation | Product ID (Lots) | Form | Serving Size
-        if len(cols) >= 2 and cols[0] and cols[1]:
-            name = re.sub(r"\s+", " ", cols[0]).strip()
-            lots_raw = re.sub(r"\s+", " ", cols[1]).strip()
-
-            # Skip header rows or category separator rows
-            if name.lower() in ("trade designation", "product") or "/" in name and len(cols[1]) == 0:
-                continue
-
-            if lots_raw.lower() == "all":
-                lots = ["ALL"]
-            else:
-                lots = [lt.strip().upper() for lt in re.split(r"[\s,;]+", lots_raw) if len(lt.strip()) >= 3]
-
-            entries.append({
-                "source": "NSF",
-                "product": name,
-                "brand": "",
-                "lots": lots
-            })
-    return entries
+REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json")
+BSCG_URL = "https://www.bscg.org/certified-drug-free-products/"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SupplementScreener/1.0)"}
 
 def scrape_bscg():
-    """Fetch BSCG Certified Drug Free database entries."""
-    url = "https://www.bscg.org/get-certified"
-    resp = requests.get(url, headers=HEADERS, timeout=30)
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
-
     entries = []
-    for row in soup.find_all("tr"):
-        cols = [c.get_text(" ", strip=True) for c in row.find_all("td")]
-        # Typical BSCG columns: Company | Product | Lot Number | Type | Date ...
-        if len(cols) >= 3 and cols[1]:
-            brand = re.sub(r"\s+", " ", cols[0]).strip()
-            product = re.sub(r"\s+", " ", cols[1]).strip()
-            lot = re.sub(r"\s+", " ", cols[2]).strip().upper()
-
-            if product.lower() in ("product name", "product"):
-                continue
-
-            entries.append({
-                "source": "BSCG",
-                "product": product,
-                "brand": brand,
-                "lots": [lot] if lot else []
-            })
+    try:
+        resp = requests.get(BSCG_URL, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for row in soup.select("table tr"):
+            cols = [c.get_text(" ", strip=True) for c in row.find_all("td")]
+            if len(cols) >= 3:
+                brand, product_name, lot = cols[0], cols[1], cols[2]
+                if brand and product_name:
+                    entries.append({
+                        "brand": brand,
+                        "product_name": product_name,
+                        "cert": "BSCG",
+                        "lots": [lot] if lot else [],
+                    })
+    except Exception as e:
+        print(f"[WARN] BSCG scrape failed: {e}")
     return entries
 
+def load_existing():
+    if not os.path.exists(REGISTRY_PATH):
+        return []
+    try:
+        with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
 def main():
-    nsf_items = []
-    bscg_items = []
+    existing = load_existing()
+    scraped = scrape_bscg()
 
-    try:
-        nsf_items = scrape_nsf()
-        print(f"NSF scraped: {len(nsf_items)} entries")
-    except Exception as e:
-        print(f"NSF scrape failed (skipping): {e}")
+    if not scraped:
+        print("[INFO] Scraper returned 0 entries (site may load dynamically via JS). Keeping existing registry untouched.")
+        return
 
-    try:
-        bscg_items = scrape_bscg()
-        print(f"BSCG scraped: {len(bscg_items)} entries")
-    except Exception as e:
-        print(f"BSCG scrape failed (skipping): {e}")
+    # Merge & deduplicate by (brand, product_name)
+    merged = {}
+    for item in existing + scraped:
+        brand = (item.get("brand") or "").strip()
+        product_name = (item.get("product_name") or item.get("product") or "").strip()
+        cert = (item.get("cert") or item.get("source") or "Certified").strip()
+        if not brand or not product_name:
+            continue
+        key = (brand.lower(), product_name.lower())
+        if key not in merged:
+            merged[key] = {
+                "brand": brand,
+                "product_name": product_name,
+                "cert": cert,
+                "lots": list(item.get("lots") or []),
+            }
+        else:
+            existing_lots = set(merged[key]["lots"])
+            for lot in item.get("lots") or []:
+                if lot and lot not in existing_lots:
+                    merged[key]["lots"].append(lot)
+                    existing_lots.add(lot)
 
-    # Safety guard: don't overwrite a good registry with an empty scrape
-    if not nsf_items and not bscg_items:
-        raise RuntimeError("Both scrapers returned 0 entries; keeping previous registry.")
-
-    registry = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "counts": {
-            "nsf": len(nsf_items),
-            "bscg": len(bscg_items),
-        },
-        "items": nsf_items + bscg_items
-    }
-
-    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(registry, f, indent=2)
-
-    print(f"Saved {len(registry['items'])} total items to {OUTPUT_FILE}")
+    output = sorted(merged.values(), key=lambda x: (x["brand"].lower(), x["product_name"].lower()))
+    with open(REGISTRY_PATH, "w", encoding="utf-8") as f:
+        json.dump(output, f, indent=2)
+    print(f"[OK] Saved {len(output)} certified products to {REGISTRY_PATH}.")
 
 if __name__ == "__main__":
     main()

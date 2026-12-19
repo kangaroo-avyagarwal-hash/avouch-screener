@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avouch — Supplement Label Checker</title>
+  <title>CleanLabel — Supplement Screener</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -11,197 +11,186 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --red: #dc2626;
-      --red-bg: #450a0a;
-      --yellow: #d97706;
-      --yellow-bg: #451a03;
-      --border: #334155;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 480px; margin: 0 auto; }
-    h1 { font-size: 1.6rem; margin: 8px 0 4px; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    label.upload-btn {
-      display: block; width: 100%; padding: 14px; margin-bottom: 10px;
-      border: 2px dashed var(--border); border-radius: 10px; text-align: center;
-      cursor: pointer; font-weight: 600; color: var(--text); background: rgba(255,255,255,0.03);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
     }
-    label.upload-btn.ready { border-color: #22c55e; color: #86efac; }
-    input[type="file"] { display: none; }
-    button.primary {
-      width: 100%; padding: 14px; border: none; border-radius: 10px;
-      background: var(--accent); color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer;
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    p.sub { margin: 0 0 24px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
     }
-    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .verdict { border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .verdict.RED { background: var(--red-bg); border: 2px solid var(--red); }
-    .verdict.YELLOW { background: var(--yellow-bg); border: 2px solid var(--yellow); }
-    .verdict h2 { margin: 0 0 6px; font-size: 1.25rem; }
-    .verdict p { margin: 0; font-size: 0.92rem; line-height: 1.4; }
-    .pill {
-      display: inline-block; padding: 4px 10px; margin: 6px 4px 0 0;
-      border-radius: 999px; background: #991b1b; color: #fecaca; font-size: 0.82rem; font-weight: 600;
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 8px;
+      color: var(--text);
+      margin-bottom: 16px;
     }
-    .btn-link {
-      display: block; width: 100%; padding: 12px; margin-top: 8px;
-      text-align: center; text-decoration: none; border-radius: 10px;
-      font-weight: 600; font-size: 0.92rem; border: 1px solid var(--border);
-      color: var(--text); background: rgba(255,255,255,0.05);
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0f172a;
+      cursor: pointer;
     }
-    .btn-link.trainer { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
-    .notice {
-      background: rgba(217, 119, 6, 0.15); border-left: 3px solid var(--yellow);
-      padding: 10px 12px; font-size: 0.86rem; margin-top: 10px; border-radius: 6px;
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result { display: none; border-left: 6px solid var(--muted); }
+    .result.GREEN { display: block; border-color: var(--green); }
+    .result.YELLOW { display: block; border-color: var(--yellow); }
+    .result.RED { display: block; border-color: var(--red); }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
     }
-    .legal { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-top: 14px; }
-    .hidden { display: none; }
-    #rawText {
-      width: 100%; min-height: 70px; background: #0f172a; color: var(--muted);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 0.8rem; margin-top: 8px;
+    .GREEN .badge { background: var(--green); }
+    .YELLOW .badge { background: var(--yellow); }
+    .RED .badge { background: var(--red); }
+    .error-box {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--red);
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
     }
+    pre {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    a { color: var(--accent); }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Avouch</h1>
-    <p class="sub">Free NCAA / UIL supplement label check. No app download or login.</p>
+    <h1>CleanLabel</h1>
+    <p class="sub">Upload the front label and ingredients panel to screen for banned terms and third-party certification.</p>
 
     <div class="card">
-      <label class="upload-btn" id="frontLabel">
-        1. Tap to photograph Front of Tub
-        <input type="file" id="frontInput" accept="image/*" capture="environment" />
-      </label>
+      <form id="scanForm">
+        <label for="frontInput">1. Front Label Photo</label>
+        <input id="frontInput" name="front" type="file" accept="image/*" required />
 
-      <label class="upload-btn" id="ingLabel">
-        2. Tap to photograph Ingredient List
-        <input type="file" id="ingInput" accept="image/*" capture="environment" />
-      </label>
+        <label for="ingInput">2. Ingredients / Supplement Facts Photo</label>
+        <input id="ingInput" name="ingredients" type="file" accept="image/*" required />
 
-      <button class="primary" id="scanBtn">Check Supplement</button>
+        <button id="scanBtn" type="submit">Scan Supplement</button>
+      </form>
+      <div id="errorBox" class="error-box"></div>
     </div>
 
-    <div id="resultArea" class="hidden">
-      <div id="verdictBox" class="verdict">
-        <h2 id="verdictTitle"></h2>
-        <p id="verdictSummary"></p>
-        <div id="flaggedList"></div>
-        <div id="propBlendWarn" class="notice hidden">
-          This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer.
-        </div>
+    <div id="resultCard" class="card result">
+      <span id="statusBadge" class="badge"></span>
+      <h2 id="verdictText" style="margin: 0 0 8px;"></h2>
+      <p id="summaryText" style="margin: 0 0 12px; color: #cbd5e1;"></p>
+
+      <div id="swapsSection" style="display:none; margin-top: 12px;">
+        <strong>Suggested Certified Alternatives:</strong>
+        <ul id="swapsList"></ul>
       </div>
 
-      <div class="card">
-        <div style="font-weight: 700; margin-bottom: 4px;">Detected Product</div>
-        <div id="productName" style="color: var(--muted); font-size: 0.92rem; margin-bottom: 10px;"></div>
-
-        <div style="font-weight: 600; font-size: 0.9rem; margin-top: 8px;">Check Official Certifier Registries</div>
-        <a id="nsfLink" class="btn-link" target="_blank" rel="noopener">Search NSF Certified for Sport</a>
-        <a id="bscgLink" class="btn-link" target="_blank" rel="noopener">Search BSCG Certified Drug Free</a>
-        <a id="informedLink" class="btn-link" target="_blank" rel="noopener">Search Informed Sport</a>
-
-        <a id="trainerLink" class="btn-link trainer" href="#">Ask my trainer</a>
-        <a class="btn-link" href="https://www.drugfreesport.com/education/axis/" target="_blank" rel="noopener">
-          Check NCAA rules on AXIS. Create a free account and use your division's code.
-        </a>
-
-        <details style="margin-top: 12px;">
-          <summary style="font-size: 0.82rem; color: var(--muted); cursor: pointer;">Confirm scanned ingredient text</summary>
-          <textarea id="rawText" readonly></textarea>
-        </details>
+      <div style="margin-top: 14px;">
+        <strong>Verify Manually:</strong>
+        <ul id="certLinks"></ul>
       </div>
-    </div>
 
-    <div class="legal">
-      Not affiliated with or endorsed by NSF, Informed Sport, or BSCG.<br />
-      No food or supplement is guaranteed. Check with your athletic trainer.
+      <div style="margin-top: 14px;">
+        <strong>Extracted Ingredients Text:</strong>
+        <pre id="extractedText"></pre>
+      </div>
     </div>
   </div>
 
   <script>
-    const frontInput = document.getElementById("frontInput");
-    const ingInput = document.getElementById("ingInput");
-    const frontLabel = document.getElementById("frontLabel");
-    const ingLabel = document.getElementById("ingLabel");
+    const form = document.getElementById("scanForm");
     const scanBtn = document.getElementById("scanBtn");
-    const resultArea = document.getElementById("resultArea");
+    const errorBox = document.getElementById("errorBox");
+    const resultCard = document.getElementById("resultCard");
 
-    frontInput.addEventListener("change", () => {
-      if (frontInput.files[0]) {
-        frontLabel.textContent = "1. Front of Tub ready (" + frontInput.files[0].name + ")";
-        frontLabel.classList.add("ready");
-      }
-    });
-
-    ingInput.addEventListener("change", () => {
-      if (ingInput.files[0]) {
-        ingLabel.textContent = "2. Ingredient List ready (" + ingInput.files[0].name + ")";
-        ingLabel.classList.add("ready");
-      }
-    });
-
-    scanBtn.addEventListener("click", async () => {
-      if (!frontInput.files[0] && !ingInput.files[0]) {
-        alert("Please take or upload at least the Ingredient List photo.");
-        return;
-      }
-
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      resultCard.className = "card result";
       scanBtn.disabled = true;
-      scanBtn.textContent = "Scanning label...";
-      resultArea.classList.add("hidden");
-
-      const formData = new FormData();
-      if (frontInput.files[0]) formData.append("front", frontInput.files[0]);
-      if (ingInput.files[0]) formData.append("ingredients", ingInput.files[0]);
+      scanBtn.textContent = "Scanning...";
 
       try {
+        const formData = new FormData(form);
         const res = await fetch("/scan", { method: "POST", body: formData });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Scan failed");
+        const data = await res.json().catch(() => ({}));
 
-        const verdictBox = document.getElementById("verdictBox");
-        verdictBox.className = "verdict " + data.status;
-        document.getElementById("verdictTitle").textContent = data.verdict;
-        document.getElementById("verdictSummary").textContent = data.summary;
-        document.getElementById("productName").textContent = data.product_name;
+        if (!res.ok) {
+          throw new Error(data.error || `Server error (${res.status})`);
+        }
 
-        const flaggedList = document.getElementById("flaggedList");
-        flaggedList.innerHTML = "";
-        (data.flagged_ingredients || []).forEach(item => {
-          const span = document.createElement("span");
-          span.className = "pill";
-          span.textContent = item;
-          flaggedList.appendChild(span);
+        resultCard.className = `card result ${data.status}`;
+        document.getElementById("statusBadge").textContent = data.status;
+        document.getElementById("verdictText").textContent = data.verdict;
+        document.getElementById("summaryText").textContent = data.summary;
+        document.getElementById("extractedText").textContent = data.extracted_ingredients || "";
+
+        const swapsSection = document.getElementById("swapsSection");
+        const swapsList = document.getElementById("swapsList");
+        swapsList.innerHTML = "";
+        if (Array.isArray(data.clean_swaps) && data.clean_swaps.length > 0) {
+          data.clean_swaps.forEach((s) => {
+            const li = document.createElement("li");
+            li.textContent = `${s.brand} — ${s.product_name} (${s.cert || "Certified"})`;
+            swapsList.appendChild(li);
+          });
+          swapsSection.style.display = "block";
+        } else {
+          swapsSection.style.display = "none";
+        }
+
+        const certLinks = document.getElementById("certLinks");
+        certLinks.innerHTML = "";
+        (data.certifier_links || []).forEach((link) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = link.name;
+          li.appendChild(a);
+          certLinks.appendChild(li);
         });
-
-        const propWarn = document.getElementById("propBlendWarn");
-        if (data.proprietary_blend) propWarn.classList.remove("hidden");
-        else propWarn.classList.add("hidden");
-
-        document.getElementById("nsfLink").href = data.certifier_links.nsf;
-        document.getElementById("bscgLink").href = data.certifier_links.bscg;
-        document.getElementById("informedLink").href = data.certifier_links.informed_sport;
-
-        const flaggedText = (data.flagged_ingredients || []).length
-          ? data.flagged_ingredients.join(", ")
-          : "None detected";
-        const mailSubject = encodeURIComponent("Supplement check: " + data.product_name);
-        const mailBody = encodeURIComponent(
-          "Hi,\n\nI scanned " + data.product_name + " on Avouch.\n" +
-          "Result: " + data.verdict + "\n" +
-          "Flagged terms: " + flaggedText + "\n\n" +
-          "Is this safe for me to take?"
-        );
-        document.getElementById("trainerLink").href = `mailto:?subject=${mailSubject}&body=${mailBody}`;
-
-        document.getElementById("rawText").value = data.extracted_ingredients || "(No text detected — try a clearer photo with less glare.)";
-        resultArea.classList.remove("hidden");
       } catch (err) {
-        alert("Error: " + err.message);
+        errorBox.textContent = err.message || "Something went wrong. Please try again.";
+        errorBox.style.display = "block";
       } finally {
         scanBtn.disabled = false;
-        scanBtn.textContent = "Check Supplement";
+        scanBtn.textContent = "Scan Supplement";
       }
     });
   </script>
