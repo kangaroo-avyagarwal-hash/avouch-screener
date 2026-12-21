@@ -31,13 +31,34 @@ BANNED_TERMS = {
     "synephrine",
     "higenamine",
     "oxilofrine",
-    "b-methylphenethylamine",
     "bmpea",
+}
+
+GOOD_INGREDIENTS = {
+    "creatine",
+    "creatine monohydrate",
+    "caffeine",
+    "beta-alanine",
+    "carnosyn",
+    "taurine",
+    "arginine",
+    "l-citrulline",
+    "citrulline",
+    "niacin",
+    "vitamin b6",
+    "vitamin b12",
+    "methylcobalamin",
+    "magnesium",
+    "sodium",
+    "potassium",
+    "calcium",
+    "citric acid",
+    "whey",
+    "electrolytes",
 }
 
 
 def clean_text(text: str) -> str:
-    """Lowercase and normalize text for matching."""
     if not text:
         return ""
     text = text.lower()
@@ -103,24 +124,70 @@ def ocr_image(file_storage) -> str:
     return "\n".join(r.get("ParsedText", "") for r in parsed_results).strip()
 
 
-def find_banned_terms(text: str) -> list:
+def find_terms(text: str, term_set: set) -> list:
     normalized = clean_text(text)
     found = []
-    for term in BANNED_TERMS:
+    for term in term_set:
         if re.search(rf"\b{re.escape(term)}\b", normalized):
             found.append(term.upper())
     return sorted(found)
 
 
-def check_registry(front_text: str) -> dict | None:
-    normalized_front = clean_text(front_text)
+def check_registry(front_text: str, ing_text: str) -> dict | None:
+    """Match product name across OCR text even if tiny brand text was missed."""
+    combined = clean_text(f"{front_text} {ing_text}")
     for item in load_registry():
         name = clean_text(item.get("name", ""))
-        brand = clean_text(item.get("brand", ""))
-        if name and name in normalized_front:
-            if not brand or brand in normalized_front:
-                return item
+        aliases = [clean_text(a) for a in item.get("aliases", [])]
+        candidates = [c for c in ([name] + aliases) if c]
+        if any(re.search(rf"\b{re.escape(c)}\b", combined) for c in candidates):
+            return item
     return None
+
+
+def calculate_label_score(
+    matched: dict | None,
+    bad_ingredients: list,
+    good_ingredients: list,
+    has_proprietary_blend: bool,
+) -> dict:
+    """
+    Deterministic 0-100 score based strictly on visible label signals.
+    This is NOT a lab-verified probability of purity or safety.
+    """
+    if bad_ingredients:
+        return {
+            "score": 0,
+            "tier": "HIGH RISK",
+            "label": "Label Screening Score",
+            "disclaimer": "Banned term(s) detected on the visible label. Do not use without trainer approval.",
+        }
+
+    score = 50
+    if matched:
+        score += 40
+    score += min(len(good_ingredients) * 2, 10)
+    if has_proprietary_blend:
+        score -= 20
+
+    score = max(5, min(score, 95))
+
+    if score >= 85:
+        tier = "LOW LABEL RISK"
+    elif score >= 45:
+        tier = "CAUTION — UNVERIFIED"
+    else:
+        tier = "ELEVATED CAUTION"
+
+    return {
+        "score": score,
+        "tier": tier,
+        "label": "Label Screening Score",
+        "disclaimer": (
+            "Reflects visible label text and registry status only—not a true "
+            "probability that the product is free of undeclared ingredients."
+        ),
+    }
 
 
 @app.route("/")
@@ -130,7 +197,10 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "ocr_key_configured": bool(os.getenv("OCR_SPACE_API_KEY", "").strip())})
+    return jsonify({
+        "status": "ok",
+        "ocr_key_configured": bool(os.getenv("OCR_SPACE_API_KEY", "").strip()),
+    })
 
 
 @app.route("/scan", methods=["POST"])
@@ -148,42 +218,79 @@ def scan():
         return jsonify({"error": f"OCR failed: {exc}"}), 502
 
     combined_text = f"{front_text}\n{ing_text}"
-    flagged = find_banned_terms(combined_text)
-    matched = check_registry(front_text)
+    bad_ingredients = find_terms(combined_text, BANNED_TERMS)
+    good_ingredients = find_terms(combined_text, GOOD_INGREDIENTS)
+    has_proprietary_blend = any(
+        kw in clean_text(combined_text) for kw in ("proprietary", "energy blend", "matrix")
+    )
+    matched = check_registry(front_text, ing_text)
 
-    if flagged:
+    if bad_ingredients:
+        label_risk = "HIGH RISK"
+    elif not matched or has_proprietary_blend:
+        label_risk = "CAUTION"
+    else:
+        label_risk = "LOW LABEL RISK"
+
+    screening_score = calculate_label_score(
+        matched, bad_ingredients, good_ingredients, has_proprietary_blend
+    )
+
+    base_payload = {
+        "flagged_terms": bad_ingredients,
+        "good_ingredients": good_ingredients,
+        "has_proprietary_blend": has_proprietary_blend,
+        "screening_score": screening_score,
+        "label_screening": {
+            "risk_level": label_risk,
+            "banned_count": len(bad_ingredients),
+            "good_count": len(good_ingredients),
+            "note": (
+                "Based only on text visible on the label. "
+                "Unverified supplements cannot be given a safety percentage because "
+                "undeclared ingredients may not appear on the label."
+            ),
+        },
+        "front_text": front_text,
+        "ingredients_text": ing_text,
+    }
+
+    if bad_ingredients:
         return jsonify({
+            **base_payload,
             "status": "RED",
             "headline": "Banned ingredient found",
-            "message": f"Flagged term(s) detected on the label: {', '.join(flagged)}. Do not use this product without clearing it with your athletic trainer.",
-            "flagged_terms": flagged,
+            "message": (
+                f"Flagged term(s) detected on the label: {', '.join(bad_ingredients)}. "
+                "Do not use this product without clearing it with your athletic trainer."
+            ),
             "certifier": None,
             "last_checked": None,
-            "front_text": front_text,
-            "ingredients_text": ing_text,
         })
 
     if matched:
         return jsonify({
+            **base_payload,
             "status": "GREEN",
             "headline": "Certified",
-            "message": f"Exact match found: {matched.get('brand', '')} {matched.get('name', '')}. Always double-check your exact lot number on the certifier's official site.",
-            "flagged_terms": [],
+            "message": (
+                f"Exact match found: {matched.get('brand', '')} {matched.get('name', '')}. "
+                "Always double-check your exact lot number on the certifier's official site."
+            ),
             "certifier": matched.get("certifier", "Third-party certifier"),
             "last_checked": matched.get("last_checked", "Not recorded"),
-            "front_text": front_text,
-            "ingredients_text": ing_text,
         })
 
     return jsonify({
+        **base_payload,
         "status": "YELLOW",
         "headline": "Not verified, ask your trainer",
-        "message": "No banned terms from our list appeared on the label, but this product is not an exact match in our verified registry.",
-        "flagged_terms": [],
+        "message": (
+            "No banned terms from our list appeared on the label, but this product "
+            "is not an exact match in our verified registry."
+        ),
         "certifier": None,
         "last_checked": None,
-        "front_text": front_text,
-        "ingredients_text": ing_text,
     })
 
 
