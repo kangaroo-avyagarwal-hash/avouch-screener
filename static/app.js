@@ -1,117 +1,273 @@
-async function scanFrontLabel() {
-  const fileInput = document.getElementById("frontPhoto");
-  const statusEl = document.getElementById("frontStatus");
-  if (!fileInput.files.length) return;
+const els = {
+  tabs: document.querySelectorAll(".tab-btn"),
+  panels: document.querySelectorAll(".panel"),
+  frontFile: document.getElementById("front-file"),
+  ingFile: document.getElementById("ing-file"),
+  frontName: document.getElementById("front-name"),
+  ingName: document.getElementById("ing-name"),
+  dzFront: document.getElementById("dz-front"),
+  dzIng: document.getElementById("dz-ing"),
+  scanBtn: document.getElementById("scan-btn"),
+  errorBanner: document.getElementById("error-banner"),
+  resultBox: document.getElementById("result-box"),
+  resPill: document.getElementById("res-pill"),
+  resTitle: document.getElementById("res-title"),
+  resMsg: document.getElementById("res-msg"),
+  resMeta: document.getElementById("res-meta"),
+  resTags: document.getElementById("res-tags"),
+  resBlend: document.getElementById("res-blend"),
+  lotNote: document.getElementById("lot-note"),
+  shareBtn: document.getElementById("share-btn"),
+  ageGroup: document.getElementById("age-group"),
+  logName: document.getElementById("log-name"),
+  logCaff: document.getElementById("log-caff"),
+  logZinc: document.getElementById("log-zinc"),
+  logDoc: document.getElementById("log-doc"),
+  addLogBtn: document.getElementById("add-log-btn"),
+  logList: document.getElementById("log-list"),
+  caffTotal: document.getElementById("caff-total"),
+  zincTotal: document.getElementById("zinc-total"),
+  caffLimit: document.getElementById("caff-limit"),
+  zincLimit: document.getElementById("zinc-limit"),
+  caffBox: document.getElementById("caff-box"),
+  zincBox: document.getElementById("zinc-box"),
+  overWarning: document.getElementById("over-warning"),
+};
 
-  statusEl.textContent = "// SCANNING FRONT FACE OF TUB...";
-  const formData = new FormData();
-  formData.append("file", fileInput.files[0]);
-
-  const res = await fetch("/api/identify-front", { method: "POST", body: formData });
-  const data = await res.json();
-
-  if (data.found) {
-    document.getElementById("brandInput").value = data.brand;
-    document.getElementById("productInput").value = data.product_name;
-    statusEl.textContent = `// IDENTIFIED: ${data.brand} — ${data.product_name} (${data.cert})`;
-  } else {
-    statusEl.textContent = `// NOT IN CERTIFIED REGISTRY (OCR: "${data.raw_text}") — SCAN BACK PANEL`;
-  }
-}
-
-async function runBrowserOCR() {
-  const file = document.getElementById("labelPhoto").files[0];
-  if (!file) return;
-  const status = document.getElementById("ocrStatus");
-  status.innerText = "// EXTRACTING LABEL TEXT...";
-  const formData = new FormData();
-  formData.append("file", file);
-  const res = await fetch("/api/ocr", { method: "POST", body: formData });
-  const data = await res.json();
-  document.getElementById("ingredientsBox").value = data.text;
-  status.innerText = "// PANEL EXTRACTED. QUICK-CHECK TEXT & RUN AUDIT.";
-}
-
-function makeEl(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-async function screenTub() {
-  const brand = document.getElementById("brandInput").value;
-  const product_name = document.getElementById("productInput").value;
-  const raw_ingredients_text = document.getElementById("ingredientsBox").value;
-  if (!raw_ingredients_text.trim() && !product_name.trim()) return;
-
-  const res = await fetch("/api/screen", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ brand, product_name, raw_ingredients_text })
+// Tab switching
+els.tabs.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.tab;
+    els.tabs.forEach((b) => b.classList.remove("active"));
+    els.panels.forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${target}`).classList.add("active");
   });
-  const data = await res.json();
-  const item = data.result;
+});
 
-  const box = document.getElementById("resultBox");
-  box.innerHTML = "";
-
-  const report = makeEl("div", "report");
-
-  const stamp = makeEl("div", "stamp-bar " + item.compliance_status);
-  stamp.appendChild(makeEl("span", "", item.compliance_status.replaceAll("_", " ")));
-  const subTag = makeEl("span", "", "AUDIT COMPLETE");
-  subTag.style.fontFamily = "ui-monospace, monospace";
-  subTag.style.fontSize = "0.8rem";
-  stamp.appendChild(subTag);
-  report.appendChild(stamp);
-
-  const body = makeEl("div", "report-body");
-  body.appendChild(makeEl("div", "prod-head", item.brand + " — " + item.product_name));
-
-  const metrics = makeEl("div", "metrics");
-  const metricPairs = [
-    ["3rd-Party Batch Cert", item.third_party_cert],
-    ["Caffeine Load", item.caffeine_display || (item.caffeine_mg + " mg / serving")],
-    ["Proprietary Blend", item.has_proprietary_blend === "True" ? "YES (UNDISCLOSED)" : "NO (TRANSPARENT)"]
-  ];
-  for (const [k, v] of metricPairs) {
-    const m = makeEl("div", "metric");
-    m.appendChild(makeEl("div", "metric-k", k));
-    m.appendChild(makeEl("div", "metric-v", v));
-    metrics.appendChild(m);
-  }
-  body.appendChild(metrics);
-
-  if (item.flagged_substances !== "None" || item.caution_notes !== "None") {
-    const flagBox = makeEl("div", "flag-box");
-    flagBox.appendChild(makeEl("strong", "", "FLAGGED COMPOUNDS: "));
-    flagBox.appendChild(document.createTextNode(item.flagged_substances));
-    flagBox.appendChild(document.createElement("br"));
-    flagBox.appendChild(makeEl("strong", "", "AUDIT NOTES: "));
-    flagBox.appendChild(document.createTextNode(item.caution_notes));
-    body.appendChild(flagBox);
-  }
-
-  if (item.compliance_status !== "GOLD_CERTIFIED" && item.clean_swaps && item.clean_swaps.length > 0) {
-    const swapsWrap = makeEl("div", "swaps-wrap");
-    swapsWrap.appendChild(makeEl("div", "swaps-title", "Verified Clean Swaps (Matched Active Profile)"));
-    for (const s of item.clean_swaps) {
-      const row = makeEl("div", "swap-item");
-      const left = makeEl("div");
-      left.appendChild(makeEl("strong", "", s.brand + " — " + s.product_name));
-      left.appendChild(document.createElement("br"));
-      const sub = makeEl("span", "", "Shared actives: " + s.shared_ingredients);
-      sub.style.fontSize = "0.8rem";
-      sub.style.color = "#5C5B57";
-      left.appendChild(sub);
-      row.appendChild(left);
-      row.appendChild(makeEl("div", "swap-pill", s.cert + " // " + s.match_percent + "%"));
-      swapsWrap.appendChild(row);
+// File upload labels
+function bindDropzone(inputEl, nameEl, dzEl) {
+  inputEl.addEventListener("change", () => {
+    const file = inputEl.files[0];
+    if (file) {
+      dzEl.classList.add("has-file");
+      nameEl.textContent = file.name;
+    } else {
+      dzEl.classList.remove("has-file");
+      nameEl.textContent = "Tap to upload";
     }
-    body.appendChild(swapsWrap);
+  });
+}
+
+bindDropzone(els.frontFile, els.frontName, els.dzFront);
+bindDropzone(els.ingFile, els.ingName, els.dzIng);
+
+function showError(message) {
+  els.errorBanner.textContent = message;
+  els.errorBanner.style.display = "block";
+}
+
+function clearError() {
+  els.errorBanner.textContent = "";
+  els.errorBanner.style.display = "none";
+}
+
+// Run scan against Flask /scan endpoint
+async function runScan() {
+  clearError();
+  const front = els.frontFile.files[0];
+  const ing = els.ingFile.files[0];
+
+  if (!front || !ing) {
+    showError("Please upload both the front of the tub and the ingredient list photo.");
+    return;
   }
 
-  report.appendChild(body);
-  box.appendChild(report);
+  els.scanBtn.disabled = true;
+  els.scanBtn.textContent = "Scanning label...";
+  els.resultBox.style.display = "none";
+
+  const form = new FormData();
+  form.append("front_image", front);
+  form.append("ingredients_image", ing);
+
+  try {
+    const res = await fetch("/scan", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `Server returned HTTP ${res.status}`);
+    }
+    renderResult(data);
+  } catch (err) {
+    showError(err.message || "Scan failed. Please try again.");
+  } finally {
+    els.scanBtn.disabled = false;
+    els.scanBtn.textContent = "Scan Supplement";
+  }
 }
+
+function renderResult(data) {
+  const status = (data.status || "YELLOW").toUpperCase();
+  const colorClass = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
+
+  els.resultBox.className = `result-box ${colorClass}`;
+  els.resultBox.style.display = "block";
+
+  const headlineMap = {
+    GREEN: "Certified",
+    RED: "Banned ingredient found",
+    YELLOW: "Not verified, ask your trainer",
+  };
+
+  els.resPill.textContent = status;
+  els.resTitle.textContent = headlineMap[status] || data.headline || "Result";
+  els.resMsg.textContent = data.message || "";
+
+  const today = new Date().toLocaleDateString();
+  const certText = data.certifier ? ` • Certifier: ${data.certifier}` : "";
+  els.resMeta.textContent = `Last checked: ${data.last_checked || today}${certText}`;
+
+  els.resTags.innerHTML = "";
+  (data.flagged_terms || []).forEach((term) => {
+    const tag = document.createElement("span");
+    tag.className = "tag danger";
+    tag.textContent = `Flag: ${term}`;
+    els.resTags.appendChild(tag);
+  });
+
+  const combined = JSON.stringify(data).toLowerCase();
+  const hasBlend = combined.includes("proprietary") || combined.includes("matrix");
+  els.resBlend.style.display = hasBlend ? "block" : "none";
+}
+
+function shareWithTrainer() {
+  const lot = els.lotNote.value.trim() || "Not entered";
+  const title = els.resTitle.textContent;
+  const msg = els.resMsg.textContent;
+  const text = [
+    "Hey Coach/Trainer — can you check this supplement for me?",
+    `Result on Avouch: ${title}`,
+    `Details: ${msg}`,
+    `Lot / Date: ${lot}`,
+    `Checked: ${new Date().toLocaleDateString()}`,
+  ].join("\n");
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Copied! Paste it into a text or email to your athletic trainer.");
+  });
+}
+
+els.scanBtn.addEventListener("click", runScan);
+els.shareBtn.addEventListener("click", shareWithTrainer);
+
+// Intake tracker (localStorage)
+const STORAGE_KEY = "avouch_logs";
+
+function getLogs() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveLogs(logs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+}
+
+function addLog() {
+  const name = els.logName.value.trim();
+  if (!name) {
+    alert("Enter a product name.");
+    return;
+  }
+
+  const logs = getLogs();
+  logs.push({
+    name,
+    caff: Number(els.logCaff.value) || 0,
+    zinc: Number(els.logZinc.value) || 0,
+    doc: els.logDoc.checked,
+  });
+  saveLogs(logs);
+
+  els.logName.value = "";
+  els.logCaff.value = 0;
+  els.logZinc.value = 0;
+  els.logDoc.checked = false;
+  renderLogs();
+}
+
+function removeLog(index) {
+  const logs = getLogs();
+  logs.splice(index, 1);
+  saveLogs(logs);
+  renderLogs();
+}
+
+function renderLogs() {
+  const logs = getLogs();
+  const age = els.ageGroup.value;
+  const caffLim = age === "teen" ? 100 : 400;
+  const zincLim = age === "teen" ? 34 : 40;
+
+  els.caffLimit.textContent = caffLim;
+  els.zincLimit.textContent = zincLim;
+
+  let totalC = 0;
+  let totalZ = 0;
+  els.logList.innerHTML = "";
+
+  logs.forEach((entry, idx) => {
+    totalC += entry.caff;
+    totalZ += entry.zinc;
+
+    const row = document.createElement("div");
+    row.className = "log-item";
+
+    const info = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = entry.name;
+    info.appendChild(strong);
+
+    if (entry.doc) {
+      const note = document.createElement("span");
+      note.style.color = "var(--accent)";
+      note.style.fontSize = "0.75rem";
+      note.textContent = " (Doctor recommended)";
+      info.appendChild(note);
+    }
+
+    const sub = document.createElement("div");
+    sub.style.color = "var(--muted)";
+    sub.style.fontSize = "0.8rem";
+    sub.textContent = `${entry.caff} mg caffeine • ${entry.zinc} mg zinc`;
+    info.appendChild(sub);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "del-btn";
+    delBtn.textContent = "Remove";
+    delBtn.addEventListener("click", () => removeLog(idx));
+
+    row.appendChild(info);
+    row.appendChild(delBtn);
+    els.logList.appendChild(row);
+  });
+
+  els.caffTotal.textContent = totalC;
+  els.zincTotal.textContent = totalZ;
+  els.caffBox.classList.toggle("over", totalC > caffLim);
+  els.zincBox.classList.toggle("over", totalZ > zincLim);
+
+  if (totalC > caffLim || totalZ > zincLim) {
+    const names = logs.map((l) => l.name).join(", ");
+    els.overWarning.style.display = "block";
+    els.overWarning.textContent = `Over the general limit from: ${names}. Check with your athletic trainer or doctor.`;
+  } else {
+    els.overWarning.style.display = "none";
+  }
+}
+
+els.addLogBtn.addEventListener("click", addLog);
+els.ageGroup.addEventListener("change", renderLogs);
+renderLogs();

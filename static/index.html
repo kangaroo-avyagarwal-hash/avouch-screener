@@ -3,196 +3,435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CleanLabel — Supplement Screener</title>
+  <title>Avouch — Clean Supplement Screener</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
+      --bg: #070b12;
+      --surface: #0f1724;
+      --surface-2: #162032;
+      --border: #24324a;
+      --text: #f3f6fb;
+      --muted: #93a4be;
+      --accent: #38e59d;
+      --accent-dark: #062b1c;
+      --warn: #ffb84d;
+      --danger: #ff5c72;
+      --radius: 18px;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56,229,157,0.12), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(56,189,248,0.10), transparent 40%),
+        var(--bg);
       color: var(--text);
-      padding: 24px 16px;
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 48px;
     }
+
     .container { max-width: 680px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.75rem; }
-    p.sub { margin: 0 0 24px; color: var(--muted); }
+
+    header { text-align: center; margin-bottom: 24px; }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56,229,157,0.12);
+      border: 1px solid rgba(56,229,157,0.35);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; }
+    h1 span { color: var(--accent); }
+    .tagline { color: var(--muted); font-size: 0.98rem; margin-top: 8px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
     .card {
-      background: var(--card);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
     }
-    label { display: block; font-weight: 600; margin-bottom: 8px; }
-    input[type="file"] {
-      width: 100%;
-      padding: 10px;
-      background: #0f172a;
-      border: 1px dashed #475569;
-      border-radius: 8px;
-      color: var(--text);
-      margin-bottom: 16px;
+
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .upload-grid { grid-template-columns: 1fr; } }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 14px;
+      background: var(--surface-2);
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.18s ease;
     }
-    button {
+    .dropzone:hover, .dropzone.has-file { border-color: var(--accent); }
+    .dropzone.has-file { background: rgba(56,229,157,0.06); }
+    .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .dropzone .icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .dropzone .label { font-weight: 700; font-size: 0.92rem; }
+    .dropzone .filename { font-size: 0.78rem; color: var(--accent); margin-top: 4px; word-break: break-all; }
+
+    .btn-primary {
       width: 100%;
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: none;
+      border-radius: 12px;
       padding: 14px;
       font-size: 1rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #0f172a;
+      font-weight: 800;
       cursor: pointer;
+      transition: 0.18s ease;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .result { display: none; border-left: 6px solid var(--muted); }
-    .result.GREEN { display: block; border-color: var(--green); }
-    .result.YELLOW { display: block; border-color: var(--yellow); }
-    .result.RED { display: block; border-color: var(--red); }
-    .badge {
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,92,114,0.12);
+      border: 1px solid var(--danger);
+      color: #ffadb8;
+      font-size: 0.88rem;
+    }
+
+    .result-box {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .result-box.green { background: rgba(56,229,157,0.1); border-color: var(--accent); }
+    .result-box.yellow { background: rgba(255,184,77,0.1); border-color: var(--warn); }
+    .result-box.red { background: rgba(255,92,114,0.12); border-color: var(--danger); }
+
+    .status-pill {
       display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #0f172a;
+      margin-bottom: 8px;
     }
-    .GREEN .badge { background: var(--green); }
-    .YELLOW .badge { background: var(--yellow); }
-    .RED .badge { background: var(--red); }
-    .error-box {
-      display: none;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid var(--red);
-      color: #fecaca;
-      padding: 12px;
+    .green .status-pill { background: var(--accent); color: var(--accent-dark); }
+    .yellow .status-pill { background: var(--warn); color: #2b1a00; }
+    .red .status-pill { background: var(--danger); color: #fff; }
+
+    .result-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .meta-line { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+    .alert-note {
+      background: rgba(255,184,77,0.12);
+      border-left: 3px solid var(--warn);
+      padding: 10px 12px;
       border-radius: 8px;
+      font-size: 0.88rem;
       margin-top: 12px;
     }
-    pre {
-      background: #0f172a;
-      padding: 12px;
-      border-radius: 8px;
-      white-space: pre-wrap;
-      font-size: 0.85rem;
-      color: #cbd5e1;
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
     }
-    ul { margin: 8px 0 0; padding-left: 20px; }
-    a { color: var(--accent); }
+    .tag.danger { border-color: var(--danger); color: #ffadb8; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-box .num { font-size: 1.5rem; font-weight: 900; }
+    .stat-box .sub { font-size: 0.78rem; color: var(--muted); }
+    .stat-box.over { border-color: var(--danger); background: rgba(255,92,114,0.1); }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+    .del-btn { background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer; }
+
+    .food-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+    .food-item strong { display: block; margin-bottom: 2px; }
+    .food-item small { color: var(--muted); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>CleanLabel</h1>
-    <p class="sub">Upload the front label and ingredients panel to screen for banned terms and third-party certification.</p>
+    <header>
+      <div class="brand-badge">Avouch • Play Clean</div>
+      <h1>Know what's in your <span>tub.</span></h1>
+      <p class="tagline">Fast supplement screening for athletes — no guessing, no hype, just verified facts.</p>
+    </header>
 
-    <div class="card">
-      <form id="scanForm">
-        <label for="frontInput">1. Front Label Photo</label>
-        <input id="frontInput" name="front" type="file" accept="image/*" required />
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="scan">1. Scan</button>
+      <button class="tab-btn" data-tab="track">2. Track Intake</button>
+      <button class="tab-btn" data-tab="food">3. Food Swaps</button>
+    </nav>
 
-        <label for="ingInput">2. Ingredients / Supplement Facts Photo</label>
-        <input id="ingInput" name="ingredients" type="file" accept="image/*" required />
+    <!-- TAB 1: SCAN -->
+    <section id="tab-scan" class="panel active">
+      <div class="card">
+        <div class="upload-grid">
+          <label class="dropzone" id="dz-front">
+            <input type="file" id="front-file" accept="image/*" />
+            <div class="icon">📸</div>
+            <div class="label">Front of the tub</div>
+            <div class="filename" id="front-name">Tap to upload</div>
+          </label>
+          <label class="dropzone" id="dz-ing">
+            <input type="file" id="ing-file" accept="image/*" />
+            <div class="icon">🧾</div>
+            <div class="label">Ingredient list</div>
+            <div class="filename" id="ing-name">Tap to upload</div>
+          </label>
+        </div>
 
-        <button id="scanBtn" type="submit">Scan Supplement</button>
-      </form>
-      <div id="errorBox" class="error-box"></div>
-    </div>
+        <button class="btn-primary" id="scan-btn">Scan Supplement</button>
+        <div id="error-banner" class="error-banner"></div>
 
-    <div id="resultCard" class="card result">
-      <span id="statusBadge" class="badge"></span>
-      <h2 id="verdictText" style="margin: 0 0 8px;"></h2>
-      <p id="summaryText" style="margin: 0 0 12px; color: #cbd5e1;"></p>
+        <div id="result-box" class="result-box">
+          <span class="status-pill" id="res-pill">Status</span>
+          <div class="result-title" id="res-title">Result</div>
+          <p id="res-msg"></p>
+          <div class="meta-line" id="res-meta"></div>
+          <div id="res-tags" class="tag-list"></div>
+          <div id="res-blend" class="alert-note" style="display:none;">
+            This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer.
+          </div>
 
-      <div id="swapsSection" style="display:none; margin-top: 12px;">
-        <strong>Suggested Certified Alternatives:</strong>
-        <ul id="swapsList"></ul>
+          <div class="field" style="margin-top:14px;">
+            <label for="lot-note">Optional: Lot number / batch date (for your trainer)</label>
+            <input type="text" id="lot-note" placeholder="e.g., Lot #A294B — exp 08/2027" />
+          </div>
+
+          <button class="btn-secondary" id="share-btn">
+            Copy "Ask My Trainer" Message (No Account Needed)
+          </button>
+          <a class="btn-secondary" href="https://www.drugfreesport.com/axis/" target="_blank" rel="noopener">
+            Check NCAA rules on AXIS. Create a free account and use your division's code.
+          </a>
+        </div>
       </div>
 
-      <div style="margin-top: 14px;">
-        <strong>Verify Manually:</strong>
-        <ul id="certLinks"></ul>
+      <div class="card">
+        <strong style="font-size:0.95rem;">Official Certifier Searches (Plain Text)</strong>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Always confirm the exact product and lot number on the certifier's official site:</p>
+        <div class="tag-list">
+          <a class="tag" href="https://www.nsfsport.com/certified-products/" target="_blank" rel="noopener">NSF Certified for Sport</a>
+          <a class="tag" href="https://sport.wetestyoutrust.com/supplement-search" target="_blank" rel="noopener">Informed Sport</a>
+          <a class="tag" href="https://www.bscg.org/certified-drug-free-products" target="_blank" rel="noopener">BSCG Certified Drug Free</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRACK INTAKE -->
+    <section id="tab-track" class="panel">
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat-box" id="caff-box">
+            <div class="sub">Daily Caffeine</div>
+            <div class="num"><span id="caff-total">0</span> mg</div>
+            <div class="sub">Limit: <span id="caff-limit">100</span> mg</div>
+          </div>
+          <div class="stat-box" id="zinc-box">
+            <div class="sub">Daily Zinc</div>
+            <div class="num"><span id="zinc-total">0</span> mg</div>
+            <div class="sub">Limit: <span id="zinc-limit">34</span> mg</div>
+          </div>
+        </div>
+        <div id="over-warning" class="alert-note" style="display:none; border-color:var(--danger); background:rgba(255,92,114,0.12);"></div>
+
+        <div class="field" style="margin-top:12px;">
+          <label for="age-group">Age Group</label>
+          <select id="age-group">
+            <option value="teen">Teen (12–17) — General caffeine: 100 mg | Zinc: 34 mg</option>
+            <option value="adult">Adult (18+) — General caffeine: 400 mg | Zinc: 40 mg</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="log-name">Product name</label>
+          <input type="text" id="log-name" placeholder="e.g., C4 Sport" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="log-caff">Caffeine (mg)</label>
+            <input type="number" id="log-caff" value="0" min="0" />
+          </div>
+          <div class="field">
+            <label for="log-zinc">Zinc (mg)</label>
+            <input type="number" id="log-zinc" value="0" min="0" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+          <input type="checkbox" id="log-doc" /> My doctor recommended this
+        </label>
+        <button class="btn-primary" id="add-log-btn">Add to Today's Log</button>
+
+        <div id="log-list" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FOOD SWAPS -->
+    <section id="tab-food" class="panel">
+      <div class="card">
+        <h3 style="font-size:1.1rem;margin-bottom:4px;">Low-Risk Whole Foods</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">Safer everyday swaps when intake is high or a supplement isn't verified.</p>
+        <div class="food-item">
+          <strong>Energy & Pre-Workout → Banana + Water or Oatmeal</strong>
+          <small>Steady carbs without hidden stimulants. Allergy note: check oats for gluten if sensitive.</small>
+        </div>
+        <div class="food-item">
+          <strong>Protein Powder → Greek Yogurt, Eggs, or Chicken</strong>
+          <small>Complete protein without contamination risk. Allergy note: dairy / egg allergens apply.</small>
+        </div>
+        <div class="food-item">
+          <strong>Electrolytes → Coconut Water or Orange + Pinch of Salt</strong>
+          <small>Hydration and potassium with no proprietary blends.</small>
+        </div>
+        <div class="food-item">
+          <strong>Zinc Support → Pumpkin Seeds or Lean Beef</strong>
+          <small>Whole-food zinc that's easy to track. Allergy note: seed allergy caution.</small>
+        </div>
       </div>
 
-      <div style="margin-top: 14px;">
-        <strong>Extracted Ingredients Text:</strong>
-        <pre id="extractedText"></pre>
+      <div class="card">
+        <h3 style="font-size:1.1rem;margin-bottom:4px;">Foods & Drinks to Watch</h3>
+        <div class="food-item" style="border-color:rgba(255,184,77,0.4);">
+          <strong>Energy Drinks & Pre-Workout Shots</strong>
+          <small>Often hide high caffeine amounts in blends that push teens over daily limits fast.</small>
+        </div>
+        <div class="food-item" style="border-color:rgba(255,184,77,0.4);">
+          <strong>"Fat Burner" or "Test Booster" Teas/Gummies</strong>
+          <small>High risk for undeclared or banned stimulants. Skip and talk to your athletic trainer.</small>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <footer>
+      Not affiliated with or endorsed by NSF, Informed Sport, or BSCG.<br />
+      No food or supplement is guaranteed. Check with your athletic trainer.<br />
+      Avouch MVP — always verify exact products directly on official certifier databases.
+    </footer>
   </div>
 
-  <script>
-    const form = document.getElementById("scanForm");
-    const scanBtn = document.getElementById("scanBtn");
-    const errorBox = document.getElementById("errorBox");
-    const resultCard = document.getElementById("resultCard");
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorBox.style.display = "none";
-      resultCard.className = "card result";
-      scanBtn.disabled = true;
-      scanBtn.textContent = "Scanning...";
-
-      try {
-        const formData = new FormData(form);
-        const res = await fetch("/scan", { method: "POST", body: formData });
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          throw new Error(data.error || `Server error (${res.status})`);
-        }
-
-        resultCard.className = `card result ${data.status}`;
-        document.getElementById("statusBadge").textContent = data.status;
-        document.getElementById("verdictText").textContent = data.verdict;
-        document.getElementById("summaryText").textContent = data.summary;
-        document.getElementById("extractedText").textContent = data.extracted_ingredients || "";
-
-        const swapsSection = document.getElementById("swapsSection");
-        const swapsList = document.getElementById("swapsList");
-        swapsList.innerHTML = "";
-        if (Array.isArray(data.clean_swaps) && data.clean_swaps.length > 0) {
-          data.clean_swaps.forEach((s) => {
-            const li = document.createElement("li");
-            li.textContent = `${s.brand} — ${s.product_name} (${s.cert || "Certified"})`;
-            swapsList.appendChild(li);
-          });
-          swapsSection.style.display = "block";
-        } else {
-          swapsSection.style.display = "none";
-        }
-
-        const certLinks = document.getElementById("certLinks");
-        certLinks.innerHTML = "";
-        (data.certifier_links || []).forEach((link) => {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = link.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = link.name;
-          li.appendChild(a);
-          certLinks.appendChild(li);
-        });
-      } catch (err) {
-        errorBox.textContent = err.message || "Something went wrong. Please try again.";
-        errorBox.style.display = "block";
-      } finally {
-        scanBtn.disabled = false;
-        scanBtn.textContent = "Scan Supplement";
-      }
-    });
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>
