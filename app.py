@@ -1,6 +1,7 @@
 import os
 import re
 import json
+from difflib import SequenceMatcher
 import requests
 from flask import Flask, request, jsonify, send_from_directory
 
@@ -31,6 +32,7 @@ BANNED_TERMS = {
     "synephrine",
     "higenamine",
     "oxilofrine",
+    "b-methylphenethylamine",
     "bmpea",
 }
 
@@ -57,8 +59,36 @@ GOOD_INGREDIENTS = {
     "electrolytes",
 }
 
+GENERIC_NAMES = {
+    "creatine",
+    "whey",
+    "protein",
+    "electrolytes",
+    "magnesium",
+    "bcaa",
+    "glutamine",
+    "collagen",
+}
+
+BLEND_KEYWORDS = (
+    "proprietary",
+    "energy blend",
+    "performance blend",
+    "matrix",
+    "complex blend",
+)
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    )
+}
+
 
 def clean_text(text: str) -> str:
+    """Lowercase and normalize OCR text for reliable matching."""
     if not text:
         return ""
     text = text.lower()
@@ -68,43 +98,35 @@ def clean_text(text: str) -> str:
 
 
 def load_registry() -> list:
+    """Safely load certified_registry.json without crashing on bad JSON."""
     if not os.path.exists(REGISTRY_PATH):
         return []
-    with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
 
 
-def ocr_image(file_storage) -> str:
-    api_key = os.getenv("OCR_SPACE_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("OCR_SPACE_API_KEY environment variable is not set.")
-
-    file_bytes = file_storage.read()
-    if not file_bytes:
-        raise RuntimeError("One of the uploaded images is empty.")
-
+def _call_ocr_space(
+    filename: str,
+    file_bytes: bytes,
+    mimetype: str,
+    api_key: str,
+    engine: str,
+) -> str:
+    """Single OCR.space API attempt with the specified engine."""
     response = requests.post(
         "https://api.ocr.space/parse/image",
-        files={
-            "file": (
-                file_storage.filename or "label.png",
-                file_bytes,
-                file_storage.mimetype or "image/png",
-            )
-        },
+        files={"file": (filename, file_bytes, mimetype)},
         data={
             "language": "eng",
             "isOverlayRequired": "false",
-            "OCREngine": "2",
+            "OCREngine": engine,
+            "scale": "true",
         },
-        headers={
-            "apikey": api_key,
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            ),
-        },
+        headers={**HEADERS, "apikey": api_key},
         timeout=30,
     )
 
@@ -117,14 +139,44 @@ def ocr_image(file_storage) -> str:
     if payload.get("IsErroredOnProcessing"):
         err_msg = payload.get("ErrorMessage") or "Unknown OCR processing error"
         if isinstance(err_msg, list):
-            err_msg = "; ".join(err_msg)
+            err_msg = "; ".join(str(m) for m in err_msg)
         raise RuntimeError(err_msg)
 
     parsed_results = payload.get("ParsedResults") or []
     return "\n".join(r.get("ParsedText", "") for r in parsed_results).strip()
 
 
+def ocr_image(file_storage) -> str:
+    """Extract text from an uploaded image, trying Engine 2 then falling back to Engine 1."""
+    api_key = os.getenv("OCR_SPACE_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("OCR_SPACE_API_KEY environment variable is not set.")
+
+    file_bytes = file_storage.read()
+    if not file_bytes:
+        raise RuntimeError("One of the uploaded images is empty.")
+
+    filename = file_storage.filename or "label.png"
+    mimetype = file_storage.mimetype or "image/png"
+
+    last_error = None
+    for engine in ("2", "1"):
+        try:
+            text = _call_ocr_space(filename, file_bytes, mimetype, api_key, engine)
+            if text:
+                return text
+        except Exception as exc:
+            last_error = exc
+            if "403" in str(exc) or "401" in str(exc):
+                raise RuntimeError(str(exc)) from exc
+
+    if last_error:
+        raise RuntimeError(str(last_error))
+    return ""
+
+
 def find_terms(text: str, term_set: set) -> list:
+    """Find all matching terms from a set inside normalized text."""
     normalized = clean_text(text)
     found = []
     for term in term_set:
@@ -133,15 +185,51 @@ def find_terms(text: str, term_set: set) -> list:
     return sorted(found)
 
 
+def fuzzy_in_text(target: str, text: str, threshold: float = 0.84) -> bool:
+    """Return True if target matches directly, collapsed, or within an OCR typo threshold."""
+    if not target or not text:
+        return False
+    if re.search(rf"\b{re.escape(target)}\b", text):
+        return True
+    target_ns = target.replace(" ", "").replace("-", "")
+    text_ns = text.replace(" ", "").replace("-", "")
+    if len(target_ns) >= 5 and target_ns in text_ns:
+        return True
+    target_words = target.split()
+    text_words = text.split()
+    window = len(target_words)
+    if window == 0 or len(text_words) < window:
+        return False
+    for i in range(len(text_words) - window + 1):
+        chunk = " ".join(text_words[i : i + window])
+        if SequenceMatcher(None, target, chunk).ratio() >= threshold:
+            return True
+    return False
+
+
 def check_registry(front_text: str, ing_text: str) -> dict | None:
-    """Match product name across OCR text even if tiny brand text was missed."""
+    """
+    Match products against certified_registry.json:
+    - Distinctive multi-word names/aliases (e.g., 'C4 Sport') can match without the brand.
+    - Generic single-word names (e.g., 'Creatine') require the brand name to avoid false positives.
+    """
     combined = clean_text(f"{front_text} {ing_text}")
+
     for item in load_registry():
+        brand = clean_text(item.get("brand", ""))
         name = clean_text(item.get("name", ""))
         aliases = [clean_text(a) for a in item.get("aliases", [])]
         candidates = [c for c in ([name] + aliases) if c]
-        if any(re.search(rf"\b{re.escape(c)}\b", combined) for c in candidates):
-            return item
+
+        brand_found = fuzzy_in_text(brand, combined, threshold=0.82) if brand else True
+
+        for cand in candidates:
+            is_generic = cand in GENERIC_NAMES or len(cand.split()) == 1
+            if not fuzzy_in_text(cand, combined, threshold=0.84):
+                continue
+            if not is_generic or brand_found:
+                return item
+
     return None
 
 
@@ -153,14 +241,17 @@ def calculate_label_score(
 ) -> dict:
     """
     Deterministic 0-100 score based strictly on visible label signals.
-    This is NOT a lab-verified probability of purity or safety.
+    Not a lab-verified probability of purity or safety.
     """
     if bad_ingredients:
         return {
             "score": 0,
             "tier": "HIGH RISK",
             "label": "Label Screening Score",
-            "disclaimer": "Banned term(s) detected on the visible label. Do not use without trainer approval.",
+            "disclaimer": (
+                "Banned term(s) detected on the visible label. "
+                "Do not use without trainer approval."
+            ),
         }
 
     score = 50
@@ -197,10 +288,18 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({
-        "status": "ok",
-        "ocr_key_configured": bool(os.getenv("OCR_SPACE_API_KEY", "").strip()),
-    })
+    return jsonify(
+        {
+            "status": "ok",
+            "ocr_key_configured": bool(os.getenv("OCR_SPACE_API_KEY", "").strip()),
+            "registry_count": len(load_registry()),
+        }
+    )
+
+
+@app.route("/registry")
+def registry():
+    return jsonify(load_registry())
 
 
 @app.route("/scan", methods=["POST"])
@@ -209,7 +308,12 @@ def scan():
     ing_file = request.files.get("ingredients_image")
 
     if not front_file or not ing_file:
-        return jsonify({"error": "Please upload both the front label and ingredients photo."}), 400
+        return (
+            jsonify(
+                {"error": "Please upload both the front label and ingredients photo."}
+            ),
+            400,
+        )
 
     try:
         front_text = ocr_image(front_file)
@@ -218,11 +322,11 @@ def scan():
         return jsonify({"error": f"OCR failed: {exc}"}), 502
 
     combined_text = f"{front_text}\n{ing_text}"
+    normalized_combined = clean_text(combined_text)
+
     bad_ingredients = find_terms(combined_text, BANNED_TERMS)
     good_ingredients = find_terms(combined_text, GOOD_INGREDIENTS)
-    has_proprietary_blend = any(
-        kw in clean_text(combined_text) for kw in ("proprietary", "energy blend", "matrix")
-    )
+    has_proprietary_blend = any(kw in normalized_combined for kw in BLEND_KEYWORDS)
     matched = check_registry(front_text, ing_text)
 
     if bad_ingredients:
@@ -256,42 +360,48 @@ def scan():
     }
 
     if bad_ingredients:
-        return jsonify({
+        return jsonify(
+            {
+                **base_payload,
+                "status": "RED",
+                "headline": "Banned ingredient found",
+                "message": (
+                    f"Flagged term(s) detected on the label: {', '.join(bad_ingredients)}. "
+                    "Do not use this product without clearing it with your athletic trainer."
+                ),
+                "certifier": None,
+                "last_checked": None,
+            }
+        )
+
+    if matched:
+        return jsonify(
+            {
+                **base_payload,
+                "status": "GREEN",
+                "headline": "Certified",
+                "message": (
+                    f"Match found: {matched.get('brand', '')} {matched.get('name', '')}. "
+                    "Always double-check your exact lot number on the certifier's official site."
+                ),
+                "certifier": matched.get("certifier", "Third-party certifier"),
+                "last_checked": matched.get("last_checked", "Not recorded"),
+            }
+        )
+
+    return jsonify(
+        {
             **base_payload,
-            "status": "RED",
-            "headline": "Banned ingredient found",
+            "status": "YELLOW",
+            "headline": "Not verified, ask your trainer",
             "message": (
-                f"Flagged term(s) detected on the label: {', '.join(bad_ingredients)}. "
-                "Do not use this product without clearing it with your athletic trainer."
+                "No banned terms from our list appeared on the label, but this product "
+                "is not a match in our verified registry."
             ),
             "certifier": None,
             "last_checked": None,
-        })
-
-    if matched:
-        return jsonify({
-            **base_payload,
-            "status": "GREEN",
-            "headline": "Certified",
-            "message": (
-                f"Exact match found: {matched.get('brand', '')} {matched.get('name', '')}. "
-                "Always double-check your exact lot number on the certifier's official site."
-            ),
-            "certifier": matched.get("certifier", "Third-party certifier"),
-            "last_checked": matched.get("last_checked", "Not recorded"),
-        })
-
-    return jsonify({
-        **base_payload,
-        "status": "YELLOW",
-        "headline": "Not verified, ask your trainer",
-        "message": (
-            "No banned terms from our list appeared on the label, but this product "
-            "is not an exact match in our verified registry."
-        ),
-        "certifier": None,
-        "last_checked": None,
-    })
+        }
+    )
 
 
 if __name__ == "__main__":

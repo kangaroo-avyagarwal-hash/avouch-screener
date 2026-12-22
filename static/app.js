@@ -1,3 +1,5 @@
+const RING_CIRCUMFERENCE = 345.58;
+
 const els = {
   tabs: document.querySelectorAll(".tab-btn"),
   panels: document.querySelectorAll(".panel"),
@@ -9,25 +11,21 @@ const els = {
   dzIng: document.getElementById("dz-ing"),
   scanBtn: document.getElementById("scan-btn"),
   errorBanner: document.getElementById("error-banner"),
-  resultBox: document.getElementById("result-box"),
-  resPill: document.getElementById("res-pill"),
-  resTitle: document.getElementById("res-title"),
-  resMsg: document.getElementById("res-msg"),
-  resScoreBox: document.getElementById("res-score-box"),
-  resScoreLabel: document.getElementById("res-score-label"),
-  resScoreVal: document.getElementById("res-score-val"),
-  resScoreBar: document.getElementById("res-score-bar"),
-  resScoreNote: document.getElementById("res-score-note"),
-  resMeta: document.getElementById("res-meta"),
-  resTags: document.getElementById("res-tags"),
-  resBlend: document.getElementById("res-blend"),
-  lotNote: document.getElementById("lot-note"),
+  verdictCard: document.getElementById("verdict-card"),
+  ringFg: document.getElementById("ring-fg"),
+  ringNum: document.getElementById("ring-num"),
+  verdictBadge: document.getElementById("verdict-badge"),
+  verdictHeadline: document.getElementById("verdict-headline"),
+  verdictAction: document.getElementById("verdict-action"),
+  tagRow: document.getElementById("tag-row"),
+  swapsBox: document.getElementById("swaps-box"),
+  swapsList: document.getElementById("swaps-list"),
+  verdictDisclaimer: document.getElementById("verdict-disclaimer"),
   shareBtn: document.getElementById("share-btn"),
   ageGroup: document.getElementById("age-group"),
   logName: document.getElementById("log-name"),
   logCaff: document.getElementById("log-caff"),
   logZinc: document.getElementById("log-zinc"),
-  logDoc: document.getElementById("log-doc"),
   addLogBtn: document.getElementById("add-log-btn"),
   logList: document.getElementById("log-list"),
   caffTotal: document.getElementById("caff-total"),
@@ -39,7 +37,13 @@ const els = {
   overWarning: document.getElementById("over-warning"),
 };
 
-// Tab switching
+let certifiedList = [];
+
+fetch("/registry")
+  .then((r) => (r.ok ? r.json() : []))
+  .then((list) => { certifiedList = Array.isArray(list) ? list : []; })
+  .catch(() => { certifiedList = []; });
+
 els.tabs.forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
@@ -50,47 +54,54 @@ els.tabs.forEach((btn) => {
   });
 });
 
-// File upload labels
 function bindDropzone(inputEl, nameEl, dzEl) {
   inputEl.addEventListener("change", () => {
     const file = inputEl.files[0];
-    if (file) {
-      dzEl.classList.add("has-file");
-      nameEl.textContent = file.name;
-    } else {
-      dzEl.classList.remove("has-file");
-      nameEl.textContent = "Tap to upload";
-    }
+    dzEl.classList.toggle("has-file", Boolean(file));
+    nameEl.textContent = file ? file.name : "Tap to upload";
   });
 }
-
 bindDropzone(els.frontFile, els.frontName, els.dzFront);
 bindDropzone(els.ingFile, els.ingName, els.dzIng);
 
-function showError(message) {
-  els.errorBanner.textContent = message;
+function showError(msg) {
+  els.errorBanner.textContent = msg;
   els.errorBanner.style.display = "block";
 }
-
 function clearError() {
-  els.errorBanner.textContent = "";
   els.errorBanner.style.display = "none";
 }
 
-// Run scan against Flask /scan endpoint
+function animateScore(target, color) {
+  els.ringFg.style.stroke = color;
+  const offset = RING_CIRCUMFERENCE - (target / 100) * RING_CIRCUMFERENCE;
+  requestAnimationFrame(() => {
+    els.ringFg.style.strokeDashoffset = offset;
+  });
+
+  const start = performance.now();
+  const duration = 750;
+  function tick(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    els.ringNum.textContent = Math.round(progress * target);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 async function runScan() {
   clearError();
   const front = els.frontFile.files[0];
   const ing = els.ingFile.files[0];
-
   if (!front || !ing) {
-    showError("Please upload both the front of the tub and the ingredient list photo.");
+    showError("Upload both photos first.");
     return;
   }
 
   els.scanBtn.disabled = true;
-  els.scanBtn.textContent = "Scanning label...";
-  els.resultBox.style.display = "none";
+  els.scanBtn.textContent = "Scanning...";
+  els.verdictCard.style.display = "none";
+  els.ringFg.style.strokeDashoffset = RING_CIRCUMFERENCE;
 
   const form = new FormData();
   form.append("front_image", front);
@@ -99,203 +110,148 @@ async function runScan() {
   try {
     const res = await fetch("/scan", { method: "POST", body: form });
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || `Server returned HTTP ${res.status}`);
-    }
-    renderResult(data);
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    renderVerdict(data);
   } catch (err) {
-    showError(err.message || "Scan failed. Please try again.");
+    showError(err.message || "Scan failed.");
   } finally {
     els.scanBtn.disabled = false;
-    els.scanBtn.textContent = "Scan Supplement";
+    els.scanBtn.textContent = "Check This Tub";
   }
 }
 
-function renderResult(data) {
+function renderVerdict(data) {
   const status = (data.status || "YELLOW").toUpperCase();
   const colorClass = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
+  const ringColor =
+    status === "GREEN" ? "var(--green)" : status === "RED" ? "var(--red)" : "var(--yellow)";
+  const score = data.screening_score ? Number(data.screening_score.score) || 0 : 0;
 
-  els.resultBox.className = `result-box ${colorClass}`;
-  els.resultBox.style.display = "block";
+  els.verdictCard.className = `verdict-card ${colorClass}`;
+  els.verdictCard.style.display = "block";
 
-  const headlineMap = {
-    GREEN: "Certified",
-    RED: "Banned ingredient found",
-    YELLOW: "Not verified, ask your trainer",
-  };
-
-  els.resPill.textContent = status;
-  els.resTitle.textContent = headlineMap[status] || data.headline || "Result";
-  els.resMsg.textContent = data.message || "";
-
-  // Label Screening Score bar
-  if (data.screening_score) {
-    const sc = data.screening_score;
-    els.resScoreBox.style.display = "block";
-    els.resScoreLabel.textContent = `${sc.label} — ${sc.tier}`;
-    els.resScoreVal.textContent = `${sc.score} / 100`;
-    els.resScoreBar.style.width = `${sc.score}%`;
-    els.resScoreBar.style.background =
-      sc.score >= 85 ? "var(--accent)" : sc.score >= 45 ? "var(--warn)" : "var(--danger)";
-    els.resScoreNote.textContent = sc.disclaimer || "";
+  if (status === "GREEN") {
+    els.verdictBadge.textContent = data.certifier || "CERTIFIED";
+    els.verdictHeadline.textContent = "Good to Verify";
+    els.verdictAction.textContent = "Next step: Confirm your exact lot number on the NSF site below.";
+  } else if (status === "RED") {
+    els.verdictBadge.textContent = "DO NOT TAKE";
+    els.verdictHeadline.textContent = "Skip This Tub";
+    els.verdictAction.textContent = "Next step: Flagged ingredient found. Show this to your athletic trainer.";
   } else {
-    els.resScoreBox.style.display = "none";
+    els.verdictBadge.textContent = "UNVERIFIED";
+    els.verdictHeadline.textContent = "Ask Your Trainer";
+    els.verdictAction.textContent = "Next step: Hold off until cleared — or pick a certified swap below.";
   }
 
-  const today = new Date().toLocaleDateString();
-  const certText = data.certifier ? ` • Certifier: ${data.certifier}` : "";
-  els.resMeta.textContent = `Last checked: ${data.last_checked || today}${certText}`;
+  animateScore(score, ringColor);
 
-  // Bad (flagged) and good (standard) ingredient tags
-  els.resTags.innerHTML = "";
-  (data.flagged_terms || []).forEach((term) => {
-    const tag = document.createElement("span");
-    tag.className = "tag danger";
-    tag.textContent = `Banned / Flag: ${term}`;
-    els.resTags.appendChild(tag);
+  els.tagRow.innerHTML = "";
+  (data.flagged_terms || []).forEach((t) => {
+    const span = document.createElement("span");
+    span.className = "tag bad";
+    span.textContent = `✕ ${t}`;
+    els.tagRow.appendChild(span);
   });
-  (data.good_ingredients || []).forEach((term) => {
-    const tag = document.createElement("span");
-    tag.className = "tag good";
-    tag.textContent = `Standard: ${term}`;
-    els.resTags.appendChild(tag);
+  (data.good_ingredients || []).forEach((t) => {
+    const span = document.createElement("span");
+    span.className = "tag good";
+    span.textContent = `✓ ${t}`;
+    els.tagRow.appendChild(span);
   });
+  if (data.has_proprietary_blend) {
+    const span = document.createElement("span");
+    span.className = "tag bad";
+    span.textContent = "⚠ Hidden Blend";
+    els.tagRow.appendChild(span);
+  }
 
-  const hasBlend =
-    Boolean(data.has_proprietary_blend) ||
-    JSON.stringify(data).toLowerCase().includes("proprietary") ||
-    JSON.stringify(data).toLowerCase().includes("matrix");
-  els.resBlend.style.display = hasBlend ? "block" : "none";
-}
+  els.swapsList.innerHTML = "";
+  if (status !== "GREEN" && certifiedList.length > 0) {
+    els.swapsBox.style.display = "block";
+    certifiedList.slice(0, 3).forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "swap-item";
+      row.innerHTML = `<div><strong>${item.brand} ${item.name}</strong><small>${item.certifier}</small></div><span>✓</span>`;
+      els.swapsList.appendChild(row);
+    });
+  } else {
+    els.swapsBox.style.display = "none";
+  }
 
-function shareWithTrainer() {
-  const lot = els.lotNote.value.trim() || "Not entered";
-  const title = els.resTitle.textContent;
-  const msg = els.resMsg.textContent;
-  const text = [
-    "Hey Coach/Trainer — can you check this supplement for me?",
-    `Result on Avouch: ${title}`,
-    `Details: ${msg}`,
-    `Lot / Date: ${lot}`,
-    `Checked: ${new Date().toLocaleDateString()}`,
-  ].join("\n");
-
-  navigator.clipboard.writeText(text).then(() => {
-    alert("Copied! Paste it into a text or email to your athletic trainer.");
-  });
+  if (data.screening_score && data.screening_score.disclaimer) {
+    els.verdictDisclaimer.textContent = data.screening_score.disclaimer;
+  }
 }
 
 els.scanBtn.addEventListener("click", runScan);
-els.shareBtn.addEventListener("click", shareWithTrainer);
 
-// Intake tracker (localStorage)
+els.shareBtn.addEventListener("click", () => {
+  const text = [
+    `Avouch Scan: ${els.verdictHeadline.textContent} (${els.ringNum.textContent}/100)`,
+    els.verdictAction.textContent,
+    "Can you clear this for me?",
+  ].join("\n");
+  navigator.clipboard.writeText(text).then(() => alert("Copied! Send to your trainer."));
+});
+
 const STORAGE_KEY = "avouch_logs";
-
-function getLogs() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function saveLogs(logs) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-}
-
-function addLog() {
-  const name = els.logName.value.trim();
-  if (!name) {
-    alert("Enter a product name.");
-    return;
-  }
-
-  const logs = getLogs();
-  logs.push({
-    name,
-    caff: Number(els.logCaff.value) || 0,
-    zinc: Number(els.logZinc.value) || 0,
-    doc: els.logDoc.checked,
-  });
-  saveLogs(logs);
-
-  els.logName.value = "";
-  els.logCaff.value = 0;
-  els.logZinc.value = 0;
-  els.logDoc.checked = false;
-  renderLogs();
-}
-
-function removeLog(index) {
-  const logs = getLogs();
-  logs.splice(index, 1);
-  saveLogs(logs);
-  renderLogs();
-}
+const getLogs = () => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch { return []; }
+};
+const saveLogs = (logs) => localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
 
 function renderLogs() {
   const logs = getLogs();
   const age = els.ageGroup.value;
-  const caffLim = age === "teen" ? 100 : 400;
-  const zincLim = age === "teen" ? 34 : 40;
+  const cLim = age === "teen" ? 100 : 400;
+  const zLim = age === "teen" ? 34 : 40;
+  els.caffLimit.textContent = cLim;
+  els.zincLimit.textContent = zLim;
 
-  els.caffLimit.textContent = caffLim;
-  els.zincLimit.textContent = zincLim;
-
-  let totalC = 0;
-  let totalZ = 0;
+  let cTotal = 0;
+  let zTotal = 0;
   els.logList.innerHTML = "";
 
   logs.forEach((entry, idx) => {
-    totalC += entry.caff;
-    totalZ += entry.zinc;
-
+    cTotal += entry.caff;
+    zTotal += entry.zinc;
     const row = document.createElement("div");
     row.className = "log-item";
-
-    const info = document.createElement("div");
-    const strong = document.createElement("strong");
-    strong.textContent = entry.name;
-    info.appendChild(strong);
-
-    if (entry.doc) {
-      const note = document.createElement("span");
-      note.style.color = "var(--accent)";
-      note.style.fontSize = "0.75rem";
-      note.textContent = " (Doctor recommended)";
-      info.appendChild(note);
-    }
-
-    const sub = document.createElement("div");
-    sub.style.color = "var(--muted)";
-    sub.style.fontSize = "0.8rem";
-    sub.textContent = `${entry.caff} mg caffeine • ${entry.zinc} mg zinc`;
-    info.appendChild(sub);
-
-    const delBtn = document.createElement("button");
-    delBtn.className = "del-btn";
-    delBtn.textContent = "Remove";
-    delBtn.addEventListener("click", () => removeLog(idx));
-
-    row.appendChild(info);
-    row.appendChild(delBtn);
+    row.innerHTML = `<div><strong>${entry.name}</strong><div style="color:var(--muted);font-size:0.76rem">${entry.caff} mg caff • ${entry.zinc} mg zinc</div></div>`;
+    const del = document.createElement("button");
+    del.className = "del-btn";
+    del.textContent = "✕";
+    del.addEventListener("click", () => {
+      const next = getLogs();
+      next.splice(idx, 1);
+      saveLogs(next);
+      renderLogs();
+    });
+    row.appendChild(del);
     els.logList.appendChild(row);
   });
 
-  els.caffTotal.textContent = totalC;
-  els.zincTotal.textContent = totalZ;
-  els.caffBox.classList.toggle("over", totalC > caffLim);
-  els.zincBox.classList.toggle("over", totalZ > zincLim);
-
-  if (totalC > caffLim || totalZ > zincLim) {
-    const names = logs.map((l) => l.name).join(", ");
-    els.overWarning.style.display = "block";
-    els.overWarning.textContent = `Over the general limit from: ${names}. Check with your athletic trainer or doctor.`;
-  } else {
-    els.overWarning.style.display = "none";
-  }
+  els.caffTotal.textContent = cTotal;
+  els.zincTotal.textContent = zTotal;
+  els.caffBox.classList.toggle("over", cTotal > cLim);
+  els.zincBox.classList.toggle("over", zTotal > zLim);
+  els.overWarning.style.display = cTotal > cLim || zTotal > zLim ? "block" : "none";
+  els.overWarning.textContent = "Over daily limit — ease up and check with your trainer.";
 }
 
-els.addLogBtn.addEventListener("click", addLog);
+els.addLogBtn.addEventListener("click", () => {
+  const name = els.logName.value.trim();
+  if (!name) return;
+  const logs = getLogs();
+  logs.push({ name, caff: Number(els.logCaff.value) || 0, zinc: Number(els.logZinc.value) || 0 });
+  saveLogs(logs);
+  els.logName.value = "";
+  els.logCaff.value = 0;
+  els.logZinc.value = 0;
+  renderLogs();
+});
+
 els.ageGroup.addEventListener("change", renderLogs);
 renderLogs();
