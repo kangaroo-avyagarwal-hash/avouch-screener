@@ -2,6 +2,7 @@ import os
 import re
 import json
 from difflib import SequenceMatcher
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from flask import Flask, request, jsonify, send_from_directory
 
@@ -88,7 +89,6 @@ HEADERS = {
 
 
 def clean_text(text: str) -> str:
-    """Lowercase and normalize OCR text for reliable matching."""
     if not text:
         return ""
     text = text.lower()
@@ -98,7 +98,6 @@ def clean_text(text: str) -> str:
 
 
 def load_registry() -> list:
-    """Safely load certified_registry.json without crashing on bad JSON."""
     if not os.path.exists(REGISTRY_PATH):
         return []
     try:
@@ -116,7 +115,6 @@ def _call_ocr_space(
     api_key: str,
     engine: str,
 ) -> str:
-    """Single OCR.space API attempt with the specified engine."""
     response = requests.post(
         "https://api.ocr.space/parse/image",
         files={"file": (filename, file_bytes, mimetype)},
@@ -127,7 +125,7 @@ def _call_ocr_space(
             "scale": "true",
         },
         headers={**HEADERS, "apikey": api_key},
-        timeout=30,
+        timeout=20,
     )
 
     if response.status_code != 200:
@@ -146,18 +144,13 @@ def _call_ocr_space(
     return "\n".join(r.get("ParsedText", "") for r in parsed_results).strip()
 
 
-def ocr_image(file_storage) -> str:
-    """Extract text from an uploaded image, trying Engine 2 then falling back to Engine 1."""
+def ocr_bytes(filename: str, file_bytes: bytes, mimetype: str) -> str:
     api_key = os.getenv("OCR_SPACE_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("OCR_SPACE_API_KEY environment variable is not set.")
 
-    file_bytes = file_storage.read()
     if not file_bytes:
         raise RuntimeError("One of the uploaded images is empty.")
-
-    filename = file_storage.filename or "label.png"
-    mimetype = file_storage.mimetype or "image/png"
 
     last_error = None
     for engine in ("2", "1"):
@@ -176,7 +169,6 @@ def ocr_image(file_storage) -> str:
 
 
 def find_terms(text: str, term_set: set) -> list:
-    """Find all matching terms from a set inside normalized text."""
     normalized = clean_text(text)
     found = []
     for term in term_set:
@@ -186,7 +178,6 @@ def find_terms(text: str, term_set: set) -> list:
 
 
 def fuzzy_in_text(target: str, text: str, threshold: float = 0.84) -> bool:
-    """Return True if target matches directly, collapsed, or within an OCR typo threshold."""
     if not target or not text:
         return False
     if re.search(rf"\b{re.escape(target)}\b", text):
@@ -208,11 +199,6 @@ def fuzzy_in_text(target: str, text: str, threshold: float = 0.84) -> bool:
 
 
 def check_registry(front_text: str, ing_text: str) -> dict | None:
-    """
-    Match products against certified_registry.json:
-    - Distinctive multi-word names/aliases (e.g., 'C4 Sport') can match without the brand.
-    - Generic single-word names (e.g., 'Creatine') require the brand name to avoid false positives.
-    """
     combined = clean_text(f"{front_text} {ing_text}")
 
     for item in load_registry():
@@ -239,10 +225,6 @@ def calculate_label_score(
     good_ingredients: list,
     has_proprietary_blend: bool,
 ) -> dict:
-    """
-    Deterministic 0-100 score based strictly on visible label signals.
-    Not a lab-verified probability of purity or safety.
-    """
     if bad_ingredients:
         return {
             "score": 0,
@@ -315,9 +297,19 @@ def scan():
             400,
         )
 
+    front_bytes = front_file.read()
+    ing_bytes = ing_file.read()
+    front_name = front_file.filename or "front.png"
+    ing_name = ing_file.filename or "ingredients.png"
+    front_mime = front_file.mimetype or "image/png"
+    ing_mime = ing_file.mimetype or "image/png"
+
     try:
-        front_text = ocr_image(front_file)
-        ing_text = ocr_image(ing_file)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_front = pool.submit(ocr_bytes, front_name, front_bytes, front_mime)
+            f_ing = pool.submit(ocr_bytes, ing_name, ing_bytes, ing_mime)
+            front_text = f_front.result()
+            ing_text = f_ing.result()
     except Exception as exc:
         return jsonify({"error": f"OCR failed: {exc}"}), 502
 

@@ -109,7 +109,13 @@ async function runScan() {
 
   try {
     const res = await fetch("/scan", { method: "POST", body: form });
-    const data = await res.json();
+    const raw = await res.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error(`Server returned HTTP ${res.status} (timeout or restart). Try again in 10 seconds.`);
+    }
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     renderVerdict(data);
   } catch (err) {
