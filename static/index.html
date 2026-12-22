@@ -191,6 +191,35 @@
     .result-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
     .meta-line { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
 
+    .score-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .score-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .score-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .score-note { font-size: 0.76rem; color: var(--muted); }
+
     .alert-note {
       background: rgba(255,184,77,0.12);
       border-left: 3px solid var(--warn);
@@ -212,6 +241,7 @@
       text-decoration: none;
     }
     .tag.danger { border-color: var(--danger); color: #ffadb8; }
+    .tag.good { border-color: var(--accent); color: var(--accent); }
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
@@ -310,6 +340,18 @@
           <span class="status-pill" id="res-pill">Status</span>
           <div class="result-title" id="res-title">Result</div>
           <p id="res-msg"></p>
+
+          <div id="res-score-box" class="score-box">
+            <div class="score-header">
+              <strong id="res-score-label" style="font-size:0.9rem;">Label Screening Score</strong>
+              <span id="res-score-val" style="font-weight:900; font-size:1.1rem;">-- / 100</span>
+            </div>
+            <div class="score-track">
+              <div id="res-score-bar" class="score-fill"></div>
+            </div>
+            <div id="res-score-note" class="score-note"></div>
+          </div>
+
           <div class="meta-line" id="res-meta"></div>
           <div id="res-tags" class="tag-list"></div>
           <div id="res-blend" class="alert-note" style="display:none;">

@@ -13,6 +13,11 @@ const els = {
   resPill: document.getElementById("res-pill"),
   resTitle: document.getElementById("res-title"),
   resMsg: document.getElementById("res-msg"),
+  resScoreBox: document.getElementById("res-score-box"),
+  resScoreLabel: document.getElementById("res-score-label"),
+  resScoreVal: document.getElementById("res-score-val"),
+  resScoreBar: document.getElementById("res-score-bar"),
+  resScoreNote: document.getElementById("res-score-note"),
   resMeta: document.getElementById("res-meta"),
   resTags: document.getElementById("res-tags"),
   resBlend: document.getElementById("res-blend"),
@@ -123,20 +128,43 @@ function renderResult(data) {
   els.resTitle.textContent = headlineMap[status] || data.headline || "Result";
   els.resMsg.textContent = data.message || "";
 
+  // Label Screening Score bar
+  if (data.screening_score) {
+    const sc = data.screening_score;
+    els.resScoreBox.style.display = "block";
+    els.resScoreLabel.textContent = `${sc.label} — ${sc.tier}`;
+    els.resScoreVal.textContent = `${sc.score} / 100`;
+    els.resScoreBar.style.width = `${sc.score}%`;
+    els.resScoreBar.style.background =
+      sc.score >= 85 ? "var(--accent)" : sc.score >= 45 ? "var(--warn)" : "var(--danger)";
+    els.resScoreNote.textContent = sc.disclaimer || "";
+  } else {
+    els.resScoreBox.style.display = "none";
+  }
+
   const today = new Date().toLocaleDateString();
   const certText = data.certifier ? ` • Certifier: ${data.certifier}` : "";
   els.resMeta.textContent = `Last checked: ${data.last_checked || today}${certText}`;
 
+  // Bad (flagged) and good (standard) ingredient tags
   els.resTags.innerHTML = "";
   (data.flagged_terms || []).forEach((term) => {
     const tag = document.createElement("span");
     tag.className = "tag danger";
-    tag.textContent = `Flag: ${term}`;
+    tag.textContent = `Banned / Flag: ${term}`;
+    els.resTags.appendChild(tag);
+  });
+  (data.good_ingredients || []).forEach((term) => {
+    const tag = document.createElement("span");
+    tag.className = "tag good";
+    tag.textContent = `Standard: ${term}`;
     els.resTags.appendChild(tag);
   });
 
-  const combined = JSON.stringify(data).toLowerCase();
-  const hasBlend = combined.includes("proprietary") || combined.includes("matrix");
+  const hasBlend =
+    Boolean(data.has_proprietary_blend) ||
+    JSON.stringify(data).toLowerCase().includes("proprietary") ||
+    JSON.stringify(data).toLowerCase().includes("matrix");
   els.resBlend.style.display = hasBlend ? "block" : "none";
 }
 
