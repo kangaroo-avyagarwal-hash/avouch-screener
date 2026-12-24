@@ -39,6 +39,13 @@ const els = {
 
 let certifiedList = [];
 
+function getItemLabel(item) {
+  const brand = item.brand || "";
+  const productName =
+    item.name || item.product || item.product_name || item.title || "";
+  return [brand, productName].filter(Boolean).join(" ").trim() || "Certified Product";
+}
+
 fetch("/registry")
   .then((r) => (r.ok ? r.json() : []))
   .then((list) => { certifiedList = Array.isArray(list) ? list : []; })
@@ -176,9 +183,11 @@ function renderVerdict(data) {
   if (status !== "GREEN" && certifiedList.length > 0) {
     els.swapsBox.style.display = "block";
     certifiedList.slice(0, 3).forEach((item) => {
+      const label = getItemLabel(item);
+      const certifier = item.certifier || "Third-party certified";
       const row = document.createElement("div");
       row.className = "swap-item";
-      row.innerHTML = `<div><strong>${item.brand} ${item.name}</strong><small>${item.certifier}</small></div><span>✓</span>`;
+      row.innerHTML = `<div><strong>${label}</strong><small>${certifier}</small></div><span>✓</span>`;
       els.swapsList.appendChild(row);
     });
   } else {

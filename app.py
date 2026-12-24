@@ -101,6 +101,16 @@ def clean_text(text: str) -> str:
     return text
 
 
+def _get_item_name(item: dict) -> str:
+    return (
+        item.get("name")
+        or item.get("product")
+        or item.get("product_name")
+        or item.get("title")
+        or ""
+    )
+
+
 def load_registry() -> list:
     global _REGISTRY_CACHE
     if _REGISTRY_CACHE is not None:
@@ -231,7 +241,7 @@ def check_registry(front_text: str, ing_text: str) -> dict | None:
 
     for item in load_registry():
         brand = clean_text(item.get("brand", ""))
-        name = clean_text(item.get("name", ""))
+        name = clean_text(_get_item_name(item))
         aliases = [clean_text(a) for a in item.get("aliases", [])]
         candidates = [c for c in ([name] + aliases) if c]
 
@@ -405,7 +415,7 @@ def scan():
                 "status": "GREEN",
                 "headline": "Certified",
                 "message": (
-                    f"Match found: {matched.get('brand', '')} {matched.get('name', '')}. "
+                    f"Match found: {matched.get('brand', '')} {_get_item_name(matched)}. "
                     "Always double-check your exact lot number on the certifier's official site."
                 ),
                 "certifier": matched.get("certifier", "Third-party certifier"),
