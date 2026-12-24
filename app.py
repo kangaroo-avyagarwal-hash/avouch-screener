@@ -179,7 +179,13 @@ Extract the information accurately into ONLY valid JSON (no markdown fences) wit
         "Content-Type": "application/json",
         "x-goog-api-key": api_key,
     }
-    resp = requests.post(url, headers=headers, json=payload, timeout=30)
+
+    try:
+        resp = requests.post(url, headers=headers, json=payload, timeout=22)
+    except requests.Timeout as exc:
+        raise RuntimeError("Vision API timed out after 22 seconds. Try smaller images or retry.") from exc
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Vision API network error: {exc}") from exc
 
     if resp.status_code != 200:
         raise RuntimeError(f"Vision API HTTP {resp.status_code}: {resp.text[:250]}")
