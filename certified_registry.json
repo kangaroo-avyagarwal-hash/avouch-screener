@@ -5,7 +5,7 @@
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
-      "Fish Oil (AlaskOmega®)",
+      "Fish Oil (AlaskOmega\u00ae)",
       "EPA (Eicosapentaenoic acid)",
       "DHA (Docosahexaenoic acid)",
       "Gelatin",
@@ -169,9 +169,9 @@
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
-      "Solnul® Resistant Potato Starch",
-      "Actazin® Green Kiwifruit Powder",
-      "Inavea™ Baobab Fruit Pulp & Acacia Gum",
+      "Solnul\u00ae Resistant Potato Starch",
+      "Actazin\u00ae Green Kiwifruit Powder",
+      "Inavea\u2122 Baobab Fruit Pulp & Acacia Gum",
       "Lingonberry Whole Fruit Juice Powder",
       "Red Beet Root Powder",
       "Mango Fruit Powder",
@@ -217,7 +217,7 @@
   },
   {
     "brand": "AG1",
-    "product_name": "AG1® - Athletic Greens",
+    "product_name": "AG1\u00ae - Athletic Greens",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -250,7 +250,7 @@
   },
   {
     "brand": "AG1",
-    "product_name": "AG1®- Athletic Greens",
+    "product_name": "AG1\u00ae- Athletic Greens",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -283,12 +283,12 @@
   },
   {
     "brand": "AG1",
-    "product_name": "AGZ® Mixed Berry",
+    "product_name": "AGZ\u00ae Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
       "Zinc Citrate",
       "Sodium",
       "Glycine",
@@ -325,8 +325,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -369,7 +369,7 @@
     ]
   },
   {
-    "brand": "AG1®",
+    "brand": "AG1\u00ae",
     "product_name": "USA AG Vitamin D3+K2 Oral Drops",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
@@ -381,8 +381,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1®",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -414,7 +414,7 @@
     ]
   },
   {
-    "brand": "AG1®",
+    "brand": "AG1\u00ae",
     "product_name": "AG Omega",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
@@ -426,7 +426,7 @@
     ]
   },
   {
-    "brand": "AG1®",
+    "brand": "AG1\u00ae",
     "product_name": "AG Omega+CoQ10",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
@@ -441,8 +441,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® (Australia and New Zealand)",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae (Australia and New Zealand)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -474,8 +474,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® - Athletic Greens",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae - Athletic Greens",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -507,8 +507,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Berry",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -540,8 +540,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Citrus",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Citrus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -573,8 +573,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Tropical",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Tropical",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -606,8 +606,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Energy+",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Energy+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -654,8 +654,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Essentials Gummies",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Essentials Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -690,8 +690,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Berry Next Gen",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Berry Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -734,8 +734,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Citrus Next Gen",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Citrus Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -778,8 +778,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen 3-Flavor Sampler Pack",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen 3-Flavor Sampler Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -822,8 +822,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen Berry",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -866,8 +866,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen Citrus",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen Citrus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -910,8 +910,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen Flavors Variety Pack",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen Flavors Variety Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -954,8 +954,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen Sampler Pack",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen Sampler Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -998,8 +998,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Next Gen Tropical",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Next Gen Tropical",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -1042,8 +1042,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Tropical Next Gen",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Tropical Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -1086,8 +1086,8 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AG1® Pro",
+    "brand": "AG1\u00ae",
+    "product_name": "AG1\u00ae Pro",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -1130,13 +1130,13 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AGZ®",
+    "brand": "AG1\u00ae",
+    "product_name": "AGZ\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
       "Zinc Citrate",
       "Sodium",
       "Glycine",
@@ -1161,13 +1161,13 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AGZ® 3-Flavor Sampler Pack",
+    "brand": "AG1\u00ae",
+    "product_name": "AGZ\u00ae 3-Flavor Sampler Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
       "Zinc Citrate",
       "Sodium",
       "Glycine",
@@ -1192,46 +1192,13 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AGZ® by AG1 Chocolate",
+    "brand": "AG1\u00ae",
+    "product_name": "AGZ\u00ae by AG1 Chocolate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
-      "Zinc Citrate",
-      "Sodium",
-      "Glycine",
-      "Myo-inositol",
-      "Ashwagandha Leaf Extract",
-      "L-Theanine",
-      "Saffron Stigma Extract",
-      "Chamomile Flower Extract",
-      "Phosphatidylserine",
-      "Valerian",
-      "Tart Cherry",
-      "Lemon Balm",
-      "Green Kiwi Fruit Powder",
-      "Baikal Skullcap Root Extract",
-      "Passionflower",
-      "Lavender Flower",
-      "Holy Basil Leaf Extract",
-      "Vitamin C",
-      "Cocoa Powder (Alkalized)",
-      "Coconut Milk Powder",
-      "Stevia",
-      "Monk Fruit Extract",
-      "Natural Flavor"
-    ]
-  },
-  {
-    "brand": "AG1®",
-    "product_name": "AGZ® by AG1 Chocolate Mint",
-    "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements",
-    "ingredients": [
-      "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
       "Zinc Citrate",
       "Sodium",
       "Glycine",
@@ -1258,13 +1225,46 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "AGZ® Mixed Flavor Pack",
+    "brand": "AG1\u00ae",
+    "product_name": "AGZ\u00ae by AG1 Chocolate Mint",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Vitamin B6 (P5P)",
-      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Cocoa Powder (Alkalized)",
+      "Coconut Milk Powder",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
+  },
+  {
+    "brand": "AG1\u00ae",
+    "product_name": "AGZ\u00ae Mixed Flavor Pack",
+    "cert": "NSF Certified for Sport",
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein\u00ae Magnesium L-Threonate & Magnesium Bisglycinate)",
       "Zinc Citrate",
       "Sodium",
       "Glycine",
@@ -1289,61 +1289,17 @@
     ]
   },
   {
-    "brand": "AG1®",
-    "product_name": "Creatine by AG1®",
+    "brand": "AG1\u00ae",
+    "product_name": "Creatine by AG1\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
-      "Creatine Monohydrate (Creavitalis®)"
+      "Creatine Monohydrate (Creavitalis\u00ae)"
     ]
   },
   {
-    "brand": "AG1® Flavors",
-    "product_name": "AG1® Next Gen",
-    "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements",
-    "ingredients": [
-      "Vitamin A",
-      "Vitamin C",
-      "Vitamin E",
-      "Thiamin",
-      "Riboflavin",
-      "Niacin",
-      "Vitamin B6 (P5P)",
-      "Folate (5-MTHF)",
-      "Vitamin B12 (Methylcobalamin)",
-      "Biotin",
-      "Pantothenic Acid",
-      "Choline",
-      "Calcium",
-      "Iron",
-      "Phosphorus",
-      "Magnesium",
-      "Zinc",
-      "Selenium",
-      "Copper",
-      "Manganese",
-      "Chromium",
-      "Molybdenum",
-      "Sodium",
-      "Potassium",
-      "Vitamin K2 (MK7)",
-      "Benfotiamine",
-      "Myo-Inositol",
-      "Boron",
-      "CoQ10",
-      "Alpha-Lipoic Acid",
-      "Ashwagandha",
-      "Rhodiola",
-      "Organic Spirulina",
-      "Inulin",
-      "Probiotics",
-      "Digestive Enzymes"
-    ]
-  },
-  {
-    "brand": "AG1® Flavors",
-    "product_name": "AG1® Berry Next Gen",
+    "brand": "AG1\u00ae Flavors",
+    "product_name": "AG1\u00ae Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -1386,8 +1342,52 @@
     ]
   },
   {
-    "brand": "AG1® Flavors",
-    "product_name": "AG1® Citrus Next Gen",
+    "brand": "AG1\u00ae Flavors",
+    "product_name": "AG1\u00ae Berry Next Gen",
+    "cert": "NSF Certified for Sport",
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
+  },
+  {
+    "brand": "AG1\u00ae Flavors",
+    "product_name": "AG1\u00ae Citrus Next Gen",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -1444,7 +1444,7 @@
     "ingredients": [
       "Niacin (Niacinamide)",
       "Vitamin B12 (Methylcobalamin)",
-      "Choline Bitartrate (VitaCholine®)",
+      "Choline Bitartrate (VitaCholine\u00ae)",
       "Sodium Bicarbonate",
       "L-Citrulline Malate 2:1",
       "Creatine Monohydrate",
@@ -1462,13 +1462,13 @@
   },
   {
     "brand": "AN",
-    "product_name": "AN Essential Pre Chiquita® Fruit Blend",
+    "product_name": "AN Essential Pre Chiquita\u00ae Fruit Blend",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Niacin (Niacinamide)",
       "Vitamin B12 (Methylcobalamin)",
-      "Choline Bitartrate (VitaCholine®)",
+      "Choline Bitartrate (VitaCholine\u00ae)",
       "Sodium Bicarbonate",
       "L-Citrulline Malate 2:1",
       "Creatine Monohydrate",
@@ -1487,13 +1487,13 @@
   },
   {
     "brand": "AN",
-    "product_name": "AN Essential Pre Chiquita® Pineapple Strawberry",
+    "product_name": "AN Essential Pre Chiquita\u00ae Pineapple Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
       "Niacin (Niacinamide)",
       "Vitamin B12 (Methylcobalamin)",
-      "Choline Bitartrate (VitaCholine®)",
+      "Choline Bitartrate (VitaCholine\u00ae)",
       "Sodium Bicarbonate",
       "L-Citrulline Malate 2:1",
       "Creatine Monohydrate",
@@ -1871,7 +1871,7 @@
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
-      "Creatine Monohydrate (Creapure®)"
+      "Creatine Monohydrate (Creapure\u00ae)"
     ]
   },
   {
@@ -2140,55 +2140,55 @@
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Hawaiian Fruit Punch",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Hawaiian Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Pink Lemonade Squeeze",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Pink Lemonade Squeeze",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Simply Sweet Strawberry",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Simply Sweet Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Sour Peach Rings",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Sour Peach Rings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Sour Watermelon Splash",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Sour Watermelon Splash",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Sweet Blue Raspberry",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Sweet Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Sweet Strawberry",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Sweet Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Creatine Infused Gummies - Tropical Mango Citrus",
+    "product_name": "BEAST BITES\u2122 Creatine Infused Gummies - Tropical Mango Citrus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Beast Bites",
-    "product_name": "BEAST BITES™ Valerian Infused Sleep Gummies - Sweet Sleepy Strawberry",
+    "product_name": "BEAST BITES\u2122 Valerian Infused Sleep Gummies - Sweet Sleepy Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -2426,61 +2426,61 @@
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Blue Raspberry",
+    "product_name": "Hydration Mix \u2013 Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Blue Raspberry (Canada)",
+    "product_name": "Hydration Mix \u2013 Blue Raspberry (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Blue Raspberry (US)",
+    "product_name": "Hydration Mix \u2013 Blue Raspberry (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Grape (Canada)",
+    "product_name": "Hydration Mix \u2013 Grape (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Grape (US)",
+    "product_name": "Hydration Mix \u2013 Grape (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Iced Tea Lemonade (Canada)",
+    "product_name": "Hydration Mix \u2013 Iced Tea Lemonade (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Lemon Lime",
+    "product_name": "Hydration Mix \u2013 Lemon Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Lemon Lime (Canada)",
+    "product_name": "Hydration Mix \u2013 Lemon Lime (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Lemon Lime (US)",
+    "product_name": "Hydration Mix \u2013 Lemon Lime (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Mixed Berry",
+    "product_name": "Hydration Mix \u2013 Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -2514,49 +2514,49 @@
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Mixed Berry (Canada)",
+    "product_name": "Hydration Mix \u2013 Mixed Berry (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Peach Mango",
+    "product_name": "Hydration Mix \u2013 Peach Mango",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Peach Mango (Canada)",
+    "product_name": "Hydration Mix \u2013 Peach Mango (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Peach Mango (US)",
+    "product_name": "Hydration Mix \u2013 Peach Mango (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Rainbow Twist (Canada)",
+    "product_name": "Hydration Mix \u2013 Rainbow Twist (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Watermelon (Canada)",
+    "product_name": "Hydration Mix \u2013 Watermelon (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – Watermelon (US)",
+    "product_name": "Hydration Mix \u2013 Watermelon (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – White Freeze",
+    "product_name": "Hydration Mix \u2013 White Freeze",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -2590,19 +2590,19 @@
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – White Freeze (Canada)",
+    "product_name": "Hydration Mix \u2013 White Freeze (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix – White Freeze (US)",
+    "product_name": "Hydration Mix \u2013 White Freeze (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BioSteel",
-    "product_name": "Hydration Mix –Variety Pack (Canada)",
+    "product_name": "Hydration Mix \u2013Variety Pack (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -2721,8 +2721,8 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "BiPro®",
-    "product_name": "ELITE™ Whey Protein Isolate - French Vanilla",
+    "brand": "BiPro\u00ae",
+    "product_name": "ELITE\u2122 Whey Protein Isolate - French Vanilla",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -2854,19 +2854,19 @@
   },
   {
     "brand": "BodyHealth",
-    "product_name": "PERFECT AMINO® COATED TABLETS",
+    "product_name": "PERFECT AMINO\u00ae COATED TABLETS",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BodyHealth",
-    "product_name": "PERFECT AMINO® CREATINE",
+    "product_name": "PERFECT AMINO\u00ae CREATINE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "BODYHEALTH",
-    "product_name": "PERFECT AMINO® Strength and Recovery",
+    "product_name": "PERFECT AMINO\u00ae Strength and Recovery",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3105,128 +3105,128 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4 Alphabomb Sport®",
-    "product_name": "C4 Alphabomb Sport® Lightning Lemon Berry",
+    "brand": "C4 Alphabomb Sport\u00ae",
+    "product_name": "C4 Alphabomb Sport\u00ae Lightning Lemon Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 Ripped SuperSport® Arctic Snow Cone",
+    "brand": "C4\u00ae",
+    "product_name": "C4 Ripped SuperSport\u00ae Arctic Snow Cone",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 Ripped SuperSport™",
+    "brand": "C4\u00ae",
+    "product_name": "C4 Ripped SuperSport\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 Ripped SuperSport™ Arctic Snow Cone",
+    "brand": "C4\u00ae",
+    "product_name": "C4 Ripped SuperSport\u2122 Arctic Snow Cone",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 Ripped SuperSport™ Fruit Punch",
+    "brand": "C4\u00ae",
+    "product_name": "C4 Ripped SuperSport\u2122 Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 SuperSport™",
+    "brand": "C4\u00ae",
+    "product_name": "C4 SuperSport\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 SuperSport™ Blue Raspberry",
+    "brand": "C4\u00ae",
+    "product_name": "C4 SuperSport\u2122 Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 SuperSport™ Fruit Punch",
+    "brand": "C4\u00ae",
+    "product_name": "C4 SuperSport\u2122 Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4 SuperSport™ Watermelon",
+    "brand": "C4\u00ae",
+    "product_name": "C4 SuperSport\u2122 Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Performance Energy",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Performance Energy",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Performance Energy Shot 2oz Frozen Bombsicle",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Performance Energy Shot 2oz Frozen Bombsicle",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Performance Energy Shot 2oz Grape Popsicle®",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Performance Energy Shot 2oz Grape Popsicle\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Performance Energy Shot 2oz Hawaiian Punch® Fruit Juicy Red®",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Performance Energy Shot 2oz Hawaiian Punch\u00ae Fruit Juicy Red\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Ripped SuperSport Fruit Punch",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Ripped SuperSport Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Sport Green Apple Jolly Rancher",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Sport Green Apple Jolly Rancher",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® SPORT",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae SPORT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
+    "brand": "C4\u00ae",
     "product_name": "CELLUCOR C4 SPORT BLUE RASPBERRY",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
+    "brand": "C4\u00ae",
     "product_name": "CELLUCOR C4 SPORT FRUIT PUNCH",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
+    "brand": "C4\u00ae",
     "product_name": "CELLUCOR C4 SPORT WATERMELON",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® Sport Ripped Cherry Jolly Rancher",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae Sport Ripped Cherry Jolly Rancher",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "C4®",
-    "product_name": "C4® SuperSport Watermelon",
+    "brand": "C4\u00ae",
+    "product_name": "C4\u00ae SuperSport Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3339,32 +3339,32 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Cellucor C4 Sport®",
+    "brand": "Cellucor C4 Sport\u00ae",
     "product_name": "CELLUCOR C4 SPORT BLUE RASPBERRY",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "Charlotte’s Web™",
+    "product_name": "Charlotte\u2019s Web\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "Charlotte’s Web™ Brain Support Gummies",
+    "product_name": "Charlotte\u2019s Web\u2122 Brain Support Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "Charlotte’s Web™ Endurance Gummies",
+    "product_name": "Charlotte\u2019s Web\u2122 Endurance Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "Charlotte’s Web™ Muscle Recovery Gummies",
+    "product_name": "Charlotte\u2019s Web\u2122 Muscle Recovery Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3376,91 +3376,91 @@
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "ReCreate™",
+    "product_name": "ReCreate\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "ReCreate ™ Muscle Recovery Gummies",
+    "product_name": "ReCreate \u2122 Muscle Recovery Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "ReCreate™ Brain Support Gummies",
+    "product_name": "ReCreate\u2122 Brain Support Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "ReCreate™ Endurance Gummies",
+    "product_name": "ReCreate\u2122 Endurance Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Charlotte's Web, Inc.",
-    "product_name": "ReCreate™ Rest Gummies",
+    "product_name": "ReCreate\u2122 Rest Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "cheribundi® PERFORMANCE",
+    "product_name": "cheribundi\u00ae PERFORMANCE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "cheribundi® PERFORMANCE PURE Tart Cherry Gummies",
+    "product_name": "cheribundi\u00ae PERFORMANCE PURE Tart Cherry Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "cheribundi® PERFORMANCE SLEEP Tart Cherry Gummies",
+    "product_name": "cheribundi\u00ae PERFORMANCE SLEEP Tart Cherry Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "Cheribundi® PERFORMANCE SLEEP Tart Cherry, Melatonin +Magnesium CONCENTRATE SHOT",
+    "product_name": "Cheribundi\u00ae PERFORMANCE SLEEP Tart Cherry, Melatonin +Magnesium CONCENTRATE SHOT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "Cheribundi® PERFORMANCE RECOVERY 100% Tart Cherry, CONCENTRATE SHOT",
+    "product_name": "Cheribundi\u00ae PERFORMANCE RECOVERY 100% Tart Cherry, CONCENTRATE SHOT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cheribundi",
-    "product_name": "Cheribundi® PERFORMANCE SLEEP Tart Cherry, CONCENTRATE SHOT",
+    "product_name": "Cheribundi\u00ae PERFORMANCE SLEEP Tart Cherry, CONCENTRATE SHOT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "ChromaDex, Inc.",
-    "product_name": "TRU NIAGEN®",
+    "product_name": "TRU NIAGEN\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "ChromaDex, Inc.",
-    "product_name": "TRU NIAGEN® 1,000mg (DTC)",
+    "product_name": "TRU NIAGEN\u00ae 1,000mg (DTC)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "ChromaDex, Inc.",
-    "product_name": "TRU NIAGEN® 1,000mg (HCP)",
+    "product_name": "TRU NIAGEN\u00ae 1,000mg (HCP)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "ChromaDex, Inc.",
-    "product_name": "TRU NIAGEN® 500mg PRO",
+    "product_name": "TRU NIAGEN\u00ae 500mg PRO",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3472,43 +3472,43 @@
   },
   {
     "brand": "Cleanform Nutrition",
-    "product_name": "go®BHB",
+    "product_name": "go\u00aeBHB",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
+    "brand": "CocoaVia\u2122",
     "product_name": "Cardio Health",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
-    "product_name": "CocoaVia™ Cardio Health Powder",
+    "brand": "CocoaVia\u2122",
+    "product_name": "CocoaVia\u2122 Cardio Health Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
-    "product_name": "CocoaVia™ Cardio Health Powder Single Serving",
+    "brand": "CocoaVia\u2122",
+    "product_name": "CocoaVia\u2122 Cardio Health Powder Single Serving",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
+    "brand": "CocoaVia\u2122",
     "product_name": "Cocoa Flavanol 500 - Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
-    "product_name": "CocoaVia™ Cocoa Flavanol 500 Powder",
+    "brand": "CocoaVia\u2122",
+    "product_name": "CocoaVia\u2122 Cocoa Flavanol 500 Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CocoaVia™",
-    "product_name": "CocoaVia™ Cocoa Flavanol 500 Powder – Single Serving",
+    "brand": "CocoaVia\u2122",
+    "product_name": "CocoaVia\u2122 Cocoa Flavanol 500 Powder \u2013 Single Serving",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3520,7 +3520,7 @@
   },
   {
     "brand": "Codeage",
-    "product_name": "Liposomal Glutathione Setria®",
+    "product_name": "Liposomal Glutathione Setria\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3531,62 +3531,62 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
+    "brand": "CON-CR\u0112T\u00ae",
     "product_name": "Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl Brain Health",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl Brain Health",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl Lemon Lime",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl Lemon Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl Pineapple",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl Pineapple",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl Raspberry",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT Creatine HCl Unflavored",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T Creatine HCl Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
+    "brand": "CON-CR\u0112T\u00ae",
     "product_name": "Creatine HCl",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT® Creatine HCl Hibiscus",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T\u00ae Creatine HCl Hibiscus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CON-CRĒT®",
-    "product_name": "CON-CRĒT® Creatine HCl Orange Cream",
+    "brand": "CON-CR\u0112T\u00ae",
+    "product_name": "CON-CR\u0112T\u00ae Creatine HCl Orange Cream",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3772,13 +3772,13 @@
   },
   {
     "brand": "Core Med Science / OIAM Performance",
-    "product_name": "Recover protein – Chocolate (single serving)",
+    "product_name": "Recover protein \u2013 Chocolate (single serving)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Core Med Science / OIAM Performance",
-    "product_name": "Recover protein – Vanilla (single serving)",
+    "product_name": "Recover protein \u2013 Vanilla (single serving)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -3820,67 +3820,67 @@
   },
   {
     "brand": "CrampsAWAY",
-    "product_name": "CRAMPSAWAY® Pro",
+    "product_name": "CRAMPSAWAY\u00ae Pro",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Creaprime™",
-    "product_name": "Creaprime™ Creatine ALA Capsules (Canada)",
+    "brand": "Creaprime\u2122",
+    "product_name": "Creaprime\u2122 Creatine ALA Capsules (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
-    "product_name": "CreaPrime™ Creatine Monohydrate Unflavoured",
+    "brand": "CreaPrime\u2122",
+    "product_name": "CreaPrime\u2122 Creatine Monohydrate Unflavoured",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Creaprime™",
+    "brand": "Creaprime\u2122",
     "product_name": "Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Creaprime™",
-    "product_name": "CreaPrime ™ Chewable Creatine Tablets Blue Raspberry (Canada)",
+    "brand": "Creaprime\u2122",
+    "product_name": "CreaPrime \u2122 Chewable Creatine Tablets Blue Raspberry (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Creaprime™",
-    "product_name": "CreaPrime ™ Chewable Creatine Tablets Orange Mango (Canada)",
+    "brand": "Creaprime\u2122",
+    "product_name": "CreaPrime \u2122 Chewable Creatine Tablets Orange Mango (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
+    "brand": "CreaPrime\u2122",
     "product_name": "Creatine Monohydrate Plus Electrolytes",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
-    "product_name": "CreaPrime ™ Creatine plus Electrolytes Blue Raspberry",
+    "brand": "CreaPrime\u2122",
+    "product_name": "CreaPrime \u2122 Creatine plus Electrolytes Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
-    "product_name": "CreaPrime ™ Creatine plus Electrolytes Frosty Grape",
+    "brand": "CreaPrime\u2122",
+    "product_name": "CreaPrime \u2122 Creatine plus Electrolytes Frosty Grape",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
-    "product_name": "CreaPrime ™ Creatine plus Electrolytes Green Apple",
+    "brand": "CreaPrime\u2122",
+    "product_name": "CreaPrime \u2122 Creatine plus Electrolytes Green Apple",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CreaPrime™",
-    "product_name": "CreaPrime ™ Creatine plus Electrolytes Orange Mango",
+    "brand": "CreaPrime\u2122",
+    "product_name": "CreaPrime \u2122 Creatine plus Electrolytes Orange Mango",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4095,8 +4095,8 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "CREATURE®",
-    "product_name": "CREATURE® CREATINE MONOHYDRATE",
+    "brand": "CREATURE\u00ae",
+    "product_name": "CREATURE\u00ae CREATINE MONOHYDRATE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4132,61 +4132,61 @@
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Berry Crush (CAN)",
+    "product_name": "Hydration Mix \u2013 Berry Crush (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Berry Crush (US)",
+    "product_name": "Hydration Mix \u2013 Berry Crush (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Blue Raspberry (CAN)",
+    "product_name": "Hydration Mix \u2013 Blue Raspberry (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Blue Raspberry (US)",
+    "product_name": "Hydration Mix \u2013 Blue Raspberry (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Celly Freeze (CAN)",
+    "product_name": "Hydration Mix \u2013 Celly Freeze (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Cherry Lime (CAN)",
+    "product_name": "Hydration Mix \u2013 Cherry Lime (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Cherry Lime (US)",
+    "product_name": "Hydration Mix \u2013 Cherry Lime (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Rainbow Swirl (CAN)",
+    "product_name": "Hydration Mix \u2013 Rainbow Swirl (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Rainbow Swirl (US)",
+    "product_name": "Hydration Mix \u2013 Rainbow Swirl (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Cwench",
-    "product_name": "Hydration Mix – Tropical Flow (CAN)",
+    "product_name": "Hydration Mix \u2013 Tropical Flow (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4552,7 +4552,7 @@
   },
   {
     "brand": "Designs for Sport",
-    "product_name": "Pro-Formance Peptides™ Canada",
+    "product_name": "Pro-Formance Peptides\u2122 Canada",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4594,31 +4594,31 @@
   },
   {
     "brand": "dotFIT",
-    "product_name": "Active MV™ Multivitamin and Mineral Formula",
+    "product_name": "Active MV\u2122 Multivitamin and Mineral Formula",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "dotFIT",
-    "product_name": "All Natural WheySmooth™",
+    "product_name": "All Natural WheySmooth\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "dotFIT",
-    "product_name": "All Natural WheySmooth – Choc.",
+    "product_name": "All Natural WheySmooth \u2013 Choc.",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "dotFIT",
-    "product_name": "All Natural WheySmooth – Van.",
+    "product_name": "All Natural WheySmooth \u2013 Van.",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "dotFIT",
-    "product_name": "Alln1SuperBlend™",
+    "product_name": "Alln1SuperBlend\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4714,7 +4714,7 @@
   },
   {
     "brand": "dotFIT",
-    "product_name": "MuscleDefender™",
+    "product_name": "MuscleDefender\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4726,13 +4726,13 @@
   },
   {
     "brand": "dotFIT",
-    "product_name": "Superior Antioxidant™",
+    "product_name": "Superior Antioxidant\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "dotFIT",
-    "product_name": "SuperOmega-3™",
+    "product_name": "SuperOmega-3\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4821,26 +4821,26 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "EVOGEN® Creatine",
-    "product_name": "EVOGEN® Creatine",
+    "brand": "EVOGEN\u00ae Creatine",
+    "product_name": "EVOGEN\u00ae Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Eyepromise®",
-    "product_name": "EyePromise® Screen Shield™ Pro",
+    "brand": "Eyepromise\u00ae",
+    "product_name": "EyePromise\u00ae Screen Shield\u2122 Pro",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "EyePromise®",
-    "product_name": "EyePromise® Vizual EDGE CHEWABLE",
+    "brand": "EyePromise\u00ae",
+    "product_name": "EyePromise\u00ae Vizual EDGE CHEWABLE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "EyePromise®",
-    "product_name": "EyePromise® Zeaxanthin + Lutein",
+    "brand": "EyePromise\u00ae",
+    "product_name": "EyePromise\u00ae Zeaxanthin + Lutein",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4900,79 +4900,79 @@
   },
   {
     "brand": "For Wellness Labs Inc",
-    "product_name": "For Wellness ™ Recovery Gummies",
+    "product_name": "For Wellness \u2122 Recovery Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Blue Raspberry",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Blue Raspberry & Watermelon",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Blue Raspberry & Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Mixed Berry",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Orange",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Orange",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Force Factor",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Watermelon",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Force Factor®",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies",
+    "brand": "Force Factor\u00ae",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Force Factor®",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Assorted Flavors",
+    "brand": "Force Factor\u00ae",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Assorted Flavors",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Force Factor®",
-    "product_name": "Force Factor® Creatine Monohydrate Gummies, Fruit Burst Flavors",
+    "brand": "Force Factor\u00ae",
+    "product_name": "Force Factor\u00ae Creatine Monohydrate Gummies, Fruit Burst Flavors",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORCE MULTIPLIER®",
-    "product_name": "FORCE MULTIPLIER® EXTREME-LIPOSOMAL® CREATINE+",
+    "brand": "FORCE MULTIPLIER\u00ae",
+    "product_name": "FORCE MULTIPLIER\u00ae EXTREME-LIPOSOMAL\u00ae CREATINE+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORCE MULTIPLIER®",
-    "product_name": "FORCE MULTIPLIER® EXTREME-LIPOSOMAL® ELECTROLYTES+",
+    "brand": "FORCE MULTIPLIER\u00ae",
+    "product_name": "FORCE MULTIPLIER\u00ae EXTREME-LIPOSOMAL\u00ae ELECTROLYTES+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORCE MULTIPLIER®",
-    "product_name": "FORCE MULTIPLIER® EXTREME-LIPOSOMAL® SLEEP+RECOVERY",
+    "brand": "FORCE MULTIPLIER\u00ae",
+    "product_name": "FORCE MULTIPLIER\u00ae EXTREME-LIPOSOMAL\u00ae SLEEP+RECOVERY",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -4984,85 +4984,85 @@
   },
   {
     "brand": "FORMUFIT by H-E-B",
-    "product_name": "FORMUFIT by H-E-B™ - Whey Protein Blend - Chocolate Fudge",
+    "product_name": "FORMUFIT by H-E-B\u2122 - Whey Protein Blend - Chocolate Fudge",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "FORMUFIT by H-E-B",
-    "product_name": "FORMUFIT by H-E-B™ - Whey Protein Blend - French Vanilla",
+    "product_name": "FORMUFIT by H-E-B\u2122 - Whey Protein Blend - French Vanilla",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B®",
+    "brand": "FORMUFIT by H-E-B\u00ae",
     "product_name": "Essential Amino Acids (EAA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B®",
-    "product_name": "FORMUFIT by H-E-B® - EAA Cucumber Lime",
+    "brand": "FORMUFIT by H-E-B\u00ae",
+    "product_name": "FORMUFIT by H-E-B\u00ae - EAA Cucumber Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B®",
-    "product_name": "FORMUFIT by H-E-B® - EAA Fruit Punch",
+    "brand": "FORMUFIT by H-E-B\u00ae",
+    "product_name": "FORMUFIT by H-E-B\u00ae - EAA Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B®",
-    "product_name": "FORMUFIT by H-E-B® - EAA Watermelon",
+    "brand": "FORMUFIT by H-E-B\u00ae",
+    "product_name": "FORMUFIT by H-E-B\u00ae - EAA Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
+    "brand": "FORMUFIT by H-E-B\u2122",
     "product_name": "Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B® - Creatine Monohydrate",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u00ae - Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B® - Creatine Monohydrate - Fruit Punch",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u00ae - Creatine Monohydrate - Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B® - Creatine Monohydrate Jamaica | Hibiscus Lime",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u00ae - Creatine Monohydrate Jamaica | Hibiscus Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
+    "brand": "FORMUFIT by H-E-B\u2122",
     "product_name": "Pre-Workout",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B™ - Pre-Workout - Blue Raspberry",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u2122 - Pre-Workout - Blue Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B™ - Pre-Workout - Fruit Punch",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u2122 - Pre-Workout - Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "FORMUFIT by H-E-B™",
-    "product_name": "FORMUFIT by H-E-B™ - Pre-Workout - Jamaica | Hibiscus with Lime",
+    "brand": "FORMUFIT by H-E-B\u2122",
+    "product_name": "FORMUFIT by H-E-B\u2122 - Pre-Workout - Jamaica | Hibiscus with Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5110,19 +5110,19 @@
   },
   {
     "brand": "Game Day Gains",
-    "product_name": "Game Day Gains – Creatine Gummies – MVP Sour Melon",
+    "product_name": "Game Day Gains \u2013 Creatine Gummies \u2013 MVP Sour Melon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Game Day Gains",
-    "product_name": "Game Day Gains – Creatine Gummies – Overtime Blue Razz",
+    "product_name": "Game Day Gains \u2013 Creatine Gummies \u2013 Overtime Blue Razz",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Game Day Gains",
-    "product_name": "Game Day Gains – Creatine Gummies – Tropical Trophy",
+    "product_name": "Game Day Gains \u2013 Creatine Gummies \u2013 Tropical Trophy",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5134,7 +5134,7 @@
   },
   {
     "brand": "Garden of Life",
-    "product_name": "Garden of Life® Dr. Formulated CBD+ Inflammatory Response",
+    "product_name": "Garden of Life\u00ae Dr. Formulated CBD+ Inflammatory Response",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5206,7 +5206,7 @@
   },
   {
     "brand": "Gnarly Nutrition",
-    "product_name": "Gnarly Performance Greens Blueberry Açai",
+    "product_name": "Gnarly Performance Greens Blueberry A\u00e7ai",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5260,7 +5260,7 @@
   },
   {
     "brand": "GoodPhyte",
-    "product_name": "GoodPhyte™ IRON+",
+    "product_name": "GoodPhyte\u2122 IRON+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5415,235 +5415,235 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "BCAA",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 BCAAs - GREEN APPLE (024KUS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24® BCAAs - SABOR MANZANA VERDE (024KMX)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae BCAAs - SABOR MANZANA VERDE (024KMX)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 CREATINA (386KMX) (Mexico)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 CREATINE (386KUS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "Enhanced Protein Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 ENHANCED PROTEIN POWDER - NATURAL FLAVOR (1120US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24® ENHANCED PROTEIN POWDER – SABOR NATURAL (1120MX)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae ENHANCED PROTEIN POWDER \u2013 SABOR NATURAL (1120MX)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "LIFTOFF",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24 LIFTOFF® - BLACKBERRY SPARK (132KUS)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24 LIFTOFF\u00ae - BLACKBERRY SPARK (132KUS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24 LIFTOFF® - PINEAPPLE PUSH (131KUS)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24 LIFTOFF\u00ae - PINEAPPLE PUSH (131KUS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "PREPARE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE 24 TROPICAL MANGO SACHET (019KUSE)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 PREPARE - TROPICAL MANGO (1414US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 PREPARE - WATERMELON (074KUS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24®-MD PREPARE - TROPICAL MANGO/MANGUE TROPICALE (1414CA)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae-MD PREPARE - TROPICAL MANGO/MANGUE TROPICALE (1414CA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24®-MD PREPARE-  WATERMELON | PASTÈQUE (074KCA)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae-MD PREPARE-  WATERMELON | PAST\u00c8QUE (074KCA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "REBUILD Strength",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - CHOCOLATE (1417US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR A CHOCOLATE (1417BL)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR A CHOCOLATE (1417PE)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE (1417CI)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE (1417EC)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE/CHOCOLATE FLAVOR (1417CS)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE/CHOCOLATE FLAVOR (1417HN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE/CHOCOLATE FLAVOR (1417NI)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE/CHOCOLATE FLAVOR (1417PM)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH - SABOR CHOCOLATE/CHOCOLATE FLAVOR (1417SV)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 REBUILD STRENGTH CHOCOLATE SACHET (022KUSE)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 TRI-CORE PROTEIN BLEND - SABOR CHOCOLATE (1417BR)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24® REBUILD STRENGTH - STRAWBERRY SHORTCAKE (1520US)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae REBUILD STRENGTH - STRAWBERRY SHORTCAKE (1520US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24® STRENGTH - SABOR A CHOCOLATE (1417MX)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae STRENGTH - SABOR A CHOCOLATE (1417MX)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24®-MD REBUILD STRENGTH - CHOCOLATE/CHOCOLAT (1417CA)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae-MD REBUILD STRENGTH - CHOCOLATE/CHOCOLAT (1417CA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24®-MD REBUILD STRENGTH - VANILLA ICE CREAM/GLACE VANILLE (3058CA)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u00ae-MD REBUILD STRENGTH - VANILLA ICE CREAM/GLACE VANILLE (3058CA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
-    "product_name": "HERBALIFE24™ REBUILD Strength Chocolate 1417HN (Honduras)",
+    "brand": "Herbalife24\u2122",
+    "product_name": "HERBALIFE24\u2122 REBUILD Strength Chocolate 1417HN (Honduras)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "RESTORE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 RESTORE (1418CA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Herbalife24™",
+    "brand": "Herbalife24\u2122",
     "product_name": "HERBALIFE24 RESTORE (1418US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
@@ -5704,7 +5704,7 @@
   },
   {
     "brand": "Juice Plus",
-    "product_name": "Juice Plus+® Essentials Omega Blend",
+    "product_name": "Juice Plus+\u00ae Essentials Omega Blend",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5728,7 +5728,7 @@
   },
   {
     "brand": "Ketone",
-    "product_name": "Ketone-IQ Single Serving Shot (2oz) – HVMN",
+    "product_name": "Ketone-IQ Single Serving Shot (2oz) \u2013 HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5740,43 +5740,43 @@
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) – Blue Raspberry - HVMN",
+    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) \u2013 Blue Raspberry - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) – Grape - HVMN",
+    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) \u2013 Grape - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) – Raspberry Lemonade - HVMN",
+    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) \u2013 Raspberry Lemonade - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) – Blue Raspberry - HVMN",
+    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) \u2013 Blue Raspberry - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) – Grape - HVMN",
+    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) \u2013 Grape - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) – Green Apple - HVMN",
+    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) \u2013 Green Apple - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) – Raspberry Lemonade - HVMN",
+    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) \u2013 Raspberry Lemonade - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5794,25 +5794,25 @@
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) – Green Apple - HVMN",
+    "product_name": "Ketone-IQ + Caffeine, Single Serving Shot (2oz) \u2013 Green Apple - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Ketone-IQ",
-    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) – Peach - HVMN",
+    "product_name": "Ketone-IQ Classic Single Serving Shot (2oz) \u2013 Peach - HVMN",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Ahlete",
-    "product_name": "Klean Antioxidant™",
+    "product_name": "Klean Antioxidant\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Athlete® Klean Creatine",
+    "product_name": "Klean Athlete\u00ae Klean Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -5833,13 +5833,13 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Antioxidant™",
+    "product_name": "Klean Antioxidant\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Antioxidant™ (Canada)",
+    "product_name": "Klean Antioxidant\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5935,7 +5935,7 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN-D™ 5000",
+    "product_name": "KLEAN-D\u2122 5000",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5953,31 +5953,31 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Electrolytes™",
+    "product_name": "Klean Electrolytes\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Electrolytes™ (Canada)",
+    "product_name": "Klean Electrolytes\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Electrolytes ™",
+    "product_name": "Klean Electrolytes \u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "KLEAN Athlete",
-    "product_name": "Klean Endurance™",
+    "product_name": "Klean Endurance\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Endurance™ (Canada)",
+    "product_name": "Klean Endurance\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -5989,13 +5989,13 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Focus™",
+    "product_name": "Klean Focus\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Focus™ (Canada)",
+    "product_name": "Klean Focus\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6013,7 +6013,7 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Hydration™ Natural Orange Flavor",
+    "product_name": "Klean Hydration\u2122 Natural Orange Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6031,25 +6031,25 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN ISOLATE™",
+    "product_name": "KLEAN ISOLATE\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN ISOLATE™ (Canada)",
+    "product_name": "KLEAN ISOLATE\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN ISOLATE™ Natural Chocolate Flavor",
+    "product_name": "KLEAN ISOLATE\u2122 Natural Chocolate Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN ISOLATE™ Natural Vanilla Flavor",
+    "product_name": "KLEAN ISOLATE\u2122 Natural Vanilla Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6088,19 +6088,19 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Multivitamin™",
+    "product_name": "Klean Multivitamin\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Multi™",
+    "product_name": "Klean Multi\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Multi™ (Canada)",
+    "product_name": "Klean Multi\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6112,13 +6112,13 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Omega™",
+    "product_name": "Klean Omega\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Omega™ (Canada)",
+    "product_name": "Klean Omega\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6136,19 +6136,19 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Probiotic™",
+    "product_name": "Klean Probiotic\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "Klean Probiotic™ (Canada)",
+    "product_name": "Klean Probiotic\u2122 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN Recovery™",
+    "product_name": "KLEAN Recovery\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6166,7 +6166,7 @@
   },
   {
     "brand": "Klean Athlete",
-    "product_name": "KLEAN-D™ 1000 (Canada)",
+    "product_name": "KLEAN-D\u2122 1000 (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6189,104 +6189,104 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® B-Complex Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae B-Complex Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Berberine Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Berberine Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® CoQ10/PQQ Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae CoQ10/PQQ Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® CREATINE",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae CREATINE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® CREATINE+",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae CREATINE+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® ELECTROLYTES+",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae ELECTROLYTES+",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Endurance Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Endurance Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Joint & Mobility Support Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Joint & Mobility Support Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® PREWORKOUT",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae PREWORKOUT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® SLEEP+RECOVERY",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae SLEEP+RECOVERY",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Glutathione Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Glutathione Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL®Magnesium Bisglycinate Chelate Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00aeMagnesium Bisglycinate Chelate Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® NAD+ Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae NAD+ Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® NMN Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae NMN Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® R-ALA Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae R-ALA Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Vitamin C Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Vitamin C Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "KREO®",
-    "product_name": "KREO® EXTREME-LIPOSOMAL® Vitamin D3/K2 Capsules",
+    "brand": "KREO\u00ae",
+    "product_name": "KREO\u00ae EXTREME-LIPOSOMAL\u00ae Vitamin D3/K2 Capsules",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6345,8 +6345,8 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Lipinova®",
-    "product_name": "Sports ProResolve®",
+    "brand": "Lipinova\u00ae",
+    "product_name": "Sports ProResolve\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6652,13 +6652,13 @@
   },
   {
     "brand": "MaryRuth's",
-    "product_name": "MaryRuth's® Hair Growth Max For Men",
+    "product_name": "MaryRuth's\u00ae Hair Growth Max For Men",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "MD Formula",
-    "product_name": "Joint Hydration™",
+    "product_name": "Joint Hydration\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6712,13 +6712,13 @@
   },
   {
     "brand": "Merivo",
-    "product_name": "Merivo® Creatine Coffee",
+    "product_name": "Merivo\u00ae Creatine Coffee",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Merivo",
-    "product_name": "Merivo® Lemon Creatine",
+    "product_name": "Merivo\u00ae Lemon Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6793,7 +6793,7 @@
   },
   {
     "brand": "Momentous",
-    "product_name": "Collagen Shot – Wild Berry Flavor",
+    "product_name": "Collagen Shot \u2013 Wild Berry Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6910,19 +6910,19 @@
   },
   {
     "brand": "Momentous",
-    "product_name": "Fiber – Orange",
+    "product_name": "Fiber \u2013 Orange",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Fiber – Pure Cinnamon",
+    "product_name": "Fiber \u2013 Pure Cinnamon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Fiber – Unflavored",
+    "product_name": "Fiber \u2013 Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -6934,25 +6934,25 @@
   },
   {
     "brand": "Momentous",
-    "product_name": "Daily Hydration – Blood Orange Flavor",
+    "product_name": "Daily Hydration \u2013 Blood Orange Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Daily Hydration – Grapefruit Flavor",
+    "product_name": "Daily Hydration \u2013 Grapefruit Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Daily Hydration – Lemonade Flavor",
+    "product_name": "Daily Hydration \u2013 Lemonade Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Daily Hydration – Watermelon Flavor",
+    "product_name": "Daily Hydration \u2013 Watermelon Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7048,19 +7048,19 @@
   },
   {
     "brand": "Momentous",
-    "product_name": "Plant Protein – Cappuccino Flavor",
+    "product_name": "Plant Protein \u2013 Cappuccino Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Plant Protein – Vanilla",
+    "product_name": "Plant Protein \u2013 Vanilla",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Plant Protein – Vanilla Spice",
+    "product_name": "Plant Protein \u2013 Vanilla Spice",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7174,37 +7174,37 @@
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Chocolate Coconut Flavor",
+    "product_name": "Whey Protein Isolate \u2013 Chocolate Coconut Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Chocolate Fudge Flavor",
+    "product_name": "Whey Protein Isolate \u2013 Chocolate Fudge Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Chocolate Mint Flavor",
+    "product_name": "Whey Protein Isolate \u2013 Chocolate Mint Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Cinnamon",
+    "product_name": "Whey Protein Isolate \u2013 Cinnamon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Spiced Chai Flavor",
+    "product_name": "Whey Protein Isolate \u2013 Spiced Chai Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Momentous",
-    "product_name": "Whey Protein Isolate – Strawberry Flavor",
+    "product_name": "Whey Protein Isolate \u2013 Strawberry Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7221,26 +7221,26 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Muscle Milk®",
-    "product_name": "Muscle Milk® Pro Series - Gainer - Chocolate",
+    "brand": "Muscle Milk\u00ae",
+    "product_name": "Muscle Milk\u00ae Pro Series - Gainer - Chocolate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Muscle Milk®",
-    "product_name": "Muscle Milk® Pro Series - Gainer - Vanilla Crème",
+    "brand": "Muscle Milk\u00ae",
+    "product_name": "Muscle Milk\u00ae Pro Series - Gainer - Vanilla Cr\u00e8me",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Natura Health  Products",
-    "product_name": "DUAL-MAG COMPLEX®",
+    "product_name": "DUAL-MAG COMPLEX\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Natura Health Products",
-    "product_name": "DUAL-MAG COMPLEX®",
+    "product_name": "DUAL-MAG COMPLEX\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7252,7 +7252,7 @@
   },
   {
     "brand": "Natura Health Products",
-    "product_name": "INFLAMAWAY®",
+    "product_name": "INFLAMAWAY\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7285,31 +7285,31 @@
   },
   {
     "brand": "NextFoods",
-    "product_name": "GoodBelly® Probiotics",
+    "product_name": "GoodBelly\u00ae Probiotics",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "NextFoods",
-    "product_name": "GoodBelly® Probiotics + Iron Supplement",
+    "product_name": "GoodBelly\u00ae Probiotics + Iron Supplement",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "NextFoods",
-    "product_name": "GoodBelly® Probiotics Digestion Fast Melts",
+    "product_name": "GoodBelly\u00ae Probiotics Digestion Fast Melts",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "NextFoods",
-    "product_name": "GoodBelly® Probiotics Supplement",
+    "product_name": "GoodBelly\u00ae Probiotics Supplement",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nordic Naturals",
-    "product_name": "Nordic CoQ10™ Ubiquinol Sport",
+    "product_name": "Nordic CoQ10\u2122 Ubiquinol Sport",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7381,7 +7381,7 @@
   },
   {
     "brand": "North Performance",
-    "product_name": "north performance ™ foundation",
+    "product_name": "north performance \u2122 foundation",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7393,103 +7393,103 @@
   },
   {
     "brand": "North Performance ultra",
-    "product_name": "north performance ™ ultra",
+    "product_name": "north performance \u2122 ultra",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "North Performance ultra",
-    "product_name": "north performance ™ ultra welcome pack",
+    "product_name": "north performance \u2122 ultra welcome pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4 Sport®",
+    "product_name": "C4 Sport\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4 Sport® Uncle Samberry",
+    "product_name": "C4 Sport\u00ae Uncle Samberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Frozen Bombsicle",
+    "product_name": "C4\u00ae Sport Frozen Bombsicle",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport",
+    "product_name": "C4\u00ae Sport",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Hawaiian Punch Fruit Juicy Red®",
+    "product_name": "C4\u00ae Sport Hawaiian Punch Fruit Juicy Red\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Icy Blue Razz",
+    "product_name": "C4\u00ae Sport Icy Blue Razz",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Watermelon",
+    "product_name": "C4\u00ae Sport Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Ripped",
+    "product_name": "C4\u00ae Sport Ripped",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Ripped Arctic Snow Cone",
+    "product_name": "C4\u00ae Sport Ripped Arctic Snow Cone",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Ripped Popsicle® Hawaiian Pineapple",
+    "product_name": "C4\u00ae Sport Ripped Popsicle\u00ae Hawaiian Pineapple",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Ripped Strawberry Watermelon",
+    "product_name": "C4\u00ae Sport Ripped Strawberry Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Strength",
+    "product_name": "C4\u00ae Sport Strength",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Strength Fruit Punch",
+    "product_name": "C4\u00ae Sport Strength Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Strength Hawaiian Punch Blue Berry Typhoon®",
+    "product_name": "C4\u00ae Sport Strength Hawaiian Punch Blue Berry Typhoon\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrabolt",
-    "product_name": "C4® Sport Strength Watermelon",
+    "product_name": "C4\u00ae Sport Strength Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7570,13 +7570,13 @@
   },
   {
     "brand": "Nutrafol",
-    "product_name": "Nutrafol Women’s Vegan Hair Growth Nutraceutical",
+    "product_name": "Nutrafol Women\u2019s Vegan Hair Growth Nutraceutical",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Nutrafol",
-    "product_name": "Women’s Balance Hair Growth Nutraceutical",
+    "product_name": "Women\u2019s Balance Hair Growth Nutraceutical",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7588,7 +7588,7 @@
   },
   {
     "brand": "Nutrafol",
-    "product_name": "Nutrafol Women’s Balance Hair Growth Nutraceutical",
+    "product_name": "Nutrafol Women\u2019s Balance Hair Growth Nutraceutical",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7609,7 +7609,7 @@
   },
   {
     "brand": "Nutramax",
-    "product_name": "Cosamin® ASU 3X/Day",
+    "product_name": "Cosamin\u00ae ASU 3X/Day",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7699,7 +7699,7 @@
   },
   {
     "brand": "OIAM Performance",
-    "product_name": "Collagen Peptides Liquid Pouch – Raspberry",
+    "product_name": "Collagen Peptides Liquid Pouch \u2013 Raspberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7723,7 +7723,7 @@
   },
   {
     "brand": "OIAM Performance",
-    "product_name": "Protein – Chocolate",
+    "product_name": "Protein \u2013 Chocolate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7747,67 +7747,67 @@
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder",
+    "product_name": "OptimalAmino\u00ae Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Berry Lemonade)",
+    "product_name": "OptimalAmino\u00ae Powder (Berry Lemonade)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Iced Coffee)",
+    "product_name": "OptimalAmino\u00ae Powder (Iced Coffee)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Mocha)",
+    "product_name": "OptimalAmino\u00ae Powder (Mocha)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Passion Mango)",
+    "product_name": "OptimalAmino\u00ae Powder (Passion Mango)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Sour Green Apple)",
+    "product_name": "OptimalAmino\u00ae Powder (Sour Green Apple)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Tangerine)",
+    "product_name": "OptimalAmino\u00ae Powder (Tangerine)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Unflavored)",
+    "product_name": "OptimalAmino\u00ae Powder (Unflavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Vanilla)",
+    "product_name": "OptimalAmino\u00ae Powder (Vanilla)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Powder (Watermelon)",
+    "product_name": "OptimalAmino\u00ae Powder (Watermelon)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® Tablets",
+    "product_name": "OptimalAmino\u00ae Tablets",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7819,7 +7819,7 @@
   },
   {
     "brand": "Optimal Labs",
-    "product_name": "OptimalAmino® OTG",
+    "product_name": "OptimalAmino\u00ae OTG",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7872,8 +7872,8 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PhysiVantage® Nutrition",
-    "product_name": "SENDURE-X® Wild Berry Flavor",
+    "brand": "PhysiVantage\u00ae Nutrition",
+    "product_name": "SENDURE-X\u00ae Wild Berry Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -7891,157 +7891,157 @@
   },
   {
     "brand": "Podium Nutrition",
-    "product_name": "PODIUM® CREATINE MONOHYDRATE – UNFLAVORED",
+    "product_name": "PODIUM\u00ae CREATINE MONOHYDRATE \u2013 UNFLAVORED",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Podium Nutrition",
-    "product_name": "PODIUM® Fuse 2025 Preworkout Sour Watermelon",
+    "product_name": "PODIUM\u00ae Fuse 2025 Preworkout Sour Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®",
-    "product_name": "PODIUM® CREATINE MONOHYDRATE – Strawberry",
+    "brand": "PODIUM\u00ae",
+    "product_name": "PODIUM\u00ae CREATINE MONOHYDRATE \u2013 Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®",
+    "brand": "PODIUM\u00ae",
     "product_name": "Salt + Electrolytes",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®",
-    "product_name": "PODIUM® Salt + Electrolytes Blackberry",
+    "brand": "PODIUM\u00ae",
+    "product_name": "PODIUM\u00ae Salt + Electrolytes Blackberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®",
-    "product_name": "PODIUM® Salt + Electrolytes Fruit Punch",
+    "brand": "PODIUM\u00ae",
+    "product_name": "PODIUM\u00ae Salt + Electrolytes Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
+    "brand": "PODIUM\u00aeNutrition",
     "product_name": "Athlete Pre",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Athlete Preworkout Blue Raspberry 25 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Athlete Preworkout Blue Raspberry 25 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Athlete Preworkout Sour Watermelon 25 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Athlete Preworkout Sour Watermelon 25 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® ATHLETE PREWORKOUT – STRAWBERRY WATERMELON",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae ATHLETE PREWORKOUT \u2013 STRAWBERRY WATERMELON",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
+    "brand": "PODIUM\u00aeNutrition",
     "product_name": "Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Creatine Monohydrate Sour Cherry 50 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Creatine Monohydrate Sour Cherry 50 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Creatine Monohydrate unflavored 50 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Creatine Monohydrate unflavored 50 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® CREATINE MONOHYDRATE – PINK LEMONADE",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae CREATINE MONOHYDRATE \u2013 PINK LEMONADE",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® CREATINE MONOHYDRATE – UNFLAVORED",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae CREATINE MONOHYDRATE \u2013 UNFLAVORED",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Fuse 2025 Preworkout Blue Razz Slushie",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Fuse 2025 Preworkout Blue Razz Slushie",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
+    "brand": "PODIUM\u00aeNutrition",
     "product_name": "Hydration + Electrolytes",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Hydration + Electrolytes Blue Raspberry 25 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Hydration + Electrolytes Blue Raspberry 25 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Hydration + Electrolytes Sour Watermelon 25 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Hydration + Electrolytes Sour Watermelon 25 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
+    "brand": "PODIUM\u00aeNutrition",
     "product_name": "Hydro Salt+BCAA",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Hydro 2025 Salt+BCAA Blue Razz Slushie 30 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Hydro 2025 Salt+BCAA Blue Razz Slushie 30 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Hydro 2025 Salt+BCAA Peach Mango 30 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Hydro 2025 Salt+BCAA Peach Mango 30 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® Hydro 2025 Salt+BCAA Sour Watermelon 30 servings",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae Hydro 2025 Salt+BCAA Sour Watermelon 30 servings",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
+    "brand": "PODIUM\u00aeNutrition",
     "product_name": "Salt + Electrolytes",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® SALT + ELECTROLYTES – STRAWBERRY",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae SALT + ELECTROLYTES \u2013 STRAWBERRY",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "PODIUM®Nutrition",
-    "product_name": "PODIUM® SALT + ELECTROLYTES – TROPICAL LIME",
+    "brand": "PODIUM\u00aeNutrition",
+    "product_name": "PODIUM\u00ae SALT + ELECTROLYTES \u2013 TROPICAL LIME",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8071,37 +8071,37 @@
   },
   {
     "brand": "PROMINO",
-    "product_name": "PROMINO – Raspberry Rush",
+    "product_name": "PROMINO \u2013 Raspberry Rush",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "PROMINO",
-    "product_name": "PROMINO™ - Orange",
+    "product_name": "PROMINO\u2122 - Orange",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "PROMINO",
-    "product_name": "PROMINO™ - Orange (Canada)",
+    "product_name": "PROMINO\u2122 - Orange (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "PROMINO",
-    "product_name": "PROMINO™ - Raspberry Rush (Canada)",
+    "product_name": "PROMINO\u2122 - Raspberry Rush (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Prostasis",
-    "product_name": "motus™",
+    "product_name": "motus\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Prostasis",
-    "product_name": "nouro™",
+    "product_name": "nouro\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8280,32 +8280,32 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Pürblack",
+    "brand": "P\u00fcrblack",
     "product_name": "Pepts ReJoint",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Pürblack",
+    "brand": "P\u00fcrblack",
     "product_name": "Pepts ReMuscle",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Real Mushrooms®",
-    "product_name": "5 Defenders®",
+    "brand": "Real Mushrooms\u00ae",
+    "product_name": "5 Defenders\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Real Mushrooms®",
-    "product_name": "Cordyceps-M® (US)",
+    "brand": "Real Mushrooms\u00ae",
+    "product_name": "Cordyceps-M\u00ae (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Real Mushrooms®",
-    "product_name": "Lion’s Mane",
+    "brand": "Real Mushrooms\u00ae",
+    "product_name": "Lion\u2019s Mane",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8359,7 +8359,7 @@
   },
   {
     "brand": "SaltWrap",
-    "product_name": "Collagen Synthesis™",
+    "product_name": "Collagen Synthesis\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8371,25 +8371,25 @@
   },
   {
     "brand": "SASCHA FITNESS",
-    "product_name": "SASCHA FITNESS® Hydrolyzed Multi Collagen Caramel Macchiato",
+    "product_name": "SASCHA FITNESS\u00ae Hydrolyzed Multi Collagen Caramel Macchiato",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "SASCHA FITNESS",
-    "product_name": "SASCHA FITNESS® Hydrolyzed Multi Collagen Chocolate",
+    "product_name": "SASCHA FITNESS\u00ae Hydrolyzed Multi Collagen Chocolate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "SASCHA FITNESS",
-    "product_name": "SASCHA FITNESS® Hydrolyzed Multi Collagen Strawberry Lemonade",
+    "product_name": "SASCHA FITNESS\u00ae Hydrolyzed Multi Collagen Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "SASCHA FITNESS",
-    "product_name": "SASCHA FITNESS® Hydrolyzed Multi Collagen Unflavored",
+    "product_name": "SASCHA FITNESS\u00ae Hydrolyzed Multi Collagen Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8430,14 +8430,14 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Seeking Health®",
+    "brand": "Seeking Health\u00ae",
     "product_name": "Energy and Sport",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Seeking Health®",
-    "product_name": "Seeking Health® Optimal Electrolyte (orange)",
+    "brand": "Seeking Health\u00ae",
+    "product_name": "Seeking Health\u00ae Optimal Electrolyte (orange)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8575,7 +8575,7 @@
   },
   {
     "brand": "Som Friends, Inc.",
-    "product_name": "Som Sleep™",
+    "product_name": "Som Sleep\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8592,20 +8592,20 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Som Sleep™",
-    "product_name": "Som Sleep™",
+    "brand": "Som Sleep\u2122",
+    "product_name": "Som Sleep\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Som Sleep™",
-    "product_name": "Som Sleep™ Original",
+    "brand": "Som Sleep\u2122",
+    "product_name": "Som Sleep\u2122 Original",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Som Sleep™",
-    "product_name": "Som Sleep™ Zero Sugar",
+    "brand": "Som Sleep\u2122",
+    "product_name": "Som Sleep\u2122 Zero Sugar",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8617,7 +8617,7 @@
   },
   {
     "brand": "Spoken",
-    "product_name": "Aminos + ATP – Fruit Punch (US)",
+    "product_name": "Aminos + ATP \u2013 Fruit Punch (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8629,13 +8629,13 @@
   },
   {
     "brand": "Spoken",
-    "product_name": "Creatine – Unflavored (CAN)",
+    "product_name": "Creatine \u2013 Unflavored (CAN)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Spoken",
-    "product_name": "Creatine – Unflavored (US)",
+    "product_name": "Creatine \u2013 Unflavored (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8659,13 +8659,13 @@
   },
   {
     "brand": "Spoken",
-    "product_name": "Grass Fed Beef Protein – Chocolate (US)",
+    "product_name": "Grass Fed Beef Protein \u2013 Chocolate (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Spoken",
-    "product_name": "Grass Fed Beef Protein – Vanilla (US)",
+    "product_name": "Grass Fed Beef Protein \u2013 Vanilla (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8677,19 +8677,19 @@
   },
   {
     "brand": "Spoken",
-    "product_name": "Grass Fed Whey Protein – Chocolate (US)",
+    "product_name": "Grass Fed Whey Protein \u2013 Chocolate (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Spoken",
-    "product_name": "Grass Fed Whey Protein – Vanilla (US)",
+    "product_name": "Grass Fed Whey Protein \u2013 Vanilla (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Spoken",
-    "product_name": "Greens – Wild Berry (US)",
+    "product_name": "Greens \u2013 Wild Berry (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8719,30 +8719,30 @@
   },
   {
     "brand": "Spoken",
-    "product_name": "Sleep Builder – Cherry (US)",
+    "product_name": "Sleep Builder \u2013 Cherry (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Spoken",
-    "product_name": "Sleep Builder – Cocoa (US)",
+    "product_name": "Sleep Builder \u2013 Cocoa (US)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "SportLegs®",
+    "brand": "SportLegs\u00ae",
     "product_name": "Sportlegs Fast Fitness Boost",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Sports Research®",
-    "product_name": "Creapure ® Creatine Monohydrate Unflavored",
+    "brand": "Sports Research\u00ae",
+    "product_name": "Creapure \u00ae Creatine Monohydrate Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Sports Research®",
+    "brand": "Sports Research\u00ae",
     "product_name": "Creatine Monohydrate Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
@@ -8766,8 +8766,8 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Stonehenge HEALTH®",
-    "product_name": "Stonehenge HEALTH® DYNAMIC JOINT",
+    "brand": "Stonehenge HEALTH\u00ae",
+    "product_name": "Stonehenge HEALTH\u00ae DYNAMIC JOINT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -8851,7 +8851,7 @@
   },
   {
     "brand": "SynutraPure",
-    "product_name": "Osteosyn® Chondroitin Sulfate with OptiMSM",
+    "product_name": "Osteosyn\u00ae Chondroitin Sulfate with OptiMSM",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9013,7 +9013,7 @@
   },
   {
     "brand": "The Super Patch Company",
-    "product_name": "TotalGut7™",
+    "product_name": "TotalGut7\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9043,25 +9043,25 @@
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Amino Complex (Berry Flavored Amino Acids)",
+    "product_name": "Thorne\u00ae Amino Complex (Berry Flavored Amino Acids)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Amino Complex (Lemon Flavored Amino Acids)",
+    "product_name": "Thorne\u00ae Amino Complex (Lemon Flavored Amino Acids)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Beta Alanine-SR",
+    "product_name": "Thorne\u00ae Beta Alanine-SR",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Creatine",
+    "product_name": "Thorne\u00ae Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9073,55 +9073,55 @@
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® EnteroMend®",
+    "product_name": "Thorne\u00ae EnteroMend\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® FloraSport 20B®",
+    "product_name": "Thorne\u00ae FloraSport 20B\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® L-Glutamine Powder",
+    "product_name": "Thorne\u00ae L-Glutamine Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Magnesium Bisglycinate",
+    "product_name": "Thorne\u00ae Magnesium Bisglycinate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Melaton-3™",
+    "product_name": "Thorne\u00ae Melaton-3\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® NiaCel 400®",
+    "product_name": "Thorne\u00ae NiaCel 400\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Pre-Workout Elite",
+    "product_name": "Thorne\u00ae Pre-Workout Elite",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® RecoveryPro® Chocolate Flavored",
+    "product_name": "Thorne\u00ae RecoveryPro\u00ae Chocolate Flavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Super EPA (EPA & DHA)",
+    "product_name": "Thorne\u00ae Super EPA (EPA & DHA)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -9138,13 +9138,13 @@
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® SynaQuell+™",
+    "product_name": "Thorne\u00ae SynaQuell+\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® SynaQuell™",
+    "product_name": "Thorne\u00ae SynaQuell\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9156,73 +9156,73 @@
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Whey Protein Isolate Chocolate Flavored",
+    "product_name": "Thorne\u00ae Whey Protein Isolate Chocolate Flavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Thorne",
-    "product_name": "Thorne® Whey Protein Isolate Vanilla Flavored",
+    "product_name": "Thorne\u00ae Whey Protein Isolate Vanilla Flavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Advanced Iron Complex",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Advanced Iron Complex",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Advanced Pre-Workout (Rainbow Sherbet Flavor)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Advanced Pre-Workout (Rainbow Sherbet Flavor)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Advanced Testosterone Support",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Advanced Testosterone Support",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Akkermansia Plus",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Akkermansia Plus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Amino Complex",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Amino Complex (Lemon Flavored Amino Acids)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Amino Complex (Lemon Flavored Amino Acids)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Amino Complex Berry",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Amino Complex Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Amino Complex Lemon",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Amino Complex Lemon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® B-Complex #6",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae B-Complex #6",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Basic Nutrients 2/Day",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Basic Nutrients 2/Day",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
@@ -9230,254 +9230,254 @@
     ]
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Basic Prenatal",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Basic Prenatal",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Catalyte®",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Catalyte\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Cognitive Vitality",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Cognitive Vitality",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Collagen Fit",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Collagen Fit",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Collagen Fit",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Creatine",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Creatine + Alpha GPC (Watermelon Lemonade Flavored)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Creatine + Alpha GPC (Watermelon Lemonade Flavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Creatine + BCAA (Peach Mango Flavored)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Creatine + BCAA (Peach Mango Flavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Creatine Pineapple Orange",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Creatine Pineapple Orange",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Creatine Strawberry",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Creatine Strawberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Curcumin Phytosome",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Curcumin Phytosome",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Daily Electrolytes",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Blackberry",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Blackberry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Blood Orange",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Blood Orange",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Grapefruit",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Grapefruit",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Mango Limeade",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Mango Limeade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Strawberry Lemonade",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Variety Pack",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Variety Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Variety Pack II",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Variety Pack II",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Daily Electrolytes Watermelon",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Daily Electrolytes Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Essential Greens Blend",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Essential Greens Blend",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® FloraSport 20B",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae FloraSport 20B",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Glutathione-SR",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Glutathione-SR",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Immune Activator‡",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Immune Activator\u2021",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® L-Glutamine Powder",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae L-Glutamine Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Leaky Gut Support",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Leaky Gut Support",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Magnesium Bisglycinate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Magnesium Bisglycinate",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Magnesium Bisglycinate",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Multi-Vitamin Elite",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Multi-Vitamin Elite",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Perimenopause Complete",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Perimenopause Complete",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
+    "brand": "Thorne\u00ae",
     "product_name": "Plant Protein",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Plant Protein (Chocolate Flavored)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Plant Protein (Chocolate Flavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Plant Protein (Vanilla Flavored)",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Plant Protein (Vanilla Flavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Pre & Postnatal Biotic",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Pre & Postnatal Biotic",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Prenatal DHA",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Prenatal DHA",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Protein Optimizer",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Protein Optimizer",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Radiant Skin Complex",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Radiant Skin Complex",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Vitamin B12",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Vitamin B12",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Vitamin D + K2",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Vitamin D + K2",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Thorne®",
-    "product_name": "Thorne® Women's Libido Boost",
+    "brand": "Thorne\u00ae",
+    "product_name": "Thorne\u00ae Women's Libido Boost",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Timeline",
-    "product_name": "Longevity Supplement – Mitopure (Urolithin A) Berry Powder – Timeline",
+    "product_name": "Longevity Supplement \u2013 Mitopure (Urolithin A) Berry Powder \u2013 Timeline",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9489,7 +9489,7 @@
   },
   {
     "brand": "Timeline",
-    "product_name": "Longevity Supplement – Mitopure (Urolithin A) Softgels – Timeline",
+    "product_name": "Longevity Supplement \u2013 Mitopure (Urolithin A) Softgels \u2013 Timeline",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9507,7 +9507,7 @@
   },
   {
     "brand": "Timeline Nutrition",
-    "product_name": "Longevity Supplement – Mitopure (Urolithin A) Softgels – Timeline",
+    "product_name": "Longevity Supplement \u2013 Mitopure (Urolithin A) Softgels \u2013 Timeline",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -9766,245 +9766,245 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® PRO 1000mg (2 x 500mg)",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae PRO 1000mg (2 x 500mg)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
+    "brand": "TRU NIAGEN\u00ae",
     "product_name": "Dietary Supplement/Vitamin",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 300mg Stick Packs",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 300mg Stick Packs",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 500mg (Canada)",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 500mg (Canada)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN®",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 100mg",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 100mg",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 150mg",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 150mg",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 300mg",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 300mg",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements",
     "ingredients": [
-      "Nicotinamide Riboside Chloride (NIAGEN®, 300 mg)",
+      "Nicotinamide Riboside Chloride (NIAGEN\u00ae, 300 mg)",
       "Vegetarian capsule"
     ]
   },
   {
-    "brand": "TRU NIAGEN®",
-    "product_name": "TRU NIAGEN® 300mg (Stickpack)",
+    "brand": "TRU NIAGEN\u00ae",
+    "product_name": "TRU NIAGEN\u00ae 300mg (Stickpack)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Balanced Hydration Powder",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Balanced Hydration Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Balanced Hydration Powder Fruit Punch",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Balanced Hydration Powder Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Balanced Hydration Powder Lemon Lime",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Balanced Hydration Powder Lemon Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® BCAA POWDER 4:1:1 RATIO",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae BCAA POWDER 4:1:1 RATIO",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® FOCUS & REACT",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae FOCUS & REACT",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Kre-Alkalyn Buffered Creatine",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Kre-Alkalyn Buffered Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Kre-Alkalyn® Buffered Creatine",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Kre-Alkalyn\u00ae Buffered Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Kre-Alkalyn® Powder Buffered Creatine",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Kre-Alkalyn\u00ae Powder Buffered Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Natural Recovery Mixed Berry",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Natural Recovery Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Pre-Workout",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Pre-Workout",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Pre-Workout Juicy Mango",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Pre-Workout Juicy Mango",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Pre-Workout Mango",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Pre-Workout Mango",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Pre-Workout Strawberry Lemonade",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Pre-Workout Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® Vegan Pre",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae Vegan Pre",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
     "product_name": "ZMA + Theanine With Ashwagandha",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "TRUE ATHLETE ® BY THE VITAMIN SHOPPE®",
-    "product_name": "TRUE ATHLETE® ZMA® With Theanine",
+    "brand": "TRUE ATHLETE \u00ae BY THE VITAMIN SHOPPE\u00ae",
+    "product_name": "TRUE ATHLETE\u00ae ZMA\u00ae With Theanine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Balanced Hydration Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Balanced Hydration Tropical Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Carnitine + Longevity Cherry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Carnitine + Longevity Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
-    "product_name": "Clonapure® Creatine Fruit Punch",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
+    "product_name": "Clonapure\u00ae Creatine Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
-    "product_name": "Clonapure® Creatine Unflavored",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
+    "product_name": "Clonapure\u00ae Creatine Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Concentrated Beta-Alanine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Kre-Alkalyn Creatine Sour Gummy",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Natural Pre-Workout Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Natural Pre-Workout Tropical Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Natural Recovery Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Natural Recovery Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
-    "product_name": "True Athlete® Pure ATP",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
+    "product_name": "True Athlete\u00ae Pure ATP",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Pure ATP (Unflavored)",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "True Athlete® By The Vitamin Shoppe®",
+    "brand": "True Athlete\u00ae By The Vitamin Shoppe\u00ae",
     "product_name": "Pure ATP Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
@@ -10029,7 +10029,7 @@
   },
   {
     "brand": "Unicity International Inc",
-    "product_name": "UNICITY Unimate® Ultra-concentrated yerba mate drink mix Lemon Flavor",
+    "product_name": "UNICITY Unimate\u00ae Ultra-concentrated yerba mate drink mix Lemon Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10047,19 +10047,19 @@
   },
   {
     "brand": "USANA",
-    "product_name": "CellSentials™",
+    "product_name": "CellSentials\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "USANA",
-    "product_name": "CellSentials™ Core Minerals",
+    "product_name": "CellSentials\u2122 Core Minerals",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "USANA",
-    "product_name": "CellSentials™ Vita-Antioxidant",
+    "product_name": "CellSentials\u2122 Vita-Antioxidant",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10071,25 +10071,25 @@
   },
   {
     "brand": "USANA",
-    "product_name": "MagneCal™ D",
+    "product_name": "MagneCal\u2122 D",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "USANA",
-    "product_name": "OPTIMIZERS™",
+    "product_name": "OPTIMIZERS\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "USANA",
-    "product_name": "OPTIMIZERS PROFLAVANOL® C 100",
+    "product_name": "OPTIMIZERS PROFLAVANOL\u00ae C 100",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "USANA",
-    "product_name": "OPTIMIZERS™, BiOmega™",
+    "product_name": "OPTIMIZERS\u2122, BiOmega\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10107,7 +10107,7 @@
   },
   {
     "brand": "USANA",
-    "product_name": "PROCOSA™",
+    "product_name": "PROCOSA\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10197,7 +10197,7 @@
   },
   {
     "brand": "Vital Proteins",
-    "product_name": "Vital Proteins® Creatine",
+    "product_name": "Vital Proteins\u00ae Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10245,7 +10245,7 @@
   },
   {
     "brand": "Vital Proteins LLC",
-    "product_name": "Vital Performance™ Sleep Capsule",
+    "product_name": "Vital Performance\u2122 Sleep Capsule",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10274,50 +10274,50 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Active Complex",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Active Complex",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Advanced Collagen Peptides + Vitamin C + Zinc",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Advanced Collagen Peptides + Vitamin C + Zinc",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
+    "brand": "Vital Proteins\u00ae",
     "product_name": "Collagen Peptide",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Collagen Peptides Strawberry Lemonade",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Collagen Peptides Strawberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Collagen Peptides Strawberry Lemonade Stick Pack",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Collagen Peptides Strawberry Lemonade Stick Pack",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
+    "brand": "Vital Proteins\u00ae",
     "product_name": "Collagen Peptides + Creatine",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Advanced Collagen Peptides + Creatine Strawberry Lemon",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Advanced Collagen Peptides + Creatine Strawberry Lemon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Vital Proteins®",
-    "product_name": "Vital Proteins® Advanced Collagen Peptides + Creatine Unflavored",
+    "brand": "Vital Proteins\u00ae",
+    "product_name": "Vital Proteins\u00ae Advanced Collagen Peptides + Creatine Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10335,7 +10335,7 @@
   },
   {
     "brand": "Vitamin Shoppe Industries Inc.",
-    "product_name": "TRUE ATHLETE® Carb Powder",
+    "product_name": "TRUE ATHLETE\u00ae Carb Powder",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10401,91 +10401,91 @@
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4 Sport® Cereal Killer",
+    "product_name": "C4 Sport\u00ae Cereal Killer",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4 Sport® Elite",
+    "product_name": "C4 Sport\u00ae Elite",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4 Sport® Elite Frozen Bombsicle",
+    "product_name": "C4 Sport\u00ae Elite Frozen Bombsicle",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4 Sport® Elite Fruit Punch",
+    "product_name": "C4 Sport\u00ae Elite Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4 Sport® Elite Strawberry Watermelon",
+    "product_name": "C4 Sport\u00ae Elite Strawberry Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Ripped Sport",
+    "product_name": "C4\u00ae Ripped Sport",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Ripped Sport Arctic Snow Cone",
+    "product_name": "C4\u00ae Ripped Sport Arctic Snow Cone",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Ripped Sport Fruit Punch",
+    "product_name": "C4\u00ae Ripped Sport Fruit Punch",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Sport Ripped",
+    "product_name": "C4\u00ae Sport Ripped",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Sport Ripped Arctic Snow Cone",
+    "product_name": "C4\u00ae Sport Ripped Arctic Snow Cone",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Sport Ripped Popsicle® Hawaiian Pineapple",
+    "product_name": "C4\u00ae Sport Ripped Popsicle\u00ae Hawaiian Pineapple",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "C4® Sport Ripped Strawberry Watermelon",
+    "product_name": "C4\u00ae Sport Ripped Strawberry Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "Xtend® Sport BCAA",
+    "product_name": "Xtend\u00ae Sport BCAA",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "Xtend® Sport BCAA Blue Raspberry Ice",
+    "product_name": "Xtend\u00ae Sport BCAA Blue Raspberry Ice",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Woodbolt Distribution LLC DBA Nutrabolt",
-    "product_name": "Xtend® Sport BCAA Strawberry Kiwi Splash",
+    "product_name": "Xtend\u00ae Sport BCAA Strawberry Kiwi Splash",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10502,110 +10502,110 @@
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xcelerated Recovery®",
+    "brand": "Xcelerated Recovery\u00ae",
     "product_name": "Carbohydrate Loading Nutritional Supplement",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xcelerated Recovery®",
-    "product_name": "XR® Therapeutic Musculoskeletal Recovery Supplement",
+    "brand": "Xcelerated Recovery\u00ae",
+    "product_name": "XR\u00ae Therapeutic Musculoskeletal Recovery Supplement",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xcelerated Recovery®",
-    "product_name": "XR® Therapeutic Musculoskeletal Recovery Supplement—Concord Grape",
+    "brand": "Xcelerated Recovery\u00ae",
+    "product_name": "XR\u00ae Therapeutic Musculoskeletal Recovery Supplement\u2014Concord Grape",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xcelerated Recovery®",
-    "product_name": "XR® Therapeutic Musculoskeletal Recovery Supplement—Mocha",
+    "brand": "Xcelerated Recovery\u00ae",
+    "product_name": "XR\u00ae Therapeutic Musculoskeletal Recovery Supplement\u2014Mocha",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xcelerated Recovery®",
-    "product_name": "XR® Therapeutic Musculoskeletal Recovery Supplement—Unflavored",
+    "brand": "Xcelerated Recovery\u00ae",
+    "product_name": "XR\u00ae Therapeutic Musculoskeletal Recovery Supplement\u2014Unflavored",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Hydration",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Hydration",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Hydration Lemon Lime",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Hydration Lemon Lime",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Hydration Raspberry Lemonade",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Hydration Raspberry Lemonade",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Hydration Strawberry Banana",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Hydration Strawberry Banana",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Sport BCAAs",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Sport BCAAs",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Sport BCAA Blue Raspberry Ice",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Sport BCAA Blue Raspberry Ice",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend®",
-    "product_name": "Xtend® Sport BCAA Strawberry Kiwi Splash",
+    "brand": "Xtend\u00ae",
+    "product_name": "Xtend\u00ae Sport BCAA Strawberry Kiwi Splash",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend® Sport",
-    "product_name": "Xtend® Sport",
+    "brand": "Xtend\u00ae Sport",
+    "product_name": "Xtend\u00ae Sport",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend® Sport",
+    "brand": "Xtend\u00ae Sport",
     "product_name": "Xtend Sport Blue Raspberry Ice",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend® Sport",
+    "brand": "Xtend\u00ae Sport",
     "product_name": "Xtend Sport Mango",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend® Sport",
+    "brand": "Xtend\u00ae Sport",
     "product_name": "Xtend Sport Strawberry Kiwi Splash",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
-    "brand": "Xtend® Sport",
+    "brand": "Xtend\u00ae Sport",
     "product_name": "Xtend Sport Watermelon",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN",
-    "product_name": "AngiNOX™ Elite Natural Fruit Punch Flavor",
+    "product_name": "AngiNOX\u2122 Elite Natural Fruit Punch Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10617,43 +10617,43 @@
   },
   {
     "brand": "XYMOGEN",
-    "product_name": "Omega MonoPure® 1300 EC",
+    "product_name": "Omega MonoPure\u00ae 1300 EC",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN",
-    "product_name": "OptiMag® 125",
+    "product_name": "OptiMag\u00ae 125",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN",
-    "product_name": "SynovX® Relief",
+    "product_name": "SynovX\u00ae Relief",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "ATP Ignite™",
+    "product_name": "ATP Ignite\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "ATP Ignite™ Citrus",
+    "product_name": "ATP Ignite\u2122 Citrus",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "ATP Ignite™ Mixed Berry",
+    "product_name": "ATP Ignite\u2122 Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "ATP Ignite™ Workout Mixed Berry",
+    "product_name": "ATP Ignite\u2122 Workout Mixed Berry",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10677,25 +10677,25 @@
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "XymoBolX™",
+    "product_name": "XymoBolX\u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "XymoBolX™ Natural Fruit Punch Flavor",
+    "product_name": "XymoBolX\u2122 Natural Fruit Punch Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN AthletiX",
-    "product_name": "XymoBolX™ Natural Lemon Flavor",
+    "product_name": "XymoBolX\u2122 Natural Lemon Flavor",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "XYMOGEN INC.",
-    "product_name": "Omega MonoPure® 1300 EC",
+    "product_name": "Omega MonoPure\u00ae 1300 EC",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10713,13 +10713,13 @@
   },
   {
     "brand": "ZENTRAZONE",
-    "product_name": "ZentraZone Powder Drink Mix – Citrus Vibe",
+    "product_name": "ZentraZone Powder Drink Mix \u2013 Citrus Vibe",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
   {
     "brand": "Zive",
-    "product_name": "ZIVE7 ™",
+    "product_name": "ZIVE7 \u2122",
     "cert": "NSF Certified for Sport",
     "category": "Dietary Supplements"
   },
@@ -10863,7 +10863,7 @@
   },
   {
     "brand": "Nutrafol",
-    "product_name": "Nutrafol Strand Serum With DualFusion™ Complex",
+    "product_name": "Nutrafol Strand Serum With DualFusion\u2122 Complex",
     "cert": "NSF Certified for Sport",
     "category": "Personal Care"
   },
