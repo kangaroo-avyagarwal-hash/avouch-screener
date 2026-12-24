@@ -183,14 +183,19 @@ function renderVerdict(data) {
   }
 
   els.swapsList.innerHTML = "";
-  if (status !== "GREEN" && certifiedList.length > 0) {
+  const recs = Array.isArray(data.recommendations) ? data.recommendations : [];
+  if (status !== "GREEN" && recs.length > 0) {
     els.swapsBox.style.display = "block";
-    certifiedList.slice(0, 3).forEach((item) => {
+    recs.forEach((item) => {
       const label = getItemLabel(item);
-      const certifier = item.certifier || "Third-party certified";
+      const certifier = item.certifier || "NSF Certified for Sport";
+      const shared =
+        Array.isArray(item.shared_ingredients) && item.shared_ingredients.length > 0
+          ? ` • Matches: ${item.shared_ingredients.join(", ")}`
+          : "";
       const row = document.createElement("div");
       row.className = "swap-item";
-      row.innerHTML = `<div><strong>${label}</strong><small>${certifier}</small></div><span>✓</span>`;
+      row.innerHTML = `<div><strong>${label}</strong><small>${certifier}${shared}</small></div><span>✓</span>`;
       els.swapsList.appendChild(row);
     });
   } else {

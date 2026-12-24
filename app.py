@@ -12,7 +12,7 @@ REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json
 _REGISTRY_CACHE = None
 
 GEMINI_MODEL = "gemini-3.8-flash"
-BACKUP_GEMINI_MODEL = "gemini-3.5-flash-lite"
+BACKUP_GEMINI_MODEL = "gemini-3.6-flash"
 
 BANNED_TERMS = {
     "dmaa",
