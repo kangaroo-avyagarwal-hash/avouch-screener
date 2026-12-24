@@ -3,337 +3,1536 @@
     "brand": "dotFIT",
     "product_name": "Omega3",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Fish Oil (AlaskOmega®)",
+      "EPA (Eicosapentaenoic acid)",
+      "DHA (Docosahexaenoic acid)",
+      "Gelatin",
+      "Glycerin",
+      "Purified Water",
+      "Mixed Tocopherols"
+    ]
   },
   {
     "brand": "10X Health",
     "product_name": "Amino Blend",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "9 Essential Amino Acids (EAAs, including BCAAs: L-Leucine, L-Isoleucine, L-Valine)",
+      "Stevia",
+      "Monk Fruit"
+    ]
   },
   {
     "brand": "10X Health",
     "product_name": "10X Health Amino Blend Fruit Punch",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "9 Essential Amino Acids (EAAs, including BCAAs: L-Leucine, L-Isoleucine, L-Valine)",
+      "Stevia",
+      "Monk Fruit"
+    ]
   },
   {
     "brand": "10X Health",
     "product_name": "10X Health Amino Blend Tropical Orange",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "9 Essential Amino Acids (EAAs, including BCAAs: L-Leucine, L-Isoleucine, L-Valine)",
+      "Stevia",
+      "Monk Fruit"
+    ]
   },
   {
     "brand": "10X Health",
     "product_name": "10X Health Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Micronized Creatine Monohydrate"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Creatine",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Micronized Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Micronized Creatine Monohydrate 500g",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Pre-Workout",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Natural Caffeine",
+      "L-Tyrosine",
+      "Choline",
+      "Vitamin B6",
+      "Vitamin B12",
+      "Sodium",
+      "Potassium",
+      "Magnesium"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Megawatt Caffeine Enhanced Nootropic Pre-Workout Berry Lemonade",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Natural Caffeine",
+      "L-Tyrosine",
+      "Choline",
+      "Vitamin B6",
+      "Vitamin B12",
+      "Sodium",
+      "Potassium",
+      "Magnesium"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Megawatt Caffeine Enhanced Nootropic Pre-Workout Cherry Blast",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Natural Caffeine",
+      "L-Tyrosine",
+      "Choline",
+      "Vitamin B6",
+      "Vitamin B12",
+      "Sodium",
+      "Potassium",
+      "Magnesium"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Megawatt Caffeine Enhanced Nootropic Pre-Workout Melon Berry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Natural Caffeine",
+      "L-Tyrosine",
+      "Choline",
+      "Vitamin B6",
+      "Vitamin B12",
+      "Sodium",
+      "Potassium",
+      "Magnesium"
+    ]
   },
   {
     "brand": "1st Phorm",
     "product_name": "Megawatt Caffeine Enhanced Nootropic Pre-Workout Sweet Peach",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Natural Caffeine",
+      "L-Tyrosine",
+      "Choline",
+      "Vitamin B6",
+      "Vitamin B12",
+      "Sodium",
+      "Potassium",
+      "Magnesium"
+    ]
   },
   {
     "brand": "38TERA",
     "product_name": "38TERA DMN Daily Microbiome Nutrition",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Solnul® Resistant Potato Starch",
+      "Actazin® Green Kiwifruit Powder",
+      "Inavea™ Baobab Fruit Pulp & Acacia Gum",
+      "Lingonberry Whole Fruit Juice Powder",
+      "Red Beet Root Powder",
+      "Mango Fruit Powder",
+      "Natural Strawberry Flavor",
+      "Natural Black Currant Flavor",
+      "Monk Fruit Extract",
+      "Silicon Dioxide",
+      "Powdered Rice Hull"
+    ]
   },
   {
     "brand": "AG1",
     "product_name": "AG1 - Athletic Greens",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1",
     "product_name": "AG1® - Athletic Greens",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1",
     "product_name": "AG1®- Athletic Greens",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1",
     "product_name": "AGZ® Mixed Berry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1",
     "product_name": "USA AG Vitamin D3+K2 Oral Drops",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin D3 (Cholecalciferol from lanolin)",
+      "Vitamin K2 (Menaquinone-4 & Menaquinone-7)",
+      "Organic MCT Oil",
+      "Mixed Tocopherols"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "USA AG Vitamin D3+K2 Oral Drops",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin D3 (Cholecalciferol from lanolin)",
+      "Vitamin K2 (Menaquinone-4 & Menaquinone-7)",
+      "Organic MCT Oil",
+      "Mixed Tocopherols"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1®",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG Omega",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Omega-3 Fatty Acids (Fish Oil)",
+      "Eicosapentaenoic Acid (EPA)",
+      "Docosahexaenoic Acid (DHA)",
+      "Other Omega-3 Fatty Acids"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG Omega+CoQ10",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Omega-3 Fatty Acids (Wild-caught Anchovies)",
+      "Eicosapentaenoic Acid (EPA)",
+      "Docosahexaenoic Acid (DHA)",
+      "Coenzyme Q10 (Ubiquinone)",
+      "Beeswax",
+      "Natural Lemon Flavor",
+      "Soy Lecithin"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® (Australia and New Zealand)",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® - Athletic Greens",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Berry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Citrus",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Tropical",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Energy+",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Caffeine (from Green Coffee Bean Extract)",
+      "L-Theanine",
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Inulin",
+      "Probiotics",
+      "Natural Flavors",
+      "Citric Acid",
+      "Stevia",
+      "Silica"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Essentials Gummies",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin D3",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Pantothenic Acid",
+      "Choline",
+      "Phosphorus",
+      "Iodine",
+      "Magnesium",
+      "Zinc",
+      "Copper",
+      "Manganese",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Inulin (Chicory Root)",
+      "Pectin",
+      "Tapioca Fiber",
+      "Vegetable, Fruit & Prebiotic Complex",
+      "Allulose",
+      "Cane Sugar",
+      "Sunflower Lecithin"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Berry Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Citrus Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen 3-Flavor Sampler Pack",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen Berry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen Citrus",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen Flavors Variety Pack",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen Sampler Pack",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Next Gen Tropical",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Tropical Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AG1® Pro",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AGZ®",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AGZ® 3-Flavor Sampler Pack",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AGZ® by AG1 Chocolate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Cocoa Powder (Alkalized)",
+      "Coconut Milk Powder",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AGZ® by AG1 Chocolate Mint",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Cocoa Powder (Alkalized)",
+      "Coconut Milk Powder",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "AGZ® Mixed Flavor Pack",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin B6 (P5P)",
+      "Magnesium (Magtein® Magnesium L-Threonate & Magnesium Bisglycinate)",
+      "Zinc Citrate",
+      "Sodium",
+      "Glycine",
+      "Myo-inositol",
+      "Ashwagandha Leaf Extract",
+      "L-Theanine",
+      "Saffron Stigma Extract",
+      "Chamomile Flower Extract",
+      "Phosphatidylserine",
+      "Valerian",
+      "Tart Cherry",
+      "Lemon Balm",
+      "Green Kiwi Fruit Powder",
+      "Baikal Skullcap Root Extract",
+      "Passionflower",
+      "Lavender Flower",
+      "Holy Basil Leaf Extract",
+      "Vitamin C",
+      "Stevia",
+      "Monk Fruit Extract",
+      "Natural Flavor"
+    ]
   },
   {
     "brand": "AG1®",
     "product_name": "Creatine by AG1®",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate (Creavitalis®)"
+    ]
   },
   {
     "brand": "AG1® Flavors",
     "product_name": "AG1® Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1® Flavors",
     "product_name": "AG1® Berry Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "AG1® Flavors",
     "product_name": "AG1® Citrus Next Gen",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamin",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6 (P5P)",
+      "Folate (5-MTHF)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Biotin",
+      "Pantothenic Acid",
+      "Choline",
+      "Calcium",
+      "Iron",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Molybdenum",
+      "Sodium",
+      "Potassium",
+      "Vitamin K2 (MK7)",
+      "Benfotiamine",
+      "Myo-Inositol",
+      "Boron",
+      "CoQ10",
+      "Alpha-Lipoic Acid",
+      "Ashwagandha",
+      "Rhodiola",
+      "Organic Spirulina",
+      "Inulin",
+      "Probiotics",
+      "Digestive Enzymes"
+    ]
   },
   {
     "brand": "Alpha Thrive Science",
     "product_name": "Alpha Thrive Science Training Complex",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": null
   },
   {
     "brand": "AN",
     "product_name": "Essential Pre",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Niacin (Niacinamide)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Choline Bitartrate (VitaCholine®)",
+      "Sodium Bicarbonate",
+      "L-Citrulline Malate 2:1",
+      "Creatine Monohydrate",
+      "Beta-Alanine",
+      "Taurine",
+      "Caffeine Anhydrous",
+      "Natural Flavor",
+      "Citric Acid",
+      "Sucralose",
+      "Silicon Dioxide",
+      "Tartaric Acid",
+      "Calcium Silicate",
+      "Potassium Chloride"
+    ]
   },
   {
     "brand": "AN",
     "product_name": "AN Essential Pre Chiquita® Fruit Blend",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Niacin (Niacinamide)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Choline Bitartrate (VitaCholine®)",
+      "Sodium Bicarbonate",
+      "L-Citrulline Malate 2:1",
+      "Creatine Monohydrate",
+      "Beta-Alanine",
+      "Taurine",
+      "Caffeine Anhydrous",
+      "Natural Flavor",
+      "Citric Acid",
+      "Sucralose",
+      "Silicon Dioxide",
+      "Tartaric Acid",
+      "Fruit & Vegetable Powder (Color)",
+      "Calcium Silicate",
+      "Potassium Chloride"
+    ]
   },
   {
     "brand": "AN",
     "product_name": "AN Essential Pre Chiquita® Pineapple Strawberry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Niacin (Niacinamide)",
+      "Vitamin B12 (Methylcobalamin)",
+      "Choline Bitartrate (VitaCholine®)",
+      "Sodium Bicarbonate",
+      "L-Citrulline Malate 2:1",
+      "Creatine Monohydrate",
+      "Beta-Alanine",
+      "Taurine",
+      "Caffeine Anhydrous",
+      "Natural Flavor",
+      "Citric Acid",
+      "Sucralose",
+      "Silicon Dioxide",
+      "Tartaric Acid",
+      "Potassium Citrate",
+      "Calcium Silicate",
+      "Beet Root (Color)",
+      "Potassium Chloride",
+      "Turmeric (Color)"
+    ]
   },
   {
     "brand": "Arginetix",
     "product_name": "Arginetix Overdrive",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "L-Arginine",
+      "L-Arginine Alpha-Ketoglutarate (AAKG)"
+    ]
   },
   {
     "brand": "ATHLEAN-RX",
     "product_name": "ATHLEAN- RX AALPHA BCAAs",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "L-Leucine",
+      "L-Isoleucine",
+      "L-Valine",
+      "Taurine"
+    ]
   },
   {
     "brand": "ATHLEAN-RX",
@@ -597,7 +1796,38 @@
     "brand": "Athletic Greens",
     "product_name": "Ultimate Daily",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Calories",
+      "Total Carbohydrates",
+      "Protein",
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin E",
+      "Thiamine",
+      "Riboflavin",
+      "Niacin",
+      "Vitamin B6",
+      "Folate",
+      "Vitamin B12",
+      "Biotin",
+      "Pantothenic Acid",
+      "Calcium",
+      "Phosphorus",
+      "Magnesium",
+      "Zinc",
+      "Selenium",
+      "Copper",
+      "Manganese",
+      "Chromium",
+      "Sodium",
+      "Potassium",
+      "Alkaline, Nutrient-Dense Raw Superfood Complex",
+      "Nutrient Dense Extracts, Herbs & Antioxidants",
+      "Digestive Enzyme & Super Mushroom Complex",
+      "Dairy Free Probiotics"
+    ],
+    "ingredients_source": "NIH DSLD"
   },
   {
     "brand": "Athletic Greens",
@@ -639,7 +1869,10 @@
     "brand": "Bare Performance Nutrition",
     "product_name": "Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate (Creapure®)"
+    ]
   },
   {
     "brand": "Bare Performance Nutrition",
@@ -687,7 +1920,10 @@
     "brand": "Bare Performance Nutrition",
     "product_name": "Flight (Blue Raspberry)",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Pre-workout formula (caffeine, performance ingredients)"
+    ]
   },
   {
     "brand": "Bare Performance Nutrition",
@@ -837,7 +2073,10 @@
     "brand": "Bare Performance Nutrition",
     "product_name": "Strong Greens (Lemon)",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Superfood Greens Powder Blend"
+    ]
   },
   {
     "brand": "Bare Performance Nutrition",
@@ -1077,7 +2316,35 @@
     "brand": "BioSteel",
     "product_name": "Hydration Mix",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Calories",
+      "Total Carbohydrates",
+      "Sodium",
+      "Calcium",
+      "Magnesium",
+      "Potassium",
+      "Zinc",
+      "Biotin",
+      "Vitamin B12",
+      "Folate",
+      "Niacin",
+      "Pantothenic Acid",
+      "Vitamin B6",
+      "Riboflavin",
+      "Thiamine",
+      "L-Leucine",
+      "L-Isoleucine",
+      "L-Valine",
+      "Glycine",
+      "L-Glutamine",
+      "Taurine",
+      "Calcium Carbonate",
+      "Magnesium Citrate",
+      "Choline",
+      "Inositol"
+    ],
+    "ingredients_source": "NIH DSLD"
   },
   {
     "brand": "BioSteel",
@@ -1215,7 +2482,35 @@
     "brand": "BioSteel",
     "product_name": "Hydration Mix – Mixed Berry",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Calories",
+      "Total Carbohydrates",
+      "Sodium",
+      "Calcium",
+      "Magnesium",
+      "Potassium",
+      "Zinc",
+      "Biotin",
+      "Vitamin B12",
+      "Folate",
+      "Niacin",
+      "Pantothenic Acid",
+      "Vitamin B6",
+      "Riboflavin",
+      "Thiamine",
+      "L-Leucine",
+      "L-Isoleucine",
+      "L-Valine",
+      "Glycine",
+      "L-Glutamine",
+      "Taurine",
+      "Calcium Carbonate",
+      "Magnesium Citrate",
+      "Choline",
+      "Inositol"
+    ],
+    "ingredients_source": "NIH DSLD"
   },
   {
     "brand": "BioSteel",
@@ -1263,7 +2558,35 @@
     "brand": "BioSteel",
     "product_name": "Hydration Mix – White Freeze",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Calories",
+      "Total Carbohydrates",
+      "Sodium",
+      "Calcium",
+      "Magnesium",
+      "Potassium",
+      "Zinc",
+      "Biotin",
+      "Vitamin B12",
+      "Folate",
+      "Niacin",
+      "Pantothenic Acid",
+      "Vitamin B6",
+      "Riboflavin",
+      "Thiamine",
+      "L-Leucine",
+      "L-Isoleucine",
+      "L-Valine",
+      "Glycine",
+      "L-Glutamine",
+      "Taurine",
+      "Calcium Carbonate",
+      "Magnesium Citrate",
+      "Choline",
+      "Inositol"
+    ],
+    "ingredients_source": "NIH DSLD"
   },
   {
     "brand": "BioSteel",
@@ -4491,7 +5814,10 @@
     "brand": "Klean Athlete",
     "product_name": "Klean Athlete® Klean Creatine",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate"
+    ]
   },
   {
     "brand": "Klean Athlete",
@@ -4755,7 +6081,10 @@
     "brand": "Klean Athlete",
     "product_name": "Klean Multivitamin",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Multivitamin and mineral complex"
+    ]
   },
   {
     "brand": "Klean Athlete",
@@ -5433,7 +6762,10 @@
     "brand": "Momentous",
     "product_name": "MOMENTOUS COLLAGEN PEPTIDES",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Collagen Peptides"
+    ]
   },
   {
     "brand": "Momentous",
@@ -5487,7 +6819,10 @@
     "brand": "Momentous",
     "product_name": "Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate (micronized powder)"
+    ]
   },
   {
     "brand": "Momentous",
@@ -5661,7 +6996,10 @@
     "brand": "Momentous",
     "product_name": "Magnesium Threonate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Magnesium L-Threonate"
+    ]
   },
   {
     "brand": "Momentous",
@@ -5691,7 +7029,10 @@
     "brand": "Momentous",
     "product_name": "Momentous Omega-3",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Fish Oil (EPA & DHA)"
+    ]
   },
   {
     "brand": "Momentous",
@@ -5925,7 +7266,10 @@
     "brand": "Nature Made",
     "product_name": "Micronized Powder Creatine Monohydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate (unflavored, 5 g per scoop)"
+    ]
   },
   {
     "brand": "Needed",
@@ -5973,7 +7317,14 @@
     "brand": "Nordic Naturals",
     "product_name": "Ultimate Omega 2X Sport",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Fish Oil (purified from deep-sea anchovies, sardines, mackerel, and herring; providing EPA and DHA)",
+      "Soft Gel Capsule (Gelatin, Glycerin, Water, Natural Flavor)",
+      "Natural Flavor",
+      "RRR-alpha Tocopherol (antioxidant)",
+      "Rosemary Extract (antioxidant)"
+    ]
   },
   {
     "brand": "Nordic Naturals",
@@ -5985,7 +7336,12 @@
     "brand": "Nordic Naturals",
     "product_name": "Ultimate Omega-D3 Sport",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Fish Oil (Total Omega-3s: EPA, DHA)",
+      "Vitamin D3 (Cholecalciferol)",
+      "Lemon flavor"
+    ]
   },
   {
     "brand": "Nordic Naturals",
@@ -6195,7 +7551,10 @@
     "brand": "Nutrafol",
     "product_name": "Nutrafol Women Hair Growth Nutraceutical",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Proprietary botanical, vitamin, and mineral hair health nutraceutical blend"
+    ]
   },
   {
     "brand": "Nutrafol",
@@ -6243,7 +7602,10 @@
     "brand": "Nutrafol Men",
     "product_name": "Nutrafol Men Hair Growth Nutraceutical",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Proprietary botanical, vitamin, and mineral hair health nutraceutical blend"
+    ]
   },
   {
     "brand": "Nutramax",
@@ -7761,7 +9123,12 @@
     "brand": "Thorne",
     "product_name": "Thorne® Super EPA (EPA & DHA)",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Fish Oil",
+      "EPA (Eicosapentaenoic Acid)",
+      "DHA (Docosahexaenoic Acid)"
+    ]
   },
   {
     "brand": "Thorne",
@@ -7857,7 +9224,10 @@
     "brand": "Thorne®",
     "product_name": "Thorne® Basic Nutrients 2/Day",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Comprehensive Daily Multivitamin and Mineral Formula"
+    ]
   },
   {
     "brand": "Thorne®",
@@ -8175,7 +9545,11 @@
     "brand": "Transparent Labs",
     "product_name": "Creatine HMB",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Creatine Monohydrate",
+      "HMB"
+    ]
   },
   {
     "brand": "Transparent Labs",
@@ -8259,7 +9633,17 @@
     "brand": "Transparent Labs",
     "product_name": "Hydrate",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Sodium (Sodium Citrate, Pink Salt)",
+      "Potassium",
+      "Magnesium",
+      "Calcium",
+      "Phosphorus",
+      "Taurine",
+      "Coconut Water Powder",
+      "Stevia Leaf Extract"
+    ]
   },
   {
     "brand": "Transparent Labs",
@@ -8427,7 +9811,11 @@
     "brand": "TRU NIAGEN®",
     "product_name": "TRU NIAGEN® 300mg",
     "cert": "NSF Certified for Sport",
-    "category": "Dietary Supplements"
+    "category": "Dietary Supplements",
+    "ingredients": [
+      "Nicotinamide Riboside Chloride (NIAGEN®, 300 mg)",
+      "Vegetarian capsule"
+    ]
   },
   {
     "brand": "TRU NIAGEN®",
