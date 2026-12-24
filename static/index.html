@@ -3,280 +3,448 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CleanScoop — Supplement Checker</title>
+  <title>Avouch — Scan. Know. Play Clean.</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #141923;
-      --card-2: #1c2331;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fb;
-      --muted: #8f9bb3;
+      --bg: #070b12;
+      --card: #101723;
+      --card-2: #162032;
+      --border: #233046;
+      --text: #f5f7fb;
+      --muted: #8b9bb4;
       --green: #2ee59d;
       --yellow: #ffb84d;
       --red: #ff5c72;
-      --accent: #2ee59d;
+      --radius: 22px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(46,229,157,0.12), transparent 38%),
+        radial-gradient(circle at 80% 0%, rgba(56,189,248,0.08), transparent 38%),
+        var(--bg);
       color: var(--text);
-      padding: 20px 16px 48px;
+      min-height: 100vh;
+      padding: 18px 14px 48px;
     }
 
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-    }
+    .app { max-width: 480px; margin: 0 auto; }
 
-    header {
-      text-align: center;
-      margin-bottom: 20px;
+    header { text-align: center; margin-bottom: 18px; }
+    .pill-top {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(46,229,157,0.12);
+      border: 1px solid rgba(46,229,157,0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
-    header h1 {
-      margin: 0;
-      font-size: 1.55rem;
-      letter-spacing: -0.02em;
+    h1 { font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; }
+    h1 span { color: var(--green); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
     }
-    header p {
-      margin: 6px 0 0;
+    .tab-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .tab-btn.active { background: var(--card-2); color: var(--text); }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: popIn 0.22s ease; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: var(--radius);
       padding: 18px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.32);
     }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 10px;
+      background: var(--card-2);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.has-file { border-color: var(--green); }
+    .dropzone.has-file { background: rgba(46,229,157,0.08); }
+    .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .dropzone .icon { font-size: 1.5rem; margin-bottom: 4px; }
+    .dropzone .label { font-weight: 800; font-size: 0.85rem; }
+    .dropzone .filename { font-size: 0.72rem; color: var(--green); margin-top: 3px; word-break: break-all; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--green);
+      color: #052618;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: var(--muted);
+      cursor: pointer;
+      margin-top: 8px;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+    .btn-ghost:hover { border-color: var(--green); }
+
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,92,114,0.12);
+      border: 1px solid var(--red);
+      color: #ffb0bc;
+      font-size: 0.84rem;
+    }
+
+    /* Yuka-style Verdict Card */
+    .verdict-card {
+      display: none;
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      margin-top: 14px;
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .verdict-card.green { border-color: var(--green); box-shadow: 0 0 32px rgba(46,229,157,0.18); }
+    .verdict-card.yellow { border-color: var(--yellow); box-shadow: 0 0 32px rgba(255,184,77,0.15); }
+    .verdict-card.red { border-color: var(--red); box-shadow: 0 0 32px rgba(255,92,114,0.2); }
+
+    .ring-wrap { position: relative; width: 132px; height: 132px; margin: 0 auto 12px; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 132px; height: 132px; }
+    .ring-bg { fill: none; stroke: var(--card-2); stroke-width: 11; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 345.58;
+      stroke-dashoffset: 345.58;
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-num { font-size: 2.1rem; font-weight: 900; line-height: 1; }
+    .ring-sub { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    .verdict-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      padding: 4px 12px;
+      border-radius: 999px;
       margin-bottom: 6px;
     }
+    .green .verdict-badge { background: var(--green); color: #052618; }
+    .yellow .verdict-badge { background: var(--yellow); color: #2b1a00; }
+    .red .verdict-badge { background: var(--red); color: #fff; }
 
-    input[type="text"], textarea {
+    .verdict-headline { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; }
+    .verdict-action {
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .tag.good { border-color: var(--green); color: var(--green); }
+    .tag.bad { border-color: var(--red); color: #ff9eaa; }
+
+    .swaps-box {
+      display: none;
+      text-align: left;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .swaps-title { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .swap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+    .swap-item strong { font-size: 0.88rem; display: block; }
+    .swap-item small { font-size: 0.74rem; color: var(--green); font-weight: 700; }
+
+    .disclaimer { font-size: 0.72rem; color: var(--muted); margin-top: 10px; }
+
+    /* Track Tab */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box.over { border-color: var(--red); background: rgba(255,92,114,0.12); }
+    .stat-box .num { font-size: 1.4rem; font-weight: 900; }
+    .stat-box .sub { font-size: 0.74rem; color: var(--muted); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
       width: 100%;
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+    .del-btn { background: none; border: none; color: var(--red); font-weight: 800; cursor: pointer; }
+
+    .food-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      font-size: 0.95rem;
-      margin-bottom: 14px;
-      outline: none;
+      margin-top: 8px;
     }
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+    .food-item strong { display: block; font-size: 0.9rem; }
+    .food-item small { color: var(--muted); font-size: 0.78rem; }
 
-    button {
-      width: 100%;
-      background: var(--accent);
-      color: #08120e;
-      font-weight: 800;
-      font-size: 0.98rem;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 16px;
-      cursor: pointer;
-    }
-
-    #verdict-card {
-      display: none;
+    footer {
       text-align: center;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 10px;
-    }
-    .badge-green { background: rgba(46, 229, 157, 0.16); color: var(--green); }
-    .badge-yellow { background: rgba(255, 184, 77, 0.16); color: var(--yellow); }
-    .badge-red { background: rgba(255, 92, 114, 0.16); color: var(--red); }
-
-    #verdict-headline {
-      margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-    }
-    #verdict-message {
       color: var(--muted);
-      font-size: 0.92rem;
-      margin: 8px 0 14px;
-      line-height: 1.45;
-    }
-
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .tag {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    /* Yuka x Apple Sports Breakdown List */
-    .breakdown-section {
-      text-align: left;
-      margin-top: 16px;
-    }
-    .breakdown-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin: 12px 0 8px;
-    }
-    .breakdown-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-    }
-    .breakdown-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .breakdown-icon {
-      font-size: 1.15rem;
-      width: 28px;
-      text-align: center;
-    }
-    .breakdown-left strong {
-      display: block;
-      font-size: 0.9rem;
-    }
-    .breakdown-left small {
-      color: var(--muted);
-      font-size: 0.75rem;
-    }
-    .status-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .dot-green { background: var(--green); box-shadow: 0 0 8px rgba(46, 229, 157, 0.6); }
-    .dot-yellow { background: var(--yellow); box-shadow: 0 0 8px rgba(255, 184, 77, 0.5); }
-    .dot-red { background: var(--red); box-shadow: 0 0 8px rgba(255, 92, 114, 0.6); }
-
-    /* Verified Lots Pills */
-    .lots-box {
-      display: none;
-      text-align: left;
-      margin-top: 14px;
-      padding: 12px;
-      background: rgba(46, 229, 157, 0.06);
-      border: 1px solid rgba(46, 229, 157, 0.25);
-      border-radius: 14px;
-    }
-    .lot-pill {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--green);
-      background: var(--card-2);
-      border: 1px solid rgba(46, 229, 157, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin: 4px 4px 0 0;
-    }
-
-    /* Smart Swaps */
-    #swaps-box {
-      display: none;
-      text-align: left;
-      margin-top: 18px;
-    }
-    .swap-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-    }
-    .swap-item strong {
-      display: block;
-      font-size: 0.9rem;
-    }
-    .swap-item small {
-      color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      margin-top: 22px;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <header>
-      <h1>CleanScoop</h1>
-      <p>Check supplements for banned substances &amp; third-party certifications</p>
+      <div class="pill-top">Avouch • Play Clean</div>
+      <h1>Scan. <span>Know.</span></h1>
     </header>
 
-    <div class="card">
-      <form id="scan-form">
-        <label for="product-input">Product Name</label>
-        <input id="product-input" type="text" placeholder="e.g. Creatine Monohydrate, C4 Original..." />
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="scan">Scan</button>
+      <button class="tab-btn" data-tab="track">Daily Log</button>
+      <button class="tab-btn" data-tab="food">Swaps</button>
+    </nav>
 
-        <label for="ingredients-input">Ingredients / Label Text (optional)</label>
-        <textarea id="ingredients-input" rows="4" placeholder="Paste the ingredient list here..."></textarea>
+    <!-- TAB 1: SCAN -->
+    <section id="tab-scan" class="panel active">
+      <div class="card">
+        <div class="upload-grid">
+          <label class="dropzone" id="dz-front">
+            <input type="file" id="front-file" accept="image/*" />
+            <div class="icon">📸</div>
+            <div class="label">Front Label</div>
+            <div class="filename" id="front-name">Tap to upload</div>
+          </label>
+          <label class="dropzone" id="dz-ing">
+            <input type="file" id="ing-file" accept="image/*" />
+            <div class="icon">🧾</div>
+            <div class="label">Ingredients</div>
+            <div class="filename" id="ing-name">Tap to upload</div>
+          </label>
+        </div>
 
-        <button id="scan-btn" type="submit">Scan Supplement</button>
-      </form>
-    </div>
+        <button class="btn-primary" id="scan-btn">Check This Tub</button>
+        <div id="error-banner" class="error-banner"></div>
 
-    <div id="verdict-card" class="card">
-      <span id="status-badge" class="status-badge">STATUS</span>
-      <h2 id="verdict-headline">Result</h2>
-      <p id="verdict-message"></p>
+        <!-- Yuka-Style Verdict Card -->
+        <div id="verdict-card" class="verdict-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 132 132">
+              <circle class="ring-bg" cx="66" cy="66" r="55"></circle>
+              <circle class="ring-fg" id="ring-fg" cx="66" cy="66" r="55"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="ring-num">0</div>
+              <div class="ring-sub">Label Score</div>
+            </div>
+          </div>
 
-      <div class="tag-row" id="tag-row"></div>
+          <span class="verdict-badge" id="verdict-badge">STATUS</span>
+          <div class="verdict-headline" id="verdict-headline">Checking...</div>
+          <div class="verdict-action" id="verdict-action"></div>
 
-      <div id="lots-box" class="lots-box">
-        <div class="breakdown-title" style="margin-top:0;color:var(--green);">Verified Lots Found</div>
-        <div id="lots-list"></div>
+          <div class="tag-row" id="tag-row"></div>
+
+          <div class="swaps-box" id="swaps-box">
+            <div class="swaps-title">Safer Certified Swaps</div>
+            <div id="swaps-list"></div>
+          </div>
+
+          <button class="btn-ghost" id="share-btn">Copy "Ask My Trainer" Text</button>
+          <a class="btn-ghost" href="https://www.nsfsport.com/certified-products/" target="_blank" rel="noopener">
+            Verify Lot on NSF Certified for Sport
+          </a>
+
+          <p class="disclaimer" id="verdict-disclaimer">
+            Label score reflects visible text only — not a lab guarantee of purity.
+          </p>
+        </div>
       </div>
+    </section>
 
-      <div id="breakdown-box" class="breakdown-section"></div>
+    <!-- TAB 2: TRACK -->
+    <section id="tab-track" class="panel">
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat-box" id="caff-box">
+            <div class="sub">Caffeine Today</div>
+            <div class="num"><span id="caff-total">0</span> mg</div>
+            <div class="sub">Limit: <span id="caff-limit">100</span> mg</div>
+          </div>
+          <div class="stat-box" id="zinc-box">
+            <div class="sub">Zinc Today</div>
+            <div class="num"><span id="zinc-total">0</span> mg</div>
+            <div class="sub">Limit: <span id="zinc-limit">34</span> mg</div>
+          </div>
+        </div>
+        <div id="over-warning" class="error-banner" style="display:none;margin-bottom:10px;"></div>
 
-      <div id="swaps-box">
-        <div class="breakdown-title">Certified Alternatives</div>
-        <div id="swaps-list"></div>
+        <div class="field">
+          <label for="age-group">Age Group</label>
+          <select id="age-group">
+            <option value="teen">Teen (12–17) — 100 mg caffeine / 34 mg zinc</option>
+            <option value="adult">Adult (18+) — 400 mg caffeine / 40 mg zinc</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="log-name">Product</label>
+          <input type="text" id="log-name" placeholder="e.g., C4 Sport" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="log-caff">Caffeine (mg)</label>
+            <input type="number" id="log-caff" value="0" min="0" />
+          </div>
+          <div class="field">
+            <label for="log-zinc">Zinc (mg)</label>
+            <input type="number" id="log-zinc" value="0" min="0" />
+          </div>
+        </div>
+        <button class="btn-primary" id="add-log-btn">Add to Log</button>
+        <div id="log-list"></div>
       </div>
-    </div>
+    </section>
+
+    <!-- TAB 3: FOOD SWAPS -->
+    <section id="tab-food" class="panel">
+      <div class="card">
+        <div class="swaps-title">Everyday Whole-Food Swaps</div>
+        <div class="food-item">
+          <strong>Pre-Workout → Banana + Water</strong>
+          <small>Fast carbs, zero hidden stimulants.</small>
+        </div>
+        <div class="food-item">
+          <strong>Protein Powder → Greek Yogurt or Eggs</strong>
+          <small>Complete protein, no contamination risk.</small>
+        </div>
+        <div class="food-item">
+          <strong>Electrolytes → Coconut Water + Pinch of Salt</strong>
+          <small>Clean hydration with no proprietary blends.</small>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Not affiliated with NSF, Informed Sport, or BSCG.<br />
+      Always confirm your exact lot number with your athletic trainer.
+    </footer>
   </div>
 
   <script src="/static/app.js"></script>
