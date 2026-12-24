@@ -152,12 +152,12 @@ function renderVerdict(data) {
     els.verdictBadge.textContent = "DO NOT TAKE";
     els.verdictHeadline.textContent = "Skip This Tub";
     els.verdictAction.textContent =
-      "Next step: Flagged ingredient found. Show this to your athletic trainer.";
+      data.message || "Next step: Flagged ingredient found. Show this to your athletic trainer.";
   } else {
     els.verdictBadge.textContent = "UNVERIFIED";
     els.verdictHeadline.textContent = "Ask Your Trainer";
     els.verdictAction.textContent =
-      "Next step: Hold off until cleared — or pick a certified swap below.";
+      data.message || "Next step: Hold off until cleared — or pick a certified swap below.";
   }
 
   animateScore(score, ringColor);
