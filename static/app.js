@@ -146,15 +146,18 @@ function renderVerdict(data) {
   if (status === "GREEN") {
     els.verdictBadge.textContent = data.certifier || "CERTIFIED";
     els.verdictHeadline.textContent = "Good to Verify";
-    els.verdictAction.textContent = "Next step: Confirm your exact lot number on the NSF site below.";
+    els.verdictAction.textContent =
+      data.message || "Next step: Confirm your exact lot number on the certifier site.";
   } else if (status === "RED") {
     els.verdictBadge.textContent = "DO NOT TAKE";
     els.verdictHeadline.textContent = "Skip This Tub";
-    els.verdictAction.textContent = "Next step: Flagged ingredient found. Show this to your athletic trainer.";
+    els.verdictAction.textContent =
+      "Next step: Flagged ingredient found. Show this to your athletic trainer.";
   } else {
     els.verdictBadge.textContent = "UNVERIFIED";
     els.verdictHeadline.textContent = "Ask Your Trainer";
-    els.verdictAction.textContent = "Next step: Hold off until cleared — or pick a certified swap below.";
+    els.verdictAction.textContent =
+      "Next step: Hold off until cleared — or pick a certified swap below.";
   }
 
   animateScore(score, ringColor);

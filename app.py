@@ -70,6 +70,18 @@ GENERIC_NAMES = {
     "bcaa",
     "glutamine",
     "collagen",
+    "pre-workout",
+    "pre workout",
+    "preworkout",
+    "burn",
+    "energy",
+    "hydration",
+    "greens",
+    "recovery",
+    "focus",
+    "daily",
+    "essential",
+    "original",
 }
 
 BLEND_KEYWORDS = (
@@ -245,15 +257,18 @@ def check_registry(front_text: str, ing_text: str) -> dict | None:
         aliases = [clean_text(a) for a in item.get("aliases", [])]
         candidates = [c for c in ([name] + aliases) if c]
 
+        # If there is no brand, never allow a generic or short match
         brand_found = (
             fuzzy_in_text(brand, combined, text_ns, text_words, word_set, threshold=0.82)
             if brand
-            else True
+            else False
         )
 
         for cand in candidates:
-            is_generic = cand in GENERIC_NAMES or len(cand.split()) == 1
+            is_generic = cand in GENERIC_NAMES or len(cand.split()) <= 1
             if is_generic and not brand_found:
+                continue
+            if len(cand) < 4:
                 continue
             if fuzzy_in_text(cand, combined, text_ns, text_words, word_set, threshold=0.84):
                 return item
