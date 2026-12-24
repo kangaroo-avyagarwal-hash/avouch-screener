@@ -12,6 +12,7 @@ REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json
 _REGISTRY_CACHE = None
 
 GEMINI_MODEL = "gemini-3.8-flash"
+BACKUP_GEMINI_MODEL = "gemini-2.5-flash"
 
 BANNED_TERMS = {
     "dmaa",
@@ -171,24 +172,38 @@ Extract the information accurately into ONLY valid JSON (no markdown fences) wit
         },
     }
 
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{GEMINI_MODEL}:generateContent"
-    )
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": api_key,
     }
 
-    try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=22)
-    except requests.Timeout as exc:
-        raise RuntimeError("Vision API timed out after 22 seconds. Try smaller images or retry.") from exc
-    except requests.RequestException as exc:
-        raise RuntimeError(f"Vision API network error: {exc}") from exc
+    models_to_try = [GEMINI_MODEL, BACKUP_GEMINI_MODEL]
+    last_error = None
+    resp = None
 
-    if resp.status_code != 200:
+    for model_name in models_to_try:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent"
+        )
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=22)
+        except requests.Timeout:
+            last_error = f"{model_name} timed out after 22 seconds."
+            continue
+        except requests.RequestException as exc:
+            last_error = f"{model_name} network error: {exc}"
+            continue
+
+        if resp.status_code == 200:
+            break
+        if resp.status_code in (429, 503):
+            last_error = f"{model_name} HTTP {resp.status_code}: {resp.text[:200]}"
+            continue
         raise RuntimeError(f"Vision API HTTP {resp.status_code}: {resp.text[:250]}")
+
+    if resp is None or resp.status_code != 200:
+        raise RuntimeError(last_error or "Vision API temporarily unavailable.")
 
     data = resp.json()
     try:
