@@ -124,6 +124,97 @@ def load_registry() -> list:
     return _REGISTRY_CACHE
 
 
+def _extract_ingredient_set(text: str) -> set[str]:
+    """Normalize and extract searchable ingredient tokens/phrases from label text."""
+    cleaned = text.lower() if text else ""
+    if not cleaned:
+        return set()
+    parts = re.split(r"[,;\n/]+", cleaned)
+    tokens = set()
+    for part in parts:
+        part = re.sub(r"\([^)]*\)", " ", part)
+        part = re.sub(r"\b\d+(\.\d+)?\s*(mg|g|mcg|iu|ml|%)\b", " ", part)
+        part = re.sub(r"[^a-z\s-]", " ", part)
+        part = re.sub(r"\s+", " ", part).strip()
+        if len(part) >= 3:
+            tokens.add(part)
+    return tokens
+
+
+def get_recommendations(
+    scanned_ingredients_text: str,
+    exclude_brand: str = "",
+    exclude_name: str = "",
+    limit: int = 3,
+) -> list:
+    """Recommend certified products ranked by shared ingredients with the scanned label."""
+    registry = load_registry()
+    ex_brand = clean_text(exclude_brand)
+    ex_name = clean_text(exclude_name)
+
+    scanned_set = _extract_ingredient_set(scanned_ingredients_text)
+    scanned_norm = clean_text(f"{exclude_name} {scanned_ingredients_text}")
+    scanned_good = {term for term in GOOD_INGREDIENTS if term in scanned_norm}
+    target_ings = scanned_set | scanned_good
+
+    if not target_ings:
+        return []
+
+    scored = []
+    for item in registry:
+        name = _get_item_name(item)
+        brand = item.get("brand", "")
+        r_name = clean_text(name)
+        r_brand = clean_text(brand)
+
+        # Skip the exact product the user just scanned
+        if ex_name and ex_name in r_name and (not ex_brand or ex_brand in r_brand):
+            continue
+
+        item_ing_list = item.get("ingredients") or []
+        item_ing_text = (
+            ", ".join(str(i) for i in item_ing_list)
+            if isinstance(item_ing_list, list)
+            else str(item_ing_list)
+        )
+        item_ing_clean = clean_text(item_ing_text)
+        item_set = _extract_ingredient_set(item_ing_text)
+
+        shared = set()
+        for ing in target_ings:
+            if ing in item_set or (len(ing) >= 4 and ing in item_ing_clean):
+                shared.add(ing)
+
+        if shared:
+            scored.append((len(shared), sorted(shared), item))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+
+    matches = []
+    seen_brands = set()
+    for score, shared_ings, item in scored:
+        brand = item.get("brand", "")
+        if brand.lower() in seen_brands:
+            continue
+        seen_brands.add(brand.lower())
+        matches.append(
+            {
+                "brand": brand,
+                "product_name": _get_item_name(item),
+                "certifier": item.get("certifier")
+                or item.get("cert")
+                or "NSF Certified for Sport",
+                "lots": item.get("lots") or [],
+                "shared_ingredients": shared_ings[:5],
+                "match_score": score,
+            }
+        )
+        if len(matches) >= limit:
+            break
+
+    return matches
+
+
 def analyze_labels_with_vision(
     front_bytes: bytes,
     front_mime: str,
@@ -370,6 +461,11 @@ def scan():
     bad_ingredients = find_terms(ing_text, BANNED_TERMS)
     good_ingredients = find_terms(ing_text, GOOD_INGREDIENTS)
     matched = match_registry_structured(brand_detected, product_detected)
+    recommendations = get_recommendations(
+        scanned_ingredients_text=ing_text,
+        exclude_brand=brand_detected,
+        exclude_name=product_detected,
+    )
 
     if bad_ingredients:
         label_risk = "HIGH RISK"
@@ -389,6 +485,7 @@ def scan():
         "good_ingredients": good_ingredients,
         "has_proprietary_blend": has_proprietary_blend,
         "screening_score": screening_score,
+        "recommendations": recommendations,
         "label_screening": {
             "risk_level": label_risk,
             "banned_count": len(bad_ingredients),
