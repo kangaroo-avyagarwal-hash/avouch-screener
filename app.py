@@ -94,7 +94,10 @@ def clean_text(text: str) -> str:
     text = text.lower()
     text = re.sub(r"[®™©]", "", text)
     text = re.sub(r"[^a-z0-9\s\-]", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    # Fix common OCR misreads of stylized logos (e.g. "04 sport" -> "c4 sport")
+    text = re.sub(r"\b[0og]4\s+sport\b", "c4 sport", text)
+    return text
 
 
 def load_registry() -> list:
