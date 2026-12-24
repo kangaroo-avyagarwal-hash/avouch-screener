@@ -9,6 +9,7 @@ from flask import Flask, request, jsonify, send_from_directory
 app = Flask(__name__, static_folder="static")
 
 REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json")
+_REGISTRY_CACHE = None
 
 BANNED_TERMS = {
     "dmaa",
@@ -101,14 +102,19 @@ def clean_text(text: str) -> str:
 
 
 def load_registry() -> list:
+    global _REGISTRY_CACHE
+    if _REGISTRY_CACHE is not None:
+        return _REGISTRY_CACHE
     if not os.path.exists(REGISTRY_PATH):
-        return []
+        _REGISTRY_CACHE = []
+        return _REGISTRY_CACHE
     try:
         with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, list) else []
+            _REGISTRY_CACHE = data if isinstance(data, list) else []
     except (json.JSONDecodeError, OSError):
-        return []
+        _REGISTRY_CACHE = []
+    return _REGISTRY_CACHE
 
 
 def _call_ocr_space(
@@ -180,22 +186,38 @@ def find_terms(text: str, term_set: set) -> list:
     return sorted(found)
 
 
-def fuzzy_in_text(target: str, text: str, threshold: float = 0.84) -> bool:
+def fuzzy_in_text(
+    target: str,
+    text: str,
+    text_ns: str,
+    text_words: list,
+    word_set: set,
+    threshold: float = 0.84,
+) -> bool:
     if not target or not text:
         return False
+    # Fast exact checks first
     if re.search(rf"\b{re.escape(target)}\b", text):
         return True
     target_ns = target.replace(" ", "").replace("-", "")
-    text_ns = text.replace(" ", "").replace("-", "")
     if len(target_ns) >= 5 and target_ns in text_ns:
         return True
+
     target_words = target.split()
-    text_words = text.split()
     window = len(target_words)
     if window == 0 or len(text_words) < window:
         return False
+
+    # Fast pre-filter: skip slow SequenceMatcher unless at least one word overlaps
+    has_word_overlap = any(w in word_set for w in target_words if len(w) >= 3)
+    if not has_word_overlap:
+        return False
+
+    target_len = len(target)
     for i in range(len(text_words) - window + 1):
         chunk = " ".join(text_words[i : i + window])
+        if abs(len(chunk) - target_len) > max(3, int(target_len * 0.25)):
+            continue
         if SequenceMatcher(None, target, chunk).ratio() >= threshold:
             return True
     return False
@@ -203,6 +225,9 @@ def fuzzy_in_text(target: str, text: str, threshold: float = 0.84) -> bool:
 
 def check_registry(front_text: str, ing_text: str) -> dict | None:
     combined = clean_text(f"{front_text} {ing_text}")
+    text_ns = combined.replace(" ", "").replace("-", "")
+    text_words = combined.split()
+    word_set = set(text_words)
 
     for item in load_registry():
         brand = clean_text(item.get("brand", ""))
@@ -210,13 +235,17 @@ def check_registry(front_text: str, ing_text: str) -> dict | None:
         aliases = [clean_text(a) for a in item.get("aliases", [])]
         candidates = [c for c in ([name] + aliases) if c]
 
-        brand_found = fuzzy_in_text(brand, combined, threshold=0.82) if brand else True
+        brand_found = (
+            fuzzy_in_text(brand, combined, text_ns, text_words, word_set, threshold=0.82)
+            if brand
+            else True
+        )
 
         for cand in candidates:
             is_generic = cand in GENERIC_NAMES or len(cand.split()) == 1
-            if not fuzzy_in_text(cand, combined, threshold=0.84):
+            if is_generic and not brand_found:
                 continue
-            if not is_generic or brand_found:
+            if fuzzy_in_text(cand, combined, text_ns, text_words, word_set, threshold=0.84):
                 return item
 
     return None
