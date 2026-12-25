@@ -17,13 +17,11 @@ REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
 DB_PATH = os.path.join(BASE_DIR, "avouch.db")
 _REGISTRY_CACHE = None
 
-# Deep fallback chain so rate limits or retired aliases don't kill scans
+# Current active models — deprecated 1.5 and 2.0 aliases removed
 GEMINI_MODELS = [
     "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash",
+    "gemini-2.5-flash-preview-05-20",
+    "gemini-2.5-pro",
 ]
 
 SPORT_THRESHOLDS = {
@@ -217,10 +215,32 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
     return matches
 
 
+def _get_available_flash_model(api_key: str) -> str | None:
+    """Ask the API which generateContent flash model actually exists for this key."""
+    try:
+        r = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": api_key},
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return None
+        models = r.json().get("models", [])
+        for m in models:
+            name = (m.get("name") or "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" in methods and "flash" in name and "tts" not in name and "image" not in name:
+                return name
+    except Exception:
+        pass
+    return None
+
+
 def analyze_labels_with_vision(front_bytes: bytes, front_mime: str, ing_bytes: bytes, ing_mime: str) -> dict:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY environment variable is not set on Render.")
+        app.logger.error("GEMINI_API_KEY environment variable is missing.")
+        raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
 
     prompt = """You are reading two photos of a dietary supplement:
 Image 1: Front label of the product.
@@ -250,27 +270,36 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
     }
     headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
 
-    errors = []
-    for model_name in GEMINI_MODELS:
+    candidates = list(GEMINI_MODELS)
+    discovered = _get_available_flash_model(api_key)
+    if discovered and discovered not in candidates:
+        candidates.insert(0, discovered)
+
+    last_status = None
+    for model_name in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         for attempt in range(2):
             try:
                 resp = requests.post(url, headers=headers, json=payload, timeout=22)
             except requests.RequestException as exc:
-                errors.append(f"{model_name}: {exc}")
+                app.logger.error("Network error calling %s: %s", model_name, exc)
                 break
             if resp.status_code == 200:
-                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())
-                return json.loads(raw_text)
+                try:
+                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())
+                    return json.loads(raw_text)
+                except (KeyError, IndexError, ValueError, TypeError) as exc:
+                    app.logger.error("Invalid JSON response from %s: %s", model_name, exc)
+                    break
+            last_status = resp.status_code
             if resp.status_code in (429, 503):
-                errors.append(f"{model_name} HTTP {resp.status_code}")
                 time.sleep(1.0)
                 continue
-            errors.append(f"{model_name} HTTP {resp.status_code}")
             break
 
-    raise RuntimeError(" | ".join(errors[-3:]) or "All Gemini fallback models failed.")
+    app.logger.error("All Gemini models failed. Last HTTP status: %s | Tried: %s", last_status, candidates)
+    raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
 
 
 def _similar(a: str, b: str) -> float:
@@ -326,6 +355,20 @@ def calculate_label_score(matched, bad_ingredients, good_ingredients, has_propri
     }
 
 
+def _safe_float(val, default=0.0) -> float:
+    try:
+        return float(val) if val not in (None, "") else default
+    except (ValueError, TypeError):
+        return default
+
+
+def _safe_int(val, default=0) -> int:
+    try:
+        return int(float(val)) if val not in (None, "") else default
+    except (ValueError, TypeError):
+        return default
+
+
 def get_active_thresholds() -> dict:
     with sqlite3.connect(DB_PATH) as conn:
         rows = dict(conn.execute("SELECT key, value FROM settings").fetchall())
@@ -334,10 +377,7 @@ def get_active_thresholds() -> dict:
     base["sport"] = sport_key
     for k in ("caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
         if k in rows:
-            try:
-                base[k] = float(rows[k])
-            except ValueError:
-                pass
+            base[k] = _safe_float(rows[k], base[k])
     return base
 
 
@@ -365,11 +405,15 @@ def scan():
         )
     except Exception as exc:
         app.logger.error("Vision AI failed: %s", exc)
-        return jsonify({"error": f"Scan failed: {exc}", "retryable": True}), 503
+        return jsonify({
+            "error": "Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.",
+            "retryable": True,
+        }), 503
 
     brand = str(vision.get("brand") or "").strip()
     product = str(vision.get("product_name") or "").strip()
-    ing_text = ", ".join(str(i) for i in (vision.get("ingredients") or []))
+    ing_list = vision.get("ingredients") if isinstance(vision.get("ingredients"), list) else []
+    ing_text = ", ".join(str(i) for i in ing_list)
     has_prop = bool(vision.get("has_proprietary_blend", False))
 
     bad_terms = find_terms(ing_text, BANNED_TERMS)
@@ -384,11 +428,10 @@ def scan():
     screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
     recommendations = get_recommendations(ing_text, brand, product)
 
-    # Check if this scanned supplement pushes today's intake past sport thresholds
     today = datetime.now().strftime("%Y-%m-%d")
-    est_caff = float(vision.get("estimated_caffeine_mg") or 0)
-    est_zinc = float(vision.get("estimated_zinc_mg") or 0)
-    est_prot = float(vision.get("estimated_protein_g") or 0)
+    est_caff = _safe_float(vision.get("estimated_caffeine_mg"))
+    est_zinc = _safe_float(vision.get("estimated_zinc_mg"))
+    est_prot = _safe_float(vision.get("estimated_protein_g"))
 
     with sqlite3.connect(DB_PATH) as conn:
         row = conn.execute(
@@ -479,14 +522,31 @@ def verify_lot():
     lot_code = manual_lot.upper()
     if not lot_code and lot_file:
         try:
-            lot_code = extract_lot_code_with_vision(lot_file.read(), lot_file.mimetype or "image/jpeg", GEMINI_MODELS)
+            api_key = os.getenv("GEMINI_API_KEY", "").strip()
+            discovered = _get_available_flash_model(api_key) if api_key else None
+            candidates = list(GEMINI_MODELS)
+            if discovered and discovered not in candidates:
+                candidates.insert(0, discovered)
+            lot_code = extract_lot_code_with_vision(lot_file.read(), lot_file.mimetype or "image/jpeg", candidates)
         except Exception as exc:
-            return jsonify({"error": str(exc)}), 502
+            app.logger.error("Lot OCR failed: %s", exc)
+            return jsonify({"error": "Could not read lot photo. Please type the lot code manually."}), 502
 
-    matched = match_registry_structured(brand, product)
-    cached_lots = matched.get("lots") if matched else None
-    result = verify_lot_against_nsf(brand, product, lot_code, cached_lots)
-    return jsonify(result)
+    if not lot_code:
+        return jsonify({"error": "Provide a lot photo or type the lot code manually."}), 400
+
+    try:
+        matched = match_registry_structured(brand, product)
+        cached_lots = matched.get("lots") if matched else None
+        result = verify_lot_against_nsf(brand, product, lot_code, cached_lots)
+        return jsonify(result)
+    except Exception as exc:
+        app.logger.error("Lot verification failed: %s", exc)
+        return jsonify({
+            "lot_verified": False,
+            "message": f"Could not verify lot {lot_code} automatically. Please check NSF directly.",
+            "verify_url": "https://www.nsfsport.com/certified-products/",
+        })
 
 
 @app.route("/settings", methods=["GET", "POST"])
@@ -517,12 +577,13 @@ def logs():
                 """INSERT INTO logs (date_str, product_name, caffeine_mg, zinc_mg, protein_supp_g, is_non_prescribed, score, status, created_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    today, name,
-                    float(d.get("caffeine_mg") or 0),
-                    float(d.get("zinc_mg") or 0),
-                    float(d.get("protein_supp_g") or 0),
+                    today,
+                    name,
+                    _safe_float(d.get("caffeine_mg")),
+                    _safe_float(d.get("zinc_mg")),
+                    _safe_float(d.get("protein_supp_g")),
                     1 if d.get("is_non_prescribed", True) else 0,
-                    int(d.get("score") or 0),
+                    _safe_int(d.get("score")),
                     str(d.get("status") or "YELLOW"),
                     datetime.now().strftime("%I:%M %p"),
                 ),

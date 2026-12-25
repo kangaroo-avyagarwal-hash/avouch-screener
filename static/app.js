@@ -59,8 +59,8 @@ $("scan-btn").addEventListener("click", async () => {
 
   try {
     const res = await fetch("/scan", { method: "POST", body: form });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Our label scanner is briefly unavailable. Please retry in a moment.");
     lastScan = data;
     renderVerdict(data);
   } catch (err) {
@@ -74,7 +74,7 @@ $("scan-btn").addEventListener("click", async () => {
 function renderVerdict(data) {
   const status = (data.status || "YELLOW").toUpperCase();
   const cls = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
-  const color = status === "GREEN" ? "var(--lime)" : status === "RED" ? "var(--pink)" : "var(--gold)";
+  const color = status === "GREEN" ? "var(--turf)" : status === "RED" ? "var(--vermilion)" : "var(--mustard)";
 
   $("verdict-card").className = `verdict-card ${cls}`;
   $("verdict-card").style.display = "block";
@@ -133,9 +133,9 @@ $("lot-btn").addEventListener("click", async () => {
 
   try {
     const res = await fetch("/verify-lot", { method: "POST", body: form });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Lot check failed.");
-    const link = data.verify_url ? ` <a href="${data.verify_url}" target="_blank" style="color:var(--cyan);">Open NSF</a>` : "";
+    const link = data.verify_url ? ` <a href="${data.verify_url}" target="_blank" style="color:var(--cobalt);font-weight:900;">Open NSF</a>` : "";
     $("lot-result").innerHTML = `${data.lot_verified ? "✓" : "⚠"} ${data.message}${link}`;
   } catch (err) {
     $("lot-result").textContent = err.message;
@@ -145,34 +145,44 @@ $("lot-btn").addEventListener("click", async () => {
 $("track-scanned-btn").addEventListener("click", async () => {
   if (!lastScan) return;
   const est = lastScan.nutrition_estimate || {};
-  await fetch("/logs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      product_name: `${lastScan.detected_brand || ""} ${lastScan.detected_product || "Supplement"}`.trim(),
-      caffeine_mg: est.caffeine_mg || 0,
-      zinc_mg: est.zinc_mg || 0,
-      protein_supp_g: est.protein_g || 0,
-      is_non_prescribed: true,
-      score: lastScan.screening_score?.score || 0,
-      status: lastScan.status || "YELLOW",
-    }),
-  });
-  document.querySelector('[data-tab="track"]').click();
+  try {
+    const res = await fetch("/logs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_name: `${lastScan.detected_brand || ""} ${lastScan.detected_product || "Supplement"}`.trim(),
+        caffeine_mg: est.caffeine_mg || 0,
+        zinc_mg: est.zinc_mg || 0,
+        protein_supp_g: est.protein_g || 0,
+        is_non_prescribed: true,
+        score: lastScan.screening_score?.score || 0,
+        status: lastScan.status || "YELLOW",
+      }),
+    });
+    if (!res.ok) throw new Error("Could not save to daily log.");
+    document.querySelector('[data-tab="track"]').click();
+  } catch (err) {
+    showError(err.message);
+  }
 });
 
 async function loadSettings() {
-  const res = await fetch("/settings");
-  const data = await res.json();
-  const sel = $("sport-select");
-  sel.innerHTML = "";
-  Object.entries(data.sports).forEach(([key, val]) => {
-    const opt = document.createElement("option");
-    opt.value = key;
-    opt.textContent = val.label;
-    if (key === data.thresholds.sport) opt.selected = true;
-    sel.appendChild(opt);
-  });
+  try {
+    const res = await fetch("/settings");
+    if (!res.ok) return;
+    const data = await res.json();
+    const sel = $("sport-select");
+    sel.innerHTML = "";
+    Object.entries(data.sports || {}).forEach(([key, val]) => {
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = val.label;
+      if (key === data.thresholds?.sport) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  } catch (err) {
+    console.error("Failed to load settings:", err);
+  }
 }
 
 $("sport-select").addEventListener("change", async (e) => {
@@ -185,74 +195,79 @@ $("sport-select").addEventListener("change", async (e) => {
 });
 
 async function loadLogs() {
-  const res = await fetch("/logs");
-  const data = await res.json();
-  const t = data.totals, th = data.thresholds;
+  try {
+    const res = await fetch("/logs");
+    if (!res.ok) return;
+    const data = await res.json();
+    const t = data.totals, th = data.thresholds;
 
-  $("caff-total").textContent = t.caffeine_mg; $("caff-limit").textContent = th.caffeine_mg;
-  $("zinc-total").textContent = t.zinc_mg; $("zinc-limit").textContent = th.zinc_mg;
-  $("prot-total").textContent = t.protein_supp_g; $("prot-limit").textContent = th.protein_supp_g;
-  $("count-total").textContent = t.non_rx_count; $("count-limit").textContent = th.non_rx_count;
+    $("caff-total").textContent = t.caffeine_mg; $("caff-limit").textContent = th.caffeine_mg;
+    $("zinc-total").textContent = t.zinc_mg; $("zinc-limit").textContent = th.zinc_mg;
+    $("prot-total").textContent = t.protein_supp_g; $("prot-limit").textContent = th.protein_supp_g;
+    $("count-total").textContent = t.non_rx_count; $("count-limit").textContent = th.non_rx_count;
 
-  $("caff-box").classList.toggle("over", t.caffeine_mg > th.caffeine_mg);
-  $("zinc-box").classList.toggle("over", t.zinc_mg > th.zinc_mg);
-  $("prot-box").classList.toggle("over", t.protein_supp_g > th.protein_supp_g);
-  $("count-box").classList.toggle("over", t.non_rx_count > th.non_rx_count);
+    $("caff-box").classList.toggle("over", t.caffeine_mg > th.caffeine_mg);
+    $("zinc-box").classList.toggle("over", t.zinc_mg > th.zinc_mg);
+    $("prot-box").classList.toggle("over", t.protein_supp_g > th.protein_supp_g);
+    $("count-box").classList.toggle("over", t.non_rx_count > th.non_rx_count);
 
-  const warn = $("over-warning");
-  const fbox = $("food-trigger-box");
-  if (data.over_limit) {
-    warn.style.display = "block";
-    warn.textContent = "Limit reached — switching from supplements to budget whole-food fuel:";
-    fbox.innerHTML = (data.food_swaps || [])
-      .map((f) => `<div class="food-card"><strong>${f.food} (${f.cost})</strong><br/>${f.why}</div>`)
-      .join("");
-  } else {
-    warn.style.display = "none";
-    fbox.innerHTML = "";
+    const warn = $("over-warning");
+    const fbox = $("food-trigger-box");
+    if (data.over_limit) {
+      warn.style.display = "block";
+      warn.textContent = "Limit reached — switching from supplements to budget whole-food fuel:";
+      fbox.innerHTML = (data.food_swaps || [])
+        .map((f) => `<div class="food-card"><strong>${f.food} (${f.cost})</strong><br/>${f.why}</div>`)
+        .join("");
+    } else {
+      warn.style.display = "none";
+      fbox.innerHTML = "";
+    }
+
+    const list = $("log-list");
+    list.innerHTML = "";
+    (data.items || []).forEach((entry) => {
+      const commentsHtml = (entry.comments || [])
+        .map((c) => `<div class="comment"><strong>${c.author}:</strong> ${c.body} <span style="color:var(--muted);">(${c.created_at})</span></div>`)
+        .join("");
+      const el = document.createElement("div");
+      el.className = "log-item";
+      el.innerHTML = `
+        <div class="log-head">
+          <div><strong>${entry.product_name}</strong><div style="font-size:0.72rem;color:var(--muted);">${entry.caffeine_mg}mg caff • ${entry.zinc_mg}mg zinc • ${entry.protein_supp_g}g prot</div></div>
+          <button style="background:none;border:none;color:var(--vermilion);font-weight:900;cursor:pointer;" data-del="${entry.id}">✕</button>
+        </div>
+        <div class="comment-thread">
+          ${commentsHtml}
+          <form class="comment-form" data-log="${entry.id}">
+            <input type="text" placeholder="Add coach comment..." required />
+            <button type="submit">Post</button>
+          </form>
+        </div>`;
+      list.appendChild(el);
+    });
+
+    list.querySelectorAll("[data-del]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        await fetch(`/logs/${b.dataset.del}`, { method: "DELETE" });
+        loadLogs();
+      })
+    );
+    list.querySelectorAll(".comment-form").forEach((f) =>
+      f.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = f.querySelector("input");
+        await fetch(`/logs/${f.dataset.log}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ author: "Coach", body: input.value.trim() }),
+        });
+        loadLogs();
+      })
+    );
+  } catch (err) {
+    console.error("Failed to load logs:", err);
   }
-
-  const list = $("log-list");
-  list.innerHTML = "";
-  (data.items || []).forEach((entry) => {
-    const commentsHtml = (entry.comments || [])
-      .map((c) => `<div class="comment"><strong>${c.author}:</strong> ${c.body} <span style="color:var(--muted);">(${c.created_at})</span></div>`)
-      .join("");
-    const el = document.createElement("div");
-    el.className = "log-item";
-    el.innerHTML = `
-      <div class="log-head">
-        <div><strong>${entry.product_name}</strong><div style="font-size:0.72rem;color:var(--muted);">${entry.caffeine_mg}mg caff • ${entry.zinc_mg}mg zinc • ${entry.protein_supp_g}g prot</div></div>
-        <button style="background:none;border:none;color:var(--pink);font-weight:900;cursor:pointer;" data-del="${entry.id}">✕</button>
-      </div>
-      <div class="comment-thread">
-        ${commentsHtml}
-        <form class="comment-form" data-log="${entry.id}">
-          <input type="text" placeholder="Add coach comment..." required />
-          <button type="submit">Post</button>
-        </form>
-      </div>`;
-    list.appendChild(el);
-  });
-
-  list.querySelectorAll("[data-del]").forEach((b) =>
-    b.addEventListener("click", async () => {
-      await fetch(`/logs/${b.dataset.del}`, { method: "DELETE" });
-      loadLogs();
-    })
-  );
-  list.querySelectorAll(".comment-form").forEach((f) =>
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = f.querySelector("input");
-      await fetch(`/logs/${f.dataset.log}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ author: "Coach", body: input.value.trim() }),
-      });
-      loadLogs();
-    })
-  );
 }
 
 loadSettings().then(loadLogs);
