@@ -17,11 +17,13 @@ REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
 DB_PATH = os.path.join(BASE_DIR, "avouch.db")
 _REGISTRY_CACHE = None
 
-# Current active models — deprecated 1.5 and 2.0 aliases removed
+# Active late-2026 models (deprecated 1.5, 2.0, and 2.5 aliases removed)
 GEMINI_MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-preview-05-20",
-    "gemini-2.5-pro",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.1-flash-lite",
+    "gemini-helium",
 ]
 
 SPORT_THRESHOLDS = {
@@ -229,7 +231,14 @@ def _get_available_flash_model(api_key: str) -> str | None:
         for m in models:
             name = (m.get("name") or "").replace("models/", "")
             methods = m.get("supportedGenerationMethods") or []
-            if "generateContent" in methods and "flash" in name and "tts" not in name and "image" not in name:
+            if (
+                "generateContent" in methods
+                and "flash" in name
+                and "latest" not in name
+                and "tts" not in name
+                and "image" not in name
+                and "live" not in name
+            ):
                 return name
     except Exception:
         pass
