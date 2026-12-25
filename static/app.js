@@ -1,285 +1,251 @@
 const RING_CIRCUMFERENCE = 345.58;
+let lastScan = null;
 
-const els = {
-  tabs: document.querySelectorAll(".tab-btn"),
-  panels: document.querySelectorAll(".panel"),
-  frontFile: document.getElementById("front-file"),
-  ingFile: document.getElementById("ing-file"),
-  frontName: document.getElementById("front-name"),
-  ingName: document.getElementById("ing-name"),
-  dzFront: document.getElementById("dz-front"),
-  dzIng: document.getElementById("dz-ing"),
-  scanBtn: document.getElementById("scan-btn"),
-  errorBanner: document.getElementById("error-banner"),
-  verdictCard: document.getElementById("verdict-card"),
-  ringFg: document.getElementById("ring-fg"),
-  ringNum: document.getElementById("ring-num"),
-  verdictBadge: document.getElementById("verdict-badge"),
-  verdictHeadline: document.getElementById("verdict-headline"),
-  verdictAction: document.getElementById("verdict-action"),
-  tagRow: document.getElementById("tag-row"),
-  swapsBox: document.getElementById("swaps-box"),
-  swapsList: document.getElementById("swaps-list"),
-  verdictDisclaimer: document.getElementById("verdict-disclaimer"),
-  shareBtn: document.getElementById("share-btn"),
-  ageGroup: document.getElementById("age-group"),
-  logName: document.getElementById("log-name"),
-  logCaff: document.getElementById("log-caff"),
-  logZinc: document.getElementById("log-zinc"),
-  addLogBtn: document.getElementById("add-log-btn"),
-  logList: document.getElementById("log-list"),
-  caffTotal: document.getElementById("caff-total"),
-  zincTotal: document.getElementById("zinc-total"),
-  caffLimit: document.getElementById("caff-limit"),
-  zincLimit: document.getElementById("zinc-limit"),
-  caffBox: document.getElementById("caff-box"),
-  zincBox: document.getElementById("zinc-box"),
-  overWarning: document.getElementById("over-warning"),
-};
+const $ = (id) => document.getElementById(id);
 
-let certifiedList = [];
-
-function getItemLabel(item) {
-  const brand = item.brand || "";
-  const productName =
-    item.name || item.product || item.product_name || item.title || "";
-  return [brand, productName].filter(Boolean).join(" ").trim() || "Certified Product";
-}
-
-fetch("/registry")
-  .then((r) => (r.ok ? r.json() : []))
-  .then((list) => { certifiedList = Array.isArray(list) ? list : []; })
-  .catch(() => { certifiedList = []; });
-
-els.tabs.forEach((btn) => {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const target = btn.dataset.tab;
-    els.tabs.forEach((b) => b.classList.remove("active"));
-    els.panels.forEach((p) => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById(`tab-${target}`).classList.add("active");
+    $(`tab-${btn.dataset.tab}`).classList.add("active");
+    if (btn.dataset.tab === "track") loadLogs();
   });
 });
 
-function bindDropzone(inputEl, nameEl, dzEl) {
-  inputEl.addEventListener("change", () => {
-    const file = inputEl.files[0];
-    dzEl.classList.toggle("has-file", Boolean(file));
-    nameEl.textContent = file ? file.name : "Tap to upload";
+function bindDropzone(inputId, nameId, dzId) {
+  $(inputId).addEventListener("change", () => {
+    const f = $(inputId).files[0];
+    $(dzId).classList.toggle("has-file", Boolean(f));
+    $(nameId).textContent = f ? f.name : "Tap to snap";
   });
 }
-bindDropzone(els.frontFile, els.frontName, els.dzFront);
-bindDropzone(els.ingFile, els.ingName, els.dzIng);
+bindDropzone("front-file", "front-name", "dz-front");
+bindDropzone("ing-file", "ing-name", "dz-ing");
 
 function showError(msg) {
-  els.errorBanner.textContent = msg;
-  els.errorBanner.style.display = "block";
-}
-function clearError() {
-  els.errorBanner.style.display = "none";
+  const b = $("error-banner");
+  b.textContent = msg;
+  b.style.display = "block";
 }
 
 function animateScore(target, color) {
-  els.ringFg.style.stroke = color;
-  const offset = RING_CIRCUMFERENCE - (target / 100) * RING_CIRCUMFERENCE;
-  requestAnimationFrame(() => {
-    els.ringFg.style.strokeDashoffset = offset;
-  });
-
+  const fg = $("ring-fg");
+  fg.style.stroke = color;
+  fg.style.strokeDashoffset = RING_CIRCUMFERENCE - (target / 100) * RING_CIRCUMFERENCE;
   const start = performance.now();
-  const duration = 750;
   function tick(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    els.ringNum.textContent = Math.round(progress * target);
-    if (progress < 1) requestAnimationFrame(tick);
+    const p = Math.min((now - start) / 650, 1);
+    $("ring-num").textContent = Math.round(p * target);
+    if (p < 1) requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 }
 
-async function runScan() {
-  clearError();
-  const front = els.frontFile.files[0];
-  const ing = els.ingFile.files[0];
-  if (!front || !ing) {
-    showError("Upload both photos first.");
-    return;
-  }
+$("scan-btn").addEventListener("click", async () => {
+  $("error-banner").style.display = "none";
+  const front = $("front-file").files[0];
+  const ing = $("ing-file").files[0];
+  if (!front || !ing) return showError("Upload both photos first.");
 
-  els.scanBtn.disabled = true;
-  els.scanBtn.textContent = "Scanning...";
-  els.verdictCard.style.display = "none";
-  els.ringFg.style.strokeDashoffset = RING_CIRCUMFERENCE;
+  const btn = $("scan-btn");
+  btn.disabled = true;
+  btn.textContent = "Scanning with Vision AI...";
+  $("verdict-card").style.display = "none";
 
   const form = new FormData();
   form.append("front_image", front);
   form.append("ingredients_image", ing);
 
   try {
-    let res = await fetch("/scan", { method: "POST", body: form });
-    if (res.status === 503) {
-      els.scanBtn.textContent = "Server busy, retrying...";
-      await new Promise((r) => setTimeout(r, 2000));
-      res = await fetch("/scan", { method: "POST", body: form });
-    }
-    const raw = await res.text();
-    let data;
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      throw new Error(`Server returned HTTP ${res.status} (timeout or restart). Try again in 10 seconds.`);
-    }
+    const res = await fetch("/scan", { method: "POST", body: form });
+    const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    lastScan = data;
     renderVerdict(data);
   } catch (err) {
-    showError(err.message || "Scan failed.");
+    showError(err.message || "Scan failed. Try again.");
   } finally {
-    els.scanBtn.disabled = false;
-    els.scanBtn.textContent = "Check This Tub";
+    btn.disabled = false;
+    btn.textContent = "Check This Tub";
   }
-}
+});
 
 function renderVerdict(data) {
   const status = (data.status || "YELLOW").toUpperCase();
-  const colorClass = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
-  const ringColor =
-    status === "GREEN" ? "var(--green)" : status === "RED" ? "var(--red)" : "var(--yellow)";
-  const score = data.screening_score ? Number(data.screening_score.score) || 0 : 0;
+  const cls = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
+  const color = status === "GREEN" ? "var(--lime)" : status === "RED" ? "var(--pink)" : "var(--gold)";
 
-  els.verdictCard.className = `verdict-card ${colorClass}`;
-  els.verdictCard.style.display = "block";
+  $("verdict-card").className = `verdict-card ${cls}`;
+  $("verdict-card").style.display = "block";
+  $("verdict-badge").textContent = status === "GREEN" ? (data.certifier || "CERTIFIED") : status === "RED" ? "DO NOT TAKE" : "UNVERIFIED";
+  $("verdict-headline").textContent = data.headline || "";
+  $("verdict-action").textContent = data.message || "";
+  $("verdict-disclaimer").textContent = data.screening_score?.disclaimer || "";
+  animateScore(Number(data.screening_score?.score || 0), color);
 
-  if (status === "GREEN") {
-    els.verdictBadge.textContent = data.certifier || "CERTIFIED";
-    els.verdictHeadline.textContent = "Good to Verify";
-    els.verdictAction.textContent =
-      data.message || "Next step: Confirm your exact lot number on the certifier site.";
-  } else if (status === "RED") {
-    els.verdictBadge.textContent = "DO NOT TAKE";
-    els.verdictHeadline.textContent = "Skip This Tub";
-    els.verdictAction.textContent =
-      data.message || "Next step: Flagged ingredient found. Show this to your athletic trainer.";
-  } else {
-    els.verdictBadge.textContent = "UNVERIFIED";
-    els.verdictHeadline.textContent = "Ask Your Trainer";
-    els.verdictAction.textContent =
-      data.message || "Next step: Hold off until cleared — or pick a certified swap below.";
-  }
-
-  animateScore(score, ringColor);
-
-  els.tagRow.innerHTML = "";
-  (data.flagged_terms || []).forEach((t) => {
-    const span = document.createElement("span");
-    span.className = "tag bad";
-    span.textContent = `✕ ${t}`;
-    els.tagRow.appendChild(span);
-  });
-  (data.good_ingredients || []).forEach((t) => {
-    const span = document.createElement("span");
-    span.className = "tag good";
-    span.textContent = `✓ ${t}`;
-    els.tagRow.appendChild(span);
-  });
+  const ingList = $("ing-list");
+  ingList.innerHTML = "";
   if (data.has_proprietary_blend) {
-    const span = document.createElement("span");
-    span.className = "tag bad";
-    span.textContent = "⚠ Hidden Blend";
-    els.tagRow.appendChild(span);
+    ingList.innerHTML += `<div class="ing-row bad"><strong>⚠ Proprietary Blend Detected</strong>Hidden dosages increase contamination risk.</div>`;
   }
-
-  els.swapsList.innerHTML = "";
-  const recs = Array.isArray(data.recommendations) ? data.recommendations : [];
-  if (status !== "GREEN" && recs.length > 0) {
-    els.swapsBox.style.display = "block";
-    recs.forEach((item) => {
-      const label = getItemLabel(item);
-      const certifier = item.certifier || "NSF Certified for Sport";
-      const shared =
-        Array.isArray(item.shared_ingredients) && item.shared_ingredients.length > 0
-          ? ` • Matches: ${item.shared_ingredients.join(", ")}`
-          : "";
-      const row = document.createElement("div");
-      row.className = "swap-item";
-      row.innerHTML = `<div><strong>${label}</strong><small>${certifier}${shared}</small></div><span>✓</span>`;
-      els.swapsList.appendChild(row);
-    });
-  } else {
-    els.swapsBox.style.display = "none";
-  }
-
-  if (data.screening_score && data.screening_score.disclaimer) {
-    els.verdictDisclaimer.textContent = data.screening_score.disclaimer;
-  }
-}
-
-els.scanBtn.addEventListener("click", runScan);
-
-els.shareBtn.addEventListener("click", () => {
-  const text = [
-    `Avouch Scan: ${els.verdictHeadline.textContent} (${els.ringNum.textContent}/100)`,
-    els.verdictAction.textContent,
-    "Can you clear this for me?",
-  ].join("\n");
-  navigator.clipboard.writeText(text).then(() => alert("Copied! Send to your trainer."));
-});
-
-const STORAGE_KEY = "avouch_logs";
-const getLogs = () => {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-  catch { return []; }
-};
-const saveLogs = (logs) => localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-
-function renderLogs() {
-  const logs = getLogs();
-  const age = els.ageGroup.value;
-  const cLim = age === "teen" ? 100 : 400;
-  const zLim = age === "teen" ? 34 : 40;
-  els.caffLimit.textContent = cLim;
-  els.zincLimit.textContent = zLim;
-
-  let cTotal = 0;
-  let zTotal = 0;
-  els.logList.innerHTML = "";
-
-  logs.forEach((entry, idx) => {
-    cTotal += entry.caff;
-    zTotal += entry.zinc;
-    const row = document.createElement("div");
-    row.className = "log-item";
-    row.innerHTML = `<div><strong>${entry.name}</strong><div style="color:var(--muted);font-size:0.76rem">${entry.caff} mg caff • ${entry.zinc} mg zinc</div></div>`;
-    const del = document.createElement("button");
-    del.className = "del-btn";
-    del.textContent = "✕";
-    del.addEventListener("click", () => {
-      const next = getLogs();
-      next.splice(idx, 1);
-      saveLogs(next);
-      renderLogs();
-    });
-    row.appendChild(del);
-    els.logList.appendChild(row);
+  (data.ingredient_details || []).forEach((item) => {
+    ingList.innerHTML += `<div class="ing-row ${item.status === "bad" ? "bad" : ""}"><strong>${item.status === "bad" ? "✕" : "✓"} ${item.name}</strong>${item.note}</div>`;
   });
 
-  els.caffTotal.textContent = cTotal;
-  els.zincTotal.textContent = zTotal;
-  els.caffBox.classList.toggle("over", cTotal > cLim);
-  els.zincBox.classList.toggle("over", zTotal > zLim);
-  els.overWarning.style.display = cTotal > cLim || zTotal > zLim ? "block" : "none";
-  els.overWarning.textContent = "Over daily limit — ease up and check with your trainer.";
+  $("lot-box").style.display = status === "GREEN" ? "block" : "none";
+  $("lot-result").textContent = "";
+
+  const swapsBox = $("swaps-box");
+  const swapsList = $("swaps-list");
+  swapsList.innerHTML = "";
+  if (status !== "GREEN" && (data.recommendations || []).length) {
+    swapsBox.style.display = "block";
+    data.recommendations.forEach((r) => {
+      swapsList.innerHTML += `<div class="ing-row"><strong>${r.brand} ${r.product_name}</strong>${r.certifier}${r.shared_ingredients?.length ? " • Matches: " + r.shared_ingredients.join(", ") : ""}</div>`;
+    });
+  } else {
+    swapsBox.style.display = "none";
+  }
 }
 
-els.addLogBtn.addEventListener("click", () => {
-  const name = els.logName.value.trim();
-  if (!name) return;
-  const logs = getLogs();
-  logs.push({ name, caff: Number(els.logCaff.value) || 0, zinc: Number(els.logZinc.value) || 0 });
-  saveLogs(logs);
-  els.logName.value = "";
-  els.logCaff.value = 0;
-  els.logZinc.value = 0;
-  renderLogs();
+$("lot-btn").addEventListener("click", async () => {
+  if (!lastScan) return;
+  const lotFile = $("lot-file").files[0];
+  const manual = $("lot-input").value.trim();
+  if (!lotFile && !manual) {
+    $("lot-result").textContent = "Snap the lot code or type it in first.";
+    return;
+  }
+  $("lot-result").textContent = "Checking lot...";
+  const form = new FormData();
+  form.append("brand", lastScan.detected_brand || "");
+  form.append("product", lastScan.detected_product || "");
+  form.append("lot_code", manual);
+  if (lotFile) form.append("lot_image", lotFile);
+
+  try {
+    const res = await fetch("/verify-lot", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Lot check failed.");
+    const link = data.verify_url ? ` <a href="${data.verify_url}" target="_blank" style="color:var(--cyan);">Open NSF</a>` : "";
+    $("lot-result").innerHTML = `${data.lot_verified ? "✓" : "⚠"} ${data.message}${link}`;
+  } catch (err) {
+    $("lot-result").textContent = err.message;
+  }
 });
 
-els.ageGroup.addEventListener("change", renderLogs);
-renderLogs();
+$("track-scanned-btn").addEventListener("click", async () => {
+  if (!lastScan) return;
+  const est = lastScan.nutrition_estimate || {};
+  await fetch("/logs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      product_name: `${lastScan.detected_brand || ""} ${lastScan.detected_product || "Supplement"}`.trim(),
+      caffeine_mg: est.caffeine_mg || 0,
+      zinc_mg: est.zinc_mg || 0,
+      protein_supp_g: est.protein_g || 0,
+      is_non_prescribed: true,
+      score: lastScan.screening_score?.score || 0,
+      status: lastScan.status || "YELLOW",
+    }),
+  });
+  document.querySelector('[data-tab="track"]').click();
+});
+
+async function loadSettings() {
+  const res = await fetch("/settings");
+  const data = await res.json();
+  const sel = $("sport-select");
+  sel.innerHTML = "";
+  Object.entries(data.sports).forEach(([key, val]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = val.label;
+    if (key === data.thresholds.sport) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+$("sport-select").addEventListener("change", async (e) => {
+  await fetch("/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sport: e.target.value }),
+  });
+  loadLogs();
+});
+
+async function loadLogs() {
+  const res = await fetch("/logs");
+  const data = await res.json();
+  const t = data.totals, th = data.thresholds;
+
+  $("caff-total").textContent = t.caffeine_mg; $("caff-limit").textContent = th.caffeine_mg;
+  $("zinc-total").textContent = t.zinc_mg; $("zinc-limit").textContent = th.zinc_mg;
+  $("prot-total").textContent = t.protein_supp_g; $("prot-limit").textContent = th.protein_supp_g;
+  $("count-total").textContent = t.non_rx_count; $("count-limit").textContent = th.non_rx_count;
+
+  $("caff-box").classList.toggle("over", t.caffeine_mg > th.caffeine_mg);
+  $("zinc-box").classList.toggle("over", t.zinc_mg > th.zinc_mg);
+  $("prot-box").classList.toggle("over", t.protein_supp_g > th.protein_supp_g);
+  $("count-box").classList.toggle("over", t.non_rx_count > th.non_rx_count);
+
+  const warn = $("over-warning");
+  const fbox = $("food-trigger-box");
+  if (data.over_limit) {
+    warn.style.display = "block";
+    warn.textContent = "Limit reached — switching from supplements to budget whole-food fuel:";
+    fbox.innerHTML = (data.food_swaps || [])
+      .map((f) => `<div class="food-card"><strong>${f.food} (${f.cost})</strong><br/>${f.why}</div>`)
+      .join("");
+  } else {
+    warn.style.display = "none";
+    fbox.innerHTML = "";
+  }
+
+  const list = $("log-list");
+  list.innerHTML = "";
+  (data.items || []).forEach((entry) => {
+    const commentsHtml = (entry.comments || [])
+      .map((c) => `<div class="comment"><strong>${c.author}:</strong> ${c.body} <span style="color:var(--muted);">(${c.created_at})</span></div>`)
+      .join("");
+    const el = document.createElement("div");
+    el.className = "log-item";
+    el.innerHTML = `
+      <div class="log-head">
+        <div><strong>${entry.product_name}</strong><div style="font-size:0.72rem;color:var(--muted);">${entry.caffeine_mg}mg caff • ${entry.zinc_mg}mg zinc • ${entry.protein_supp_g}g prot</div></div>
+        <button style="background:none;border:none;color:var(--pink);font-weight:900;cursor:pointer;" data-del="${entry.id}">✕</button>
+      </div>
+      <div class="comment-thread">
+        ${commentsHtml}
+        <form class="comment-form" data-log="${entry.id}">
+          <input type="text" placeholder="Add coach comment..." required />
+          <button type="submit">Post</button>
+        </form>
+      </div>`;
+    list.appendChild(el);
+  });
+
+  list.querySelectorAll("[data-del]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await fetch(`/logs/${b.dataset.del}`, { method: "DELETE" });
+      loadLogs();
+    })
+  );
+  list.querySelectorAll(".comment-form").forEach((f) =>
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = f.querySelector("input");
+      await fetch(`/logs/${f.dataset.log}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author: "Coach", body: input.value.trim() }),
+      });
+      loadLogs();
+    })
+  );
+}
+
+loadSettings().then(loadLogs);
