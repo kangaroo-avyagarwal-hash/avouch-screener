@@ -3,21 +3,30 @@ import re
 import json
 import time
 import base64
-import sqlite3
+import secrets
+import string
 from datetime import datetime
 from difflib import SequenceMatcher
+from functools import wraps
 import requests
-from flask import Flask, request, jsonify, send_from_directory
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from flask import Flask, request, jsonify, send_from_directory, session
+from werkzeug.security import generate_password_hash, check_password_hash
 from lot_verifier import extract_lot_code_with_vision, verify_lot_against_nsf
 
 app = Flask(__name__, static_folder="static")
+app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-in-render")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
 
 BASE_DIR = os.path.dirname(__file__)
 REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
-DB_PATH = os.path.join(BASE_DIR, "avouch.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 _REGISTRY_CACHE = None
 
-# Active late-2026 models (deprecated 1.5, 2.0, and 2.5 aliases removed)
 GEMINI_MODELS = [
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
@@ -86,39 +95,100 @@ GENERIC_NAMES = {
 }
 
 
+def get_db():
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL environment variable is not set.")
+    return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+
+
+def _generate_team_code(length: int = 6) -> str:
+    alphabet = string.ascii_uppercase + string.digits
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            for _ in range(20):
+                code = "".join(secrets.choice(alphabet) for _ in range(length))
+                cur.execute("SELECT 1 FROM users WHERE team_code = %s", (code,))
+                if not cur.fetchone():
+                    return code
+    return "".join(secrets.choice(alphabet) for _ in range(length))
+
+
 def init_db():
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                date_str TEXT NOT NULL,
-                product_name TEXT NOT NULL,
-                caffeine_mg REAL DEFAULT 0,
-                zinc_mg REAL DEFAULT 0,
-                protein_supp_g REAL DEFAULT 0,
-                is_non_prescribed INTEGER DEFAULT 1,
-                score INTEGER DEFAULT 0,
-                status TEXT DEFAULT 'YELLOW',
-                created_at TEXT NOT NULL
-            )
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS comments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                log_id INTEGER NOT NULL,
-                author TEXT NOT NULL,
-                body TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (log_id) REFERENCES logs(id) ON DELETE CASCADE
-            )
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            )
-        """)
+    if not DATABASE_URL:
+        app.logger.warning("Skipping init_db: DATABASE_URL is not set.")
+        return
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    email TEXT UNIQUE NOT NULL,
+                    name TEXT NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL CHECK(role IN ('athlete', 'coach')),
+                    team_code TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS logs (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                    team_code TEXT,
+                    date_str TEXT NOT NULL,
+                    product_name TEXT NOT NULL,
+                    caffeine_mg DOUBLE PRECISION DEFAULT 0,
+                    zinc_mg DOUBLE PRECISION DEFAULT 0,
+                    protein_supp_g DOUBLE PRECISION DEFAULT 0,
+                    is_non_prescribed INTEGER DEFAULT 1,
+                    score INTEGER DEFAULT 0,
+                    status TEXT DEFAULT 'YELLOW',
+                    created_at TEXT NOT NULL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS comments (
+                    id SERIAL PRIMARY KEY,
+                    log_id INTEGER NOT NULL REFERENCES logs(id) ON DELETE CASCADE,
+                    coach_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    author TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+            """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS user_settings (
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    key TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    PRIMARY KEY (user_id, key)
+                )
+            """)
         conn.commit()
+
+
+def current_user() -> dict | None:
+    uid = session.get("user_id")
+    if not uid:
+        return None
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, email, name, role, team_code FROM users WHERE id = %s",
+                (uid,),
+            )
+            row = cur.fetchone()
+    return dict(row) if row else None
+
+
+def login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        user = current_user()
+        if not user:
+            return jsonify({"error": "Please log in first."}), 401
+        return fn(user, *args, **kwargs)
+    return wrapper
 
 
 def clean_text(text: str) -> str:
@@ -218,7 +288,6 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
 
 
 def _get_available_flash_model(api_key: str) -> str | None:
-    """Ask the API which generateContent flash model actually exists for this key."""
     try:
         r = requests.get(
             "https://generativelanguage.googleapis.com/v1beta/models",
@@ -378,9 +447,13 @@ def _safe_int(val, default=0) -> int:
         return default
 
 
-def get_active_thresholds() -> dict:
-    with sqlite3.connect(DB_PATH) as conn:
-        rows = dict(conn.execute("SELECT key, value FROM settings").fetchall())
+def get_active_thresholds(user_id: int | None = None) -> dict:
+    rows = {}
+    if user_id:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT key, value FROM user_settings WHERE user_id = %s", (user_id,))
+                rows = {r["key"]: r["value"] for r in cur.fetchall()}
     sport_key = rows.get("sport", "general")
     base = SPORT_THRESHOLDS.get(sport_key, SPORT_THRESHOLDS["general"]).copy()
     base["sport"] = sport_key
@@ -390,6 +463,96 @@ def get_active_thresholds() -> dict:
     return base
 
 
+# ---------------- AUTH ENDPOINTS ----------------
+
+@app.route("/auth/signup", methods=["POST"])
+def signup():
+    d = request.get_json(silent=True) or {}
+    name = (d.get("name") or "").strip()
+    email = (d.get("email") or "").strip().lower()
+    password = d.get("password") or ""
+    role = (d.get("role") or "athlete").strip().lower()
+    team_code_in = (d.get("team_code") or "").strip().upper()
+
+    if not name or not email or len(password) < 6:
+        return jsonify({"error": "Name, valid email, and a password (6+ chars) are required."}), 400
+    if role not in ("athlete", "coach"):
+        return jsonify({"error": "Role must be athlete or coach."}), 400
+
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM users WHERE email = %s", (email,))
+            if cur.fetchone():
+                return jsonify({"error": "An account with this email already exists."}), 409
+
+            if role == "coach":
+                team_code = _generate_team_code(6)
+            else:
+                if len(team_code_in) != 6:
+                    return jsonify({"error": "Enter your coach's 6-character Team Code."}), 400
+                cur.execute(
+                    "SELECT id FROM users WHERE role = 'coach' AND team_code = %s",
+                    (team_code_in,),
+                )
+                if not cur.fetchone():
+                    return jsonify({"error": "Team Code not found. Ask your coach for their 6-character code."}), 404
+                team_code = team_code_in
+
+            cur.execute(
+                """INSERT INTO users (email, name, password_hash, role, team_code, created_at)
+                   VALUES (%s, %s, %s, %s, %s, %s)
+                   RETURNING id""",
+                (email, name, generate_password_hash(password), role, team_code, datetime.now().isoformat()),
+            )
+            user_id = cur.fetchone()["id"]
+        conn.commit()
+
+    session["user_id"] = user_id
+    return jsonify({
+        "user": {"id": user_id, "email": email, "name": name, "role": role, "team_code": team_code}
+    }), 201
+
+
+@app.route("/auth/login", methods=["POST"])
+def login():
+    d = request.get_json(silent=True) or {}
+    email = (d.get("email") or "").strip().lower()
+    password = d.get("password") or ""
+    if not email or not password:
+        return jsonify({"error": "Email and password required."}), 400
+
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM users WHERE email = %s", (email,))
+            row = cur.fetchone()
+    if not row or not check_password_hash(row["password_hash"], password):
+        return jsonify({"error": "Invalid email or password."}), 401
+
+    session["user_id"] = row["id"]
+    return jsonify({
+        "user": {
+            "id": row["id"],
+            "email": row["email"],
+            "name": row["name"],
+            "role": row["role"],
+            "team_code": row["team_code"],
+        }
+    })
+
+
+@app.route("/auth/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
+@app.route("/auth/me", methods=["GET"])
+def me():
+    return jsonify({"user": current_user()})
+
+
+# ---------------- CORE ROUTES ----------------
+
 @app.route("/")
 def index():
     return send_from_directory(app.static_folder, "index.html")
@@ -397,7 +560,7 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "registry_count": len(load_registry())})
+    return jsonify({"status": "ok", "registry_count": len(load_registry()), "db": "postgres"})
 
 
 @app.route("/scan", methods=["POST"])
@@ -437,23 +600,28 @@ def scan():
     screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
     recommendations = get_recommendations(ing_text, brand, product)
 
+    user = current_user()
     today = datetime.now().strftime("%Y-%m-%d")
     est_caff = _safe_float(vision.get("estimated_caffeine_mg"))
     est_zinc = _safe_float(vision.get("estimated_zinc_mg"))
     est_prot = _safe_float(vision.get("estimated_protein_g"))
 
-    with sqlite3.connect(DB_PATH) as conn:
-        row = conn.execute(
-            """SELECT COALESCE(SUM(caffeine_mg), 0),
-                      COALESCE(SUM(zinc_mg), 0),
-                      COALESCE(SUM(protein_supp_g), 0),
-                      COALESCE(SUM(CASE WHEN is_non_prescribed = 1 THEN 1 ELSE 0 END), 0)
-               FROM logs WHERE date_str = ?""",
-            (today,),
-        ).fetchone()
+    cur_caff = cur_zinc = cur_prot = cur_count = 0
+    if user:
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """SELECT COALESCE(SUM(caffeine_mg), 0) AS caff,
+                              COALESCE(SUM(zinc_mg), 0) AS zinc,
+                              COALESCE(SUM(protein_supp_g), 0) AS prot,
+                              COALESCE(SUM(CASE WHEN is_non_prescribed = 1 THEN 1 ELSE 0 END), 0) AS cnt
+                       FROM logs WHERE date_str = %s AND user_id = %s""",
+                    (today, user["id"]),
+                )
+                row = cur.fetchone()
+                cur_caff, cur_zinc, cur_prot, cur_count = row["caff"], row["zinc"], row["prot"], row["cnt"]
 
-    cur_caff, cur_zinc, cur_prot, cur_count = row
-    thresholds = get_active_thresholds()
+    thresholds = get_active_thresholds(user["id"] if user else None)
     exceeded = []
     if cur_caff + est_caff > thresholds["caffeine_mg"]:
         exceeded.append("caffeine")
@@ -559,59 +727,89 @@ def verify_lot():
 
 
 @app.route("/settings", methods=["GET", "POST"])
-def settings():
+@login_required
+def settings(user):
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
-        with sqlite3.connect(DB_PATH) as conn:
-            for k in ("sport", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
-                if k in data and data[k] not in (None, ""):
-                    conn.execute(
-                        "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                        (k, str(data[k])),
-                    )
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                for k in ("sport", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
+                    if k in data and data[k] not in (None, ""):
+                        cur.execute(
+                            """INSERT INTO user_settings (user_id, key, value)
+                               VALUES (%s, %s, %s)
+                               ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value""",
+                            (user["id"], k, str(data[k])),
+                        )
             conn.commit()
-    return jsonify({"thresholds": get_active_thresholds(), "sports": SPORT_THRESHOLDS})
+    return jsonify({"thresholds": get_active_thresholds(user["id"]), "sports": SPORT_THRESHOLDS})
 
 
 @app.route("/logs", methods=["GET", "POST"])
-def logs():
+@login_required
+def logs(user):
     today = datetime.now().strftime("%Y-%m-%d")
+
     if request.method == "POST":
+        if user["role"] != "athlete":
+            return jsonify({"error": "Only athletes log daily intake."}), 403
         d = request.get_json(silent=True) or {}
         name = (d.get("product_name") or "").strip()
         if not name:
             return jsonify({"error": "Product name required."}), 400
-        with sqlite3.connect(DB_PATH) as conn:
-            conn.execute(
-                """INSERT INTO logs (date_str, product_name, caffeine_mg, zinc_mg, protein_supp_g, is_non_prescribed, score, status, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    today,
-                    name,
-                    _safe_float(d.get("caffeine_mg")),
-                    _safe_float(d.get("zinc_mg")),
-                    _safe_float(d.get("protein_supp_g")),
-                    1 if d.get("is_non_prescribed", True) else 0,
-                    _safe_int(d.get("score")),
-                    str(d.get("status") or "YELLOW"),
-                    datetime.now().strftime("%I:%M %p"),
-                ),
-            )
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO logs
+                       (user_id, team_code, date_str, product_name, caffeine_mg, zinc_mg, protein_supp_g, is_non_prescribed, score, status, created_at)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                    (
+                        user["id"],
+                        user["team_code"],
+                        today,
+                        name,
+                        _safe_float(d.get("caffeine_mg")),
+                        _safe_float(d.get("zinc_mg")),
+                        _safe_float(d.get("protein_supp_g")),
+                        1 if d.get("is_non_prescribed", True) else 0,
+                        _safe_int(d.get("score")),
+                        str(d.get("status") or "YELLOW"),
+                        datetime.now().strftime("%I:%M %p"),
+                    ),
+                )
             conn.commit()
 
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute("SELECT * FROM logs WHERE date_str = ? ORDER BY id DESC", (today,)).fetchall()
-        items = []
-        for r in rows:
-            comments = [
-                dict(c) for c in conn.execute(
-                    "SELECT id, author, body, created_at FROM comments WHERE log_id = ? ORDER BY id ASC", (r["id"],)
-                ).fetchall()
-            ]
-            item = dict(r)
-            item["comments"] = comments
-            items.append(item)
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if user["role"] == "coach":
+                cur.execute(
+                    """SELECT l.*, u.name AS athlete_name
+                       FROM logs l
+                       LEFT JOIN users u ON l.user_id = u.id
+                       WHERE l.team_code = %s AND l.date_str = %s
+                       ORDER BY l.id DESC""",
+                    (user["team_code"], today),
+                )
+            else:
+                cur.execute(
+                    """SELECT l.*, %s AS athlete_name
+                       FROM logs l
+                       WHERE l.user_id = %s AND l.date_str = %s
+                       ORDER BY l.id DESC""",
+                    (user["name"], user["id"], today),
+                )
+            rows = cur.fetchall()
+
+            items = []
+            for r in rows:
+                cur.execute(
+                    "SELECT id, author, body, created_at FROM comments WHERE log_id = %s ORDER BY id ASC",
+                    (r["id"],),
+                )
+                comments = [dict(c) for c in cur.fetchall()]
+                item = dict(r)
+                item["comments"] = comments
+                items.append(item)
 
     totals = {
         "caffeine_mg": sum(i["caffeine_mg"] for i in items),
@@ -619,12 +817,15 @@ def logs():
         "protein_supp_g": sum(i["protein_supp_g"] for i in items),
         "non_rx_count": sum(1 for i in items if i["is_non_prescribed"]),
     }
-    thresholds = get_active_thresholds()
+    thresholds = get_active_thresholds(user["id"])
     over_limit = (
-        totals["caffeine_mg"] > thresholds["caffeine_mg"]
-        or totals["zinc_mg"] > thresholds["zinc_mg"]
-        or totals["protein_supp_g"] > thresholds["protein_supp_g"]
-        or totals["non_rx_count"] > thresholds["non_rx_count"]
+        user["role"] == "athlete"
+        and (
+            totals["caffeine_mg"] > thresholds["caffeine_mg"]
+            or totals["zinc_mg"] > thresholds["zinc_mg"]
+            or totals["protein_supp_g"] > thresholds["protein_supp_g"]
+            or totals["non_rx_count"] > thresholds["non_rx_count"]
+        )
     )
     food_swaps = []
     if over_limit:
@@ -637,6 +838,8 @@ def logs():
 
     return jsonify({
         "date": today,
+        "role": user["role"],
+        "team_code": user["team_code"],
         "items": items,
         "totals": totals,
         "thresholds": thresholds,
@@ -646,26 +849,42 @@ def logs():
 
 
 @app.route("/logs/<int:log_id>", methods=["DELETE"])
-def delete_log(log_id: int):
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("DELETE FROM comments WHERE log_id = ?", (log_id,))
-        conn.execute("DELETE FROM logs WHERE id = ?", (log_id,))
+@login_required
+def delete_log(user, log_id: int):
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT user_id, team_code FROM logs WHERE id = %s", (log_id,))
+            row = cur.fetchone()
+            if not row:
+                return jsonify({"error": "Log not found."}), 404
+            if user["role"] == "athlete" and row["user_id"] != user["id"]:
+                return jsonify({"error": "Forbidden."}), 403
+            if user["role"] == "coach" and row["team_code"] != user["team_code"]:
+                return jsonify({"error": "Forbidden."}), 403
+            cur.execute("DELETE FROM logs WHERE id = %s", (log_id,))
         conn.commit()
     return jsonify({"ok": True})
 
 
 @app.route("/logs/<int:log_id>/comments", methods=["POST"])
-def add_comment(log_id: int):
+@login_required
+def add_comment(user, log_id: int):
+    if user["role"] != "coach":
+        return jsonify({"error": "Only coaches can post coach comments."}), 403
     d = request.get_json(silent=True) or {}
-    author = (d.get("author") or "Coach").strip()
     body = (d.get("body") or "").strip()
     if not body:
         return jsonify({"error": "Comment cannot be empty."}), 400
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute(
-            "INSERT INTO comments (log_id, author, body, created_at) VALUES (?, ?, ?, ?)",
-            (log_id, author, body, datetime.now().strftime("%I:%M %p")),
-        )
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT team_code FROM logs WHERE id = %s", (log_id,))
+            row = cur.fetchone()
+            if not row or row["team_code"] != user["team_code"]:
+                return jsonify({"error": "Log not found on your team."}), 404
+            cur.execute(
+                "INSERT INTO comments (log_id, coach_id, author, body, created_at) VALUES (%s, %s, %s, %s, %s)",
+                (log_id, user["id"], f"Coach {user['name']}", body, datetime.now().strftime("%I:%M %p")),
+            )
         conn.commit()
     return jsonify({"ok": True})
 
