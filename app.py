@@ -17,9 +17,13 @@ REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
 DB_PATH = os.path.join(BASE_DIR, "avouch.db")
 _REGISTRY_CACHE = None
 
+# Deep fallback chain so rate limits or retired aliases don't kill scans
 GEMINI_MODELS = [
     "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
     "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-1.5-flash",
 ]
 
 SPORT_THRESHOLDS = {
@@ -35,12 +39,12 @@ BUDGET_FOOD_SWAPS = {
     "energy": [
         {"food": "Apple + Peanut Butter", "cost": "~$0.75", "why": "Steady carbs + healthy fats, zero stimulant crash."},
         {"food": "Banana + Glass of Water", "cost": "~$0.30", "why": "Fast pre-practice glucose + potassium."},
-        {"food": "Oatmeal Packet + Honey", "cost": "~$0.45", "why": "Long-lasting energy for long practices."},
+        {"food": "Oatmeal Packet + Honey", "cost": "~$0.45", "why": "Long-lasting energy for heavy practices."},
     ],
     "protein": [
         {"food": "Chicken Breast + Rice", "cost": "~$2.00", "why": "30g+ complete protein, zero contamination risk."},
         {"food": "3 Hard-Boiled Eggs + Toast", "cost": "~$1.00", "why": "18g protein + B vitamins for recovery."},
-        {"food": "Greek Yogurt Cup or Cottage Cheese", "cost": "~$1.25", "why": "15–20g slow/fast protein, dorm-fridge friendly."},
+        {"food": "Greek Yogurt Cup or Cottage Cheese", "cost": "~$1.25", "why": "15–20g protein, dorm-fridge friendly."},
     ],
     "vitamins": [
         {"food": "Orange or Apple", "cost": "~$0.50", "why": "Real Vitamin C, fiber, and hydration."},
@@ -216,7 +220,7 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
 def analyze_labels_with_vision(front_bytes: bytes, front_mime: str, ing_bytes: bytes, ing_mime: str) -> dict:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+        raise RuntimeError("GEMINI_API_KEY environment variable is not set on Render.")
 
     prompt = """You are reading two photos of a dietary supplement:
 Image 1: Front label of the product.
@@ -246,27 +250,27 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
     }
     headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
 
-    last_error = None
+    errors = []
     for model_name in GEMINI_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         for attempt in range(2):
             try:
                 resp = requests.post(url, headers=headers, json=payload, timeout=22)
             except requests.RequestException as exc:
-                last_error = f"{model_name} error: {exc}"
+                errors.append(f"{model_name}: {exc}")
                 break
             if resp.status_code == 200:
                 raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
                 raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip())
                 return json.loads(raw_text)
             if resp.status_code in (429, 503):
-                last_error = f"{model_name} HTTP {resp.status_code}"
-                time.sleep(1.2)
+                errors.append(f"{model_name} HTTP {resp.status_code}")
+                time.sleep(1.0)
                 continue
-            last_error = f"{model_name} HTTP {resp.status_code}"
+            errors.append(f"{model_name} HTTP {resp.status_code}")
             break
 
-    raise RuntimeError(last_error or "Vision AI temporarily unavailable.")
+    raise RuntimeError(" | ".join(errors[-3:]) or "All Gemini fallback models failed.")
 
 
 def _similar(a: str, b: str) -> float:
@@ -361,7 +365,7 @@ def scan():
         )
     except Exception as exc:
         app.logger.error("Vision AI failed: %s", exc)
-        return jsonify({"error": "Scanner is busy right now. Wait 3 seconds and try again.", "retryable": True}), 503
+        return jsonify({"error": f"Scan failed: {exc}", "retryable": True}), 503
 
     brand = str(vision.get("brand") or "").strip()
     product = str(vision.get("product_name") or "").strip()
@@ -380,8 +384,54 @@ def scan():
     screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
     recommendations = get_recommendations(ing_text, brand, product)
 
+    # Check if this scanned supplement pushes today's intake past sport thresholds
+    today = datetime.now().strftime("%Y-%m-%d")
+    est_caff = float(vision.get("estimated_caffeine_mg") or 0)
+    est_zinc = float(vision.get("estimated_zinc_mg") or 0)
+    est_prot = float(vision.get("estimated_protein_g") or 0)
+
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            """SELECT COALESCE(SUM(caffeine_mg), 0),
+                      COALESCE(SUM(zinc_mg), 0),
+                      COALESCE(SUM(protein_supp_g), 0),
+                      COALESCE(SUM(CASE WHEN is_non_prescribed = 1 THEN 1 ELSE 0 END), 0)
+               FROM logs WHERE date_str = ?""",
+            (today,),
+        ).fetchone()
+
+    cur_caff, cur_zinc, cur_prot, cur_count = row
+    thresholds = get_active_thresholds()
+    exceeded = []
+    if cur_caff + est_caff > thresholds["caffeine_mg"]:
+        exceeded.append("caffeine")
+    if cur_zinc + est_zinc > thresholds["zinc_mg"]:
+        exceeded.append("zinc")
+    if cur_prot + est_prot > thresholds["protein_supp_g"]:
+        exceeded.append("protein")
+    if cur_count + 1 > thresholds["non_rx_count"]:
+        exceeded.append("non_rx_count")
+
+    food_swap_triggered = len(exceeded) > 0
+    food_swaps = []
+    if food_swap_triggered:
+        if "caffeine" in exceeded or est_caff > 0:
+            food_swaps.extend(BUDGET_FOOD_SWAPS["energy"])
+        if "protein" in exceeded or est_prot > 0:
+            food_swaps.extend(BUDGET_FOOD_SWAPS["protein"])
+        if "zinc" in exceeded or est_zinc > 0 or not food_swaps:
+            food_swaps.extend(BUDGET_FOOD_SWAPS["vitamins"])
+        recommendations = []
+        food_swaps = food_swaps[:4]
+
     if bad_terms:
         status, headline, message = "RED", "SKIP THIS TUB", f"Flagged ingredient(s) found on {brand} {product}."
+    elif food_swap_triggered:
+        status, headline, message = (
+            "YELLOW",
+            "LIMIT REACHED — EAT REAL FOOD",
+            f"Adding {brand} {product} pushes you past your daily limit ({', '.join(exceeded)}). Grab budget whole food instead.",
+        )
     elif matched:
         status, headline, message = (
             "GREEN",
@@ -408,10 +458,13 @@ def scan():
         "has_proprietary_blend": has_prop,
         "screening_score": screening_score,
         "recommendations": recommendations,
+        "food_swap_triggered": food_swap_triggered,
+        "exceeded_limits": exceeded,
+        "food_swaps": food_swaps,
         "nutrition_estimate": {
-            "caffeine_mg": float(vision.get("estimated_caffeine_mg") or 0),
-            "zinc_mg": float(vision.get("estimated_zinc_mg") or 0),
-            "protein_g": float(vision.get("estimated_protein_g") or 0),
+            "caffeine_mg": est_caff,
+            "zinc_mg": est_zinc,
+            "protein_g": est_prot,
         },
     })
 

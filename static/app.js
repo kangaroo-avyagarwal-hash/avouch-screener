@@ -99,8 +99,15 @@ function renderVerdict(data) {
   const swapsBox = $("swaps-box");
   const swapsList = $("swaps-list");
   swapsList.innerHTML = "";
-  if (status !== "GREEN" && (data.recommendations || []).length) {
+  if (data.food_swap_triggered && (data.food_swaps || []).length) {
     swapsBox.style.display = "block";
+    swapsBox.querySelector("strong").textContent = "Food Swaps (Daily Limit Hit — Skip More Supplements)";
+    data.food_swaps.forEach((f) => {
+      swapsList.innerHTML += `<div class="ing-row"><strong>${f.food} (${f.cost})</strong>${f.why}</div>`;
+    });
+  } else if (status !== "GREEN" && (data.recommendations || []).length) {
+    swapsBox.style.display = "block";
+    swapsBox.querySelector("strong").textContent = "3 Certified Swaps";
     data.recommendations.forEach((r) => {
       swapsList.innerHTML += `<div class="ing-row"><strong>${r.brand} ${r.product_name}</strong>${r.certifier}${r.shared_ingredients?.length ? " • Matches: " + r.shared_ingredients.join(", ") : ""}</div>`;
     });
