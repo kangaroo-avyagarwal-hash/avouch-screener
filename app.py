@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import time
 import base64
 from difflib import SequenceMatcher
 import requests
@@ -11,8 +12,12 @@ app = Flask(__name__, static_folder="static")
 REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json")
 _REGISTRY_CACHE = None
 
-GEMINI_MODEL = "gemini-3.8-flash"
-BACKUP_GEMINI_MODEL = "gemini-3.6-flash"
+GEMINI_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+]
 
 BANNED_TERMS = {
     "dmaa",
@@ -268,30 +273,36 @@ Extract the information accurately into ONLY valid JSON (no markdown fences) wit
         "x-goog-api-key": api_key,
     }
 
-    models_to_try = [GEMINI_MODEL, BACKUP_GEMINI_MODEL]
     last_error = None
     resp = None
 
-    for model_name in models_to_try:
+    for model_name in GEMINI_MODELS:
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_name}:generateContent"
         )
-        try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=22)
-        except requests.Timeout:
-            last_error = f"{model_name} timed out after 22 seconds."
-            continue
-        except requests.RequestException as exc:
-            last_error = f"{model_name} network error: {exc}"
-            continue
+        for attempt in range(2):
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=22)
+            except requests.Timeout:
+                last_error = f"{model_name} timed out after 22 seconds."
+                break
+            except requests.RequestException as exc:
+                last_error = f"{model_name} network error: {exc}"
+                break
 
-        if resp.status_code == 200:
+            if resp.status_code == 200:
+                break
+            if resp.status_code in (429, 503):
+                last_error = f"{model_name} HTTP {resp.status_code}: {resp.text[:200]}"
+                if attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                break
+            raise RuntimeError(f"Vision API HTTP {resp.status_code}: {resp.text[:250]}")
+
+        if resp is not None and resp.status_code == 200:
             break
-        if resp.status_code in (429, 503):
-            last_error = f"{model_name} HTTP {resp.status_code}: {resp.text[:200]}"
-            continue
-        raise RuntimeError(f"Vision API HTTP {resp.status_code}: {resp.text[:250]}")
 
     if resp is None or resp.status_code != 200:
         raise RuntimeError(last_error or "Vision API temporarily unavailable.")
@@ -447,7 +458,31 @@ def scan():
             front_bytes, front_mime, ing_bytes, ing_mime
         )
     except Exception as exc:
-        return jsonify({"error": f"Vision AI failed: {exc}"}), 502
+        app.logger.error("Vision AI failed: %s", exc)
+        err_text = str(exc)
+        if (
+            "503" in err_text
+            or "429" in err_text
+            or "UNAVAILABLE" in err_text
+            or "timed out" in err_text
+        ):
+            return (
+                jsonify(
+                    {
+                        "error": "The scanner is busy right now. Please wait a few seconds and tap Check This Tub again.",
+                        "retryable": True,
+                    }
+                ),
+                503,
+            )
+        return (
+            jsonify(
+                {
+                    "error": "Could not read those photos. Try clearer, well-lit shots and scan again."
+                }
+            ),
+            502,
+        )
 
     brand_detected = str(vision.get("brand") or "").strip()
     product_detected = str(vision.get("product_name") or "").strip()

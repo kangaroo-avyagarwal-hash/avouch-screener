@@ -115,7 +115,12 @@ async function runScan() {
   form.append("ingredients_image", ing);
 
   try {
-    const res = await fetch("/scan", { method: "POST", body: form });
+    let res = await fetch("/scan", { method: "POST", body: form });
+    if (res.status === 503) {
+      els.scanBtn.textContent = "Server busy, retrying...";
+      await new Promise((r) => setTimeout(r, 2000));
+      res = await fetch("/scan", { method: "POST", body: form });
+    }
     const raw = await res.text();
     let data;
     try {
