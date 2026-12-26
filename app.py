@@ -89,9 +89,11 @@ INGREDIENT_INFO = {
 }
 
 GENERIC_NAMES = {
-    "creatine", "whey", "protein", "electrolytes", "magnesium", "bcaa",
+    "creatine", "creatine monohydrate", "whey", "whey protein", "whey protein isolate",
+    "protein", "protein powder", "electrolytes", "magnesium", "bcaa", "bcaas",
     "glutamine", "collagen", "pre-workout", "pre workout", "preworkout",
     "burn", "energy", "hydration", "greens", "recovery", "focus", "daily",
+    "multivitamin", "omega 3", "fish oil", "vitamin d", "vitamin c", "zinc",
 }
 
 
@@ -399,13 +401,19 @@ def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
         brand_sim = _similar(b_clean, r_brand) if (b_clean and r_brand) else 0.0
         if b_clean and r_brand and (b_clean in r_brand or r_brand in b_clean):
             brand_sim = max(brand_sim, 0.90)
-        is_generic = r_name in GENERIC_NAMES or len(r_name.split()) <= 1
-        if r_brand and brand_sim < 0.78 and (is_generic or prod_sim < 0.92):
+
+        # STRICT BRAND CHECK: Never let a generic product name match a different brand.
+        if r_brand and b_clean and brand_sim < 0.78:
             continue
+
+        is_generic = r_name in GENERIC_NAMES or p_clean in GENERIC_NAMES or len(r_name.split()) <= 2
+        if r_brand and is_generic and brand_sim < 0.82:
+            continue
+
         combined = (prod_sim * 0.65) + (brand_sim * 0.35)
         if prod_sim >= 0.80 and combined > best_score:
             best_score, best_item = combined, item
-    return best_item if best_score >= 0.78 else None
+    return best_item if best_score >= 0.80 else None
 
 
 def find_terms(text: str, term_set) -> list:
