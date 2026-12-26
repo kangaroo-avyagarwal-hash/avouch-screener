@@ -64,6 +64,7 @@ async function checkSession() {
     }
   } catch {
     $("authView").classList.remove("hidden");
+    $("appView").classList.add("hidden");
   }
 }
 
@@ -156,6 +157,11 @@ $("scanForm").addEventListener("submit", async (e) => {
         </div>
         <div style="font-weight:700; margin-top:4px;">${d.detected_brand || ""} ${d.detected_product || ""}</div>
         <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${d.message}</div>
+        <div style="margin-top:10px; display:flex; gap:6px;">
+          <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
+          <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
+        </div>
+        <div id="lotResult" style="font-size:0.78rem; margin-top:6px;"></div>
         ${currentUser?.role === "athlete" ? `<button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Log to Today</button>` : ""}
       </div>`;
   } catch (err) {
@@ -166,6 +172,26 @@ $("scanForm").addEventListener("submit", async (e) => {
     $("scanBtn").textContent = "Scan Tub Now";
   }
 });
+
+async function verifyLot() {
+  if (!lastScanResult) return;
+  const lotCode = ($("lotCodeInput")?.value || "").trim();
+  if (!lotCode) {
+    $("lotResult").innerHTML = `<span class="status-yellow">Enter a lot code first.</span>`;
+    return;
+  }
+  const fd = new FormData();
+  fd.append("brand", lastScanResult.detected_brand || "");
+  fd.append("product", lastScanResult.detected_product || "");
+  fd.append("lot_code", lotCode);
+  try {
+    const res = await api("/verify-lot", { method: "POST", body: fd });
+    const cls = res.lot_verified ? "status-green" : "status-yellow";
+    $("lotResult").innerHTML = `<span class="${cls}">${res.message || (res.lot_verified ? "Lot verified!" : "Lot not confirmed.")}</span>`;
+  } catch (err) {
+    $("lotResult").innerHTML = `<span class="status-red">${err.message}</span>`;
+  }
+}
 
 async function logLastScan() {
   if (!lastScanResult) return;
@@ -196,7 +222,6 @@ async function loadLogs() {
     const greenCount = items.filter((i) => i.status === "GREEN").length;
     const redCount = items.filter((i) => i.status === "RED").length;
 
-    // Hero card copy
     if (isCoach) {
       $("heroKicker").textContent = redCount > 0 ? `${redCount} Flagged` : "All Clear";
       $("heroStat").textContent = `${items.length} Team Logs Today`;
@@ -207,7 +232,6 @@ async function loadLogs() {
       $("heroFootLeft").textContent = `NSF Verified`;
     }
 
-    // Daily stats grid
     const t = data.totals;
     const lim = data.thresholds;
     const box = (label, val, max, unit) => {
@@ -226,7 +250,6 @@ async function loadLogs() {
         box("Protein", t.protein_supp_g, lim.protein_supp_g, "g") +
         box("Tubs", t.non_rx_count, lim.non_rx_count, "");
 
-    // Food swap alert
     if (data.over_limit && data.food_swaps?.length) {
       $("foodSwapBanner").classList.remove("hidden");
       $("foodSwapBanner").innerHTML = `<strong style="color:var(--yellow);">Limit Hit — Food Swaps:</strong> ${data.food_swaps.map((s) => `${s.food} (${s.cost})`).join(" • ")}`;
@@ -234,7 +257,6 @@ async function loadLogs() {
       $("foodSwapBanner").classList.add("hidden");
     }
 
-    // Leaderboard / Log list
     if (!items.length) {
       $("boardList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:0.85rem;">No logs yet today. Tap <b>Scan</b> to check a tub.</div>`;
       return;
