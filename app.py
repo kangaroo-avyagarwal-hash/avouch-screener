@@ -26,6 +26,7 @@ BASE_DIR = os.path.dirname(__file__)
 REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 _REGISTRY_CACHE = None
+_BRANDS_CACHE = None
 
 GEMINI_MODELS = [
     "gemini-3.8-flash",
@@ -94,6 +95,29 @@ GENERIC_NAMES = {
     "glutamine", "collagen", "pre-workout", "pre workout", "preworkout",
     "burn", "energy", "hydration", "greens", "recovery", "focus", "daily",
     "multivitamin", "omega 3", "fish oil", "vitamin d", "vitamin c", "zinc",
+}
+
+# Common brand abbreviations / aliases seen on front labels
+BRAND_ALIASES = {
+    "on": "optimum nutrition",
+    "bsn": "bio engineered supplements and nutrition",
+    "dymatize nutrition": "dymatize",
+    "live momentous": "momentous",
+    "gnc pro performance": "gnc",
+    "muscle pharm": "musclepharm",
+    "cellucor c4": "cellucor",
+    "klean athlete": "klean athlete",
+}
+
+# Filler words stripped before token-overlap product comparison
+FILLER_TOKENS = {
+    "the", "and", "of", "for", "with", "100", "percent", "powder", "drink", "mix",
+    "formula", "series", "edition", "original", "classic", "new", "natural",
+    "naturally", "flavored", "flavor", "unflavored", "chocolate", "vanilla",
+    "strawberry", "double", "rich", "extreme", "milk", "cream", "cookies",
+    "berry", "lemon", "lime", "orange", "fruit", "punch", "mango", "grape",
+    "lb", "lbs", "kg", "g", "oz", "servings", "serving", "tub", "jar", "bottle",
+    "dietary", "supplement", "supplements", "nutrition", "sports", "performance",
 }
 
 
@@ -202,6 +226,17 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def normalize_brand(brand: str) -> str:
+    b = clean_text(brand)
+    return BRAND_ALIASES.get(b, b)
+
+
+def tokenize_product(text: str) -> set[str]:
+    cleaned = clean_text(text).replace("-", " ")
+    tokens = [t for t in cleaned.split() if len(t) >= 2 and t not in FILLER_TOKENS and not t.isdigit()]
+    return set(tokens)
+
+
 def _get_item_name(item: dict) -> str:
     return item.get("name") or item.get("product") or item.get("product_name") or item.get("title") or ""
 
@@ -222,6 +257,19 @@ def load_registry() -> list:
     return _REGISTRY_CACHE
 
 
+def get_known_brands() -> list[str]:
+    global _BRANDS_CACHE
+    if _BRANDS_CACHE is not None:
+        return _BRANDS_CACHE
+    seen = {}
+    for item in load_registry():
+        b = (item.get("brand") or "").strip()
+        if b and b.lower() not in seen:
+            seen[b.lower()] = b
+    _BRANDS_CACHE = sorted(seen.values())
+    return _BRANDS_CACHE
+
+
 def _extract_ingredient_set(text: str) -> set[str]:
     cleaned = (text or "").lower()
     if not cleaned:
@@ -239,7 +287,7 @@ def _extract_ingredient_set(text: str) -> set[str]:
 
 def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", exclude_name: str = "", limit: int = 3) -> list:
     registry = load_registry()
-    ex_brand = clean_text(exclude_brand)
+    ex_brand = normalize_brand(exclude_brand)
     ex_name = clean_text(exclude_name)
 
     scanned_set = _extract_ingredient_set(scanned_ingredients_text)
@@ -255,7 +303,7 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
         name = _get_item_name(item)
         brand = item.get("brand", "")
         r_name = clean_text(name)
-        r_brand = clean_text(brand)
+        r_brand = normalize_brand(brand)
 
         if ex_name and ex_name in r_name and (not ex_brand or ex_brand in r_brand):
             continue
@@ -322,21 +370,27 @@ def analyze_labels_with_vision(front_bytes: bytes, front_mime: str, ing_bytes: b
         app.logger.error("GEMINI_API_KEY environment variable is missing.")
         raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
 
-    prompt = """You are reading two photos of a dietary supplement:
+    known_brands = get_known_brands()
+    brand_hint = ", ".join(known_brands[:250])
+
+    prompt = f"""You are reading two photos of a dietary supplement:
 Image 1: Front label of the product.
 Image 2: Supplement facts / ingredients panel.
 
+Known certified registry brands (if the brand on the label matches one of these — including abbreviations like ON = Optimum Nutrition — output the exact canonical name from this list; otherwise output the exact brand printed on the label):
+{brand_hint}
+
 Extract the information accurately into ONLY valid JSON (no markdown fences):
-{
+{{
   "brand": "exact brand name from front label, or empty string",
-  "product_name": "exact product name without flavor",
+  "product_name": "exact product name without flavor or tub weight",
   "raw_front_text": "brief text visible on the front label",
   "ingredients": ["list", "of", "all", "visible", "ingredient", "names"],
   "has_proprietary_blend": true or false,
   "estimated_caffeine_mg": 0,
   "estimated_zinc_mg": 0,
   "estimated_protein_g": 0
-}"""
+}}"""
 
     payload = {
         "contents": [{
@@ -386,34 +440,76 @@ def _similar(a: str, b: str) -> float:
     return 1.0 if a == b else (0.0 if not a or not b else SequenceMatcher(None, a, b).ratio())
 
 
+def _token_overlap(a_tokens: set[str], b_tokens: set[str]) -> float:
+    if not a_tokens or not b_tokens:
+        return 0.0
+    inter = len(a_tokens & b_tokens)
+    if inter == 0:
+        return 0.0
+    union = len(a_tokens | b_tokens)
+    return inter / union
+
+
 def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
-    b_clean, p_clean = clean_text(brand_in), clean_text(product_in)
+    b_clean = normalize_brand(brand_in)
+    p_clean = clean_text(product_in)
+    p_tokens = tokenize_product(product_in)
     if not p_clean and not b_clean:
         return None
+
     best_item, best_score = None, 0.0
+    top_candidates = []
+
     for item in load_registry():
-        r_brand, r_name = clean_text(item.get("brand", "")), clean_text(_get_item_name(item))
+        raw_r_brand = item.get("brand", "")
+        raw_r_name = _get_item_name(item)
+        r_brand = normalize_brand(raw_r_brand)
+        r_name = clean_text(raw_r_name)
+        r_tokens = tokenize_product(raw_r_name)
         if not r_name:
             continue
-        prod_sim = _similar(p_clean, r_name)
-        if p_clean and (p_clean in r_name or r_name in p_clean):
-            prod_sim = max(prod_sim, 0.88)
+
+        # Brand similarity (alias-aware)
         brand_sim = _similar(b_clean, r_brand) if (b_clean and r_brand) else 0.0
         if b_clean and r_brand and (b_clean in r_brand or r_brand in b_clean):
             brand_sim = max(brand_sim, 0.90)
+
+        # Product similarity: best of token Jaccard overlap, substring containment, or char ratio
+        jaccard = _token_overlap(p_tokens, r_tokens)
+        char_sim = _similar(p_clean, r_name)
+        prod_sim = max(jaccard, char_sim)
+        if p_tokens and r_tokens and (p_tokens <= r_tokens or r_tokens <= p_tokens):
+            prod_sim = max(prod_sim, 0.88)
+
+        combined = (prod_sim * 0.65) + (brand_sim * 0.35)
+        top_candidates.append((combined, brand_sim, prod_sim, raw_r_brand, raw_r_name))
 
         # STRICT BRAND CHECK: Never let a generic product name match a different brand.
         if r_brand and b_clean and brand_sim < 0.78:
             continue
 
-        is_generic = r_name in GENERIC_NAMES or p_clean in GENERIC_NAMES or len(r_name.split()) <= 2
+        is_generic = r_name in GENERIC_NAMES or p_clean in GENERIC_NAMES or len(r_tokens) <= 1
         if r_brand and is_generic and brand_sim < 0.82:
             continue
 
-        combined = (prod_sim * 0.65) + (brand_sim * 0.35)
-        if prod_sim >= 0.80 and combined > best_score:
+        if prod_sim >= 0.72 and combined > best_score:
             best_score, best_item = combined, item
-    return best_item if best_score >= 0.80 else None
+
+    if best_item and best_score >= 0.78:
+        app.logger.info(
+            "REGISTRY HIT: '%s' | '%s' -> '%s' | '%s' (score=%.2f)",
+            brand_in, product_in, best_item.get("brand", ""), _get_item_name(best_item), best_score,
+        )
+        return best_item
+
+    # Miss logger: shows exact top 3 candidates in Render logs so you aren't flying blind
+    top_candidates.sort(key=lambda x: x[0], reverse=True)
+    app.logger.info(
+        "REGISTRY MISS for brand='%s' product='%s' | top3=%s",
+        brand_in, product_in,
+        [f"{b} - {p} (c={c:.2f}, b={bs:.2f}, p={ps:.2f})" for c, bs, ps, b, p in top_candidates[:3]],
+    )
+    return None
 
 
 def find_terms(text: str, term_set) -> list:
@@ -569,6 +665,47 @@ def index():
 @app.route("/health")
 def health():
     return jsonify({"status": "ok", "registry_count": len(load_registry()), "db": "postgres"})
+
+
+@app.route("/recheck", methods=["POST"])
+def recheck():
+    """Re-runs registry matching when a user manually edits a misread brand/product name."""
+    d = request.get_json(silent=True) or {}
+    brand = str(d.get("brand") or "").strip()
+    product = str(d.get("product") or "").strip()
+    bad_terms = d.get("flagged_terms") or []
+    good_terms = d.get("good_ingredients") or []
+    has_prop = bool(d.get("has_proprietary_blend", False))
+
+    matched = match_registry_structured(brand, product)
+    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
+
+    if bad_terms:
+        status, headline, message = "RED", "SKIP THIS TUB", f"Flagged ingredient(s) found on {brand} {product}."
+    elif matched:
+        cert = str(matched.get("certifier") or matched.get("cert") or "").strip()
+        is_nsf = "nsf" in cert.lower()
+        headline = "NSF REGISTRY MATCH" if is_nsf else f"REGISTRY MATCH ({cert.upper() or 'UNCONFIRMED'})"
+        status, message = (
+            "GREEN",
+            f"Matched {matched.get('brand', '')} {_get_item_name(matched)} in your registry. Verify the lot code on your exact tub to confirm.",
+        )
+    else:
+        status, headline, message = (
+            "YELLOW",
+            "UNVERIFIED",
+            f"{brand} {product} was not found in your certified registry. Check the spelling or verify directly on NSF.",
+        )
+
+    return jsonify({
+        "status": status,
+        "headline": headline,
+        "message": message,
+        "detected_brand": brand,
+        "detected_product": product,
+        "certifier": matched.get("certifier") or matched.get("cert") if matched else None,
+        "screening_score": screening_score,
+    })
 
 
 @app.route("/scan", methods=["POST"])

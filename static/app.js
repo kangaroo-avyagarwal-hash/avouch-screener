@@ -33,6 +33,36 @@ async function api(url, opts = {}) {
   return data;
 }
 
+// Shrink huge phone photos client-side (max 1200px wide) before upload
+async function compressImage(file, maxWidth = 1200, quality = 0.82) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => resolve(blob ? new File([blob], "label.jpg", { type: "image/jpeg" }) : file),
+        "image/jpeg",
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
 function copyTeamCode() {
   if (!currentUser) return;
   navigator.clipboard?.writeText(currentUser.team_code);
@@ -132,38 +162,49 @@ async function saveSport() {
   await loadLogs();
 }
 
+function renderScanResult(d) {
+  const cls = d.status === "GREEN" ? "status-green" : d.status === "RED" ? "status-red" : "status-yellow";
+  $("scanResult").classList.remove("hidden");
+  $("scanResult").innerHTML = `
+    <div style="padding:12px; border-radius:12px; background:var(--surface-2);">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong class="${cls}">${d.headline}</strong>
+        <strong style="font-size:1.3rem;">${d.screening_score?.score ?? 0}</strong>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${d.message}</div>
+
+      <div style="margin-top:10px; font-size:0.72rem; color:var(--muted); font-weight:700;">Misread from glare? Edit &amp; re-check:</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px;">
+        <input type="text" id="editBrand" value="${(d.detected_brand || "").replace(/"/g, "&quot;")}" placeholder="Brand" style="margin:0; padding:7px 9px; font-size:0.8rem;" />
+        <input type="text" id="editProduct" value="${(d.detected_product || "").replace(/"/g, "&quot;")}" placeholder="Product" style="margin:0; padding:7px 9px; font-size:0.8rem;" />
+      </div>
+      <button type="button" class="btn btn-dark btn-sm" style="width:100%; margin-top:6px;" onclick="recheckMatch()">Re-check Registry Match</button>
+
+      <div style="margin-top:10px; display:flex; gap:6px;">
+        <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
+        <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
+      </div>
+      <div id="lotResult" style="font-size:0.78rem; margin-top:6px;"></div>
+      ${currentUser?.role === "athlete" ? `<button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Log to Today</button>` : ""}
+    </div>`;
+}
+
 $("scanForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("scanError").classList.add("hidden");
-  const front = $("frontImage").files[0];
-  const ing = $("ingImage").files[0];
-  if (!front || !ing) return;
+  const frontRaw = $("frontImage").files[0];
+  const ingRaw = $("ingImage").files[0];
+  if (!frontRaw || !ingRaw) return;
 
   $("scanBtn").disabled = true;
-  $("scanBtn").textContent = "Scanning...";
+  $("scanBtn").textContent = "Compressing & Scanning...";
   try {
+    const [front, ing] = await Promise.all([compressImage(frontRaw), compressImage(ingRaw)]);
     const fd = new FormData();
     fd.append("front_image", front);
     fd.append("ingredients_image", ing);
     lastScanResult = await api("/scan", { method: "POST", body: fd });
-    const d = lastScanResult;
-    const cls = d.status === "GREEN" ? "status-green" : d.status === "RED" ? "status-red" : "status-yellow";
-    $("scanResult").classList.remove("hidden");
-    $("scanResult").innerHTML = `
-      <div style="padding:12px; border-radius:12px; background:var(--surface-2);">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong class="${cls}">${d.headline}</strong>
-          <strong style="font-size:1.3rem;">${d.screening_score?.score ?? 0}</strong>
-        </div>
-        <div style="font-weight:700; margin-top:4px;">${d.detected_brand || ""} ${d.detected_product || ""}</div>
-        <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${d.message}</div>
-        <div style="margin-top:10px; display:flex; gap:6px;">
-          <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
-          <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
-        </div>
-        <div id="lotResult" style="font-size:0.78rem; margin-top:6px;"></div>
-        ${currentUser?.role === "athlete" ? `<button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Log to Today</button>` : ""}
-      </div>`;
+    renderScanResult(lastScanResult);
   } catch (err) {
     $("scanError").textContent = err.message;
     $("scanError").classList.remove("hidden");
@@ -173,6 +214,30 @@ $("scanForm").addEventListener("submit", async (e) => {
   }
 });
 
+async function recheckMatch() {
+  if (!lastScanResult) return;
+  const brand = ($("editBrand")?.value || "").trim();
+  const product = ($("editProduct")?.value || "").trim();
+  try {
+    const updated = await api("/recheck", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        brand,
+        product,
+        flagged_terms: lastScanResult.flagged_terms || [],
+        good_ingredients: lastScanResult.good_ingredients || [],
+        has_proprietary_blend: lastScanResult.has_proprietary_blend || false,
+      }),
+    });
+    lastScanResult = { ...lastScanResult, ...updated };
+    renderScanResult(lastScanResult);
+  } catch (err) {
+    $("scanError").textContent = err.message;
+    $("scanError").classList.remove("hidden");
+  }
+}
+
 async function verifyLot() {
   if (!lastScanResult) return;
   const lotCode = ($("lotCodeInput")?.value || "").trim();
@@ -181,8 +246,8 @@ async function verifyLot() {
     return;
   }
   const fd = new FormData();
-  fd.append("brand", lastScanResult.detected_brand || "");
-  fd.append("product", lastScanResult.detected_product || "");
+  fd.append("brand", $("editBrand")?.value || lastScanResult.detected_brand || "");
+  fd.append("product", $("editProduct")?.value || lastScanResult.detected_product || "");
   fd.append("lot_code", lotCode);
   try {
     const res = await api("/verify-lot", { method: "POST", body: fd });
