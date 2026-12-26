@@ -89,6 +89,14 @@ INGREDIENT_INFO = {
     "electrolytes": "Minerals that keep you hydrated during sweat sessions.",
 }
 
+RECOMMENDATION_KEYWORDS = {
+    "whey", "isolate", "casein", "protein", "plant", "vegan", "mass", "gainer",
+    "creatine", "pre-workout", "preworkout", "energy", "caffeine", "bcaa", "eaa",
+    "amino", "glutamine", "hydration", "electrolyte", "electrolytes", "collagen",
+    "greens", "multivitamin", "vitamin", "omega", "fish oil", "magnesium", "zinc",
+    "recovery", "focus", "sleep", "carb", "beta-alanine", "citrulline", "burn",
+}
+
 GENERIC_NAMES = {
     "creatine", "creatine monohydrate", "whey", "whey protein", "whey protein isolate",
     "protein", "protein powder", "electrolytes", "magnesium", "bcaa", "bcaas",
@@ -100,6 +108,7 @@ GENERIC_NAMES = {
 # Common brand abbreviations / aliases seen on front labels
 BRAND_ALIASES = {
     "on": "optimum nutrition",
+    "o n": "optimum nutrition",
     "bsn": "bio engineered supplements and nutrition",
     "dymatize nutrition": "dymatize",
     "live momentous": "momentous",
@@ -226,7 +235,18 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def resolve_brand_alias(raw_text: str) -> str | None:
+    """Safely detect standalone uppercase 'ON' (e.g. 'ON Gold Standard') without false positives."""
+    if not raw_text:
+        return None
+    if re.search(r"\bON\b", raw_text):
+        return "optimum nutrition"
+    return None
+
+
 def normalize_brand(brand: str) -> str:
+    if resolve_brand_alias(brand):
+        return "optimum nutrition"
     b = clean_text(brand)
     return BRAND_ALIASES.get(b, b)
 
@@ -239,6 +259,11 @@ def tokenize_product(text: str) -> set[str]:
 
 def _get_item_name(item: dict) -> str:
     return item.get("name") or item.get("product") or item.get("product_name") or item.get("title") or ""
+
+
+def _is_trusted_cert(item: dict) -> bool:
+    cert = str(item.get("certifier") or item.get("cert") or "").lower()
+    return any(k in cert for k in ("nsf", "informed sport", "informed choice", "informed"))
 
 
 def load_registry() -> list:
@@ -295,16 +320,23 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
     scanned_good = {term for term in INGREDIENT_INFO if term in scanned_norm}
     target_ings = scanned_set | scanned_good
 
-    if not target_ings:
-        return []
+    # Category keywords pulled from the scanned product name + ingredients
+    target_keywords = {
+        kw for kw in RECOMMENDATION_KEYWORDS
+        if re.search(rf"\b{re.escape(kw)}\b", scanned_norm)
+    }
 
     scored = []
     for item in registry:
+        if not _is_trusted_cert(item):
+            continue
+
         name = _get_item_name(item)
         brand = item.get("brand", "")
         r_name = clean_text(name)
         r_brand = normalize_brand(brand)
 
+        # Skip the exact product the user just scanned
         if ex_name and ex_name in r_name and (not ex_brand or ex_brand in r_brand):
             continue
 
@@ -313,27 +345,40 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
         item_ing_clean = clean_text(item_ing_text)
         item_set = _extract_ingredient_set(item_ing_text)
 
-        shared = {ing for ing in target_ings if ing in item_set or (len(ing) >= 4 and ing in item_ing_clean)}
-        if shared:
-            scored.append((len(shared), sorted(shared), item))
+        # 1. Match on actual ingredients (higher weight)
+        shared_ings = {ing for ing in target_ings if ing in item_set or (len(ing) >= 4 and ing in item_ing_clean)}
+
+        # 2. Match on product category keywords in product_name (catches Informed Choice/Sport items with empty ingredients)
+        shared_kws = {
+            kw for kw in target_keywords
+            if re.search(rf"\b{re.escape(kw)}\b", r_name)
+        }
+
+        if shared_ings or shared_kws:
+            score = (len(shared_ings) * 3) + len(shared_kws)
+            reasons = sorted(shared_ings)[:5] if shared_ings else [f"similar type ({kw})" for kw in sorted(shared_kws)[:3]]
+            scored.append((score, reasons, item))
 
     scored.sort(key=lambda x: x[0], reverse=True)
+
     matches, seen_brands = [], set()
-    for score, shared_ings, item in scored:
+    for score, reasons, item in scored:
         brand = item.get("brand", "")
-        if brand.lower() in seen_brands:
+        brand_key = normalize_brand(brand)
+        if brand_key in seen_brands:
             continue
-        seen_brands.add(brand.lower())
+        seen_brands.add(brand_key)
         matches.append({
             "brand": brand,
             "product_name": _get_item_name(item),
             "certifier": item.get("certifier") or item.get("cert") or "Unconfirmed",
             "lots": item.get("lots") or [],
-            "shared_ingredients": shared_ings[:5],
+            "shared_ingredients": reasons,
             "match_score": score,
         })
         if len(matches) >= limit:
             break
+
     return matches
 
 
@@ -452,6 +497,12 @@ def _token_overlap(a_tokens: set[str], b_tokens: set[str]) -> float:
 
 def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
     b_clean = normalize_brand(brand_in)
+    # If brand is blank or ambiguous, check if standalone uppercase "ON" appears in product name
+    if not b_clean:
+        alias = resolve_brand_alias(product_in)
+        if alias:
+            b_clean = alias
+
     p_clean = clean_text(product_in)
     p_tokens = tokenize_product(product_in)
     if not p_clean and not b_clean:
@@ -729,6 +780,10 @@ def scan():
 
     brand = str(vision.get("brand") or "").strip()
     product = str(vision.get("product_name") or "").strip()
+    raw_front = str(vision.get("raw_front_text") or "").strip()
+    if not brand and resolve_brand_alias(raw_front):
+        brand = "Optimum Nutrition"
+
     ing_list = vision.get("ingredients") if isinstance(vision.get("ingredients"), list) else []
     ing_text = ", ".join(str(i) for i in ing_list)
     has_prop = bool(vision.get("has_proprietary_blend", False))
