@@ -279,7 +279,7 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
         matches.append({
             "brand": brand,
             "product_name": _get_item_name(item),
-            "certifier": item.get("certifier") or item.get("cert") or "NSF Certified for Sport",
+            "certifier": item.get("certifier") or item.get("cert") or "Unconfirmed",
             "lots": item.get("lots") or [],
             "shared_ingredients": shared_ings[:5],
             "match_score": score,
@@ -661,10 +661,12 @@ def scan():
             f"Adding {brand} {product} pushes you past your daily limit ({', '.join(exceeded)}). Grab budget whole food instead.",
         )
     elif matched:
-        status, headline, message = (
+        cert = str(matched.get("certifier") or matched.get("cert") or "").strip()
+        is_nsf = "nsf" in cert.lower()
+        headline = "NSF REGISTRY MATCH" if is_nsf else f"REGISTRY MATCH ({cert.upper() or 'UNCONFIRMED'})"
+        status, message = (
             "GREEN",
-            "NSF VERIFIED MATCH",
-            f"Matched {matched.get('brand', '')} {_get_item_name(matched)}. Snap the lot code to verify your exact tub.",
+            f"Matched {matched.get('brand', '')} {_get_item_name(matched)} in your registry. Verify the lot code on your exact tub to confirm.",
         )
     else:
         status, headline, message = (
