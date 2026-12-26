@@ -2,400 +2,480 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AVOUCH // Scan. Know. Play Clean.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AVOUCH — Athletic Supplement Scoreboard</title>
+  <link rel="manifest" href="/static/manifest.json" />
   <style>
     :root {
-      --paper: #f4f0e8;
-      --card: #fffdf8;
-      --ink: #161616;
-      --cobalt: #1f4e8c;
-      --vermilion: #d6333f;
-      --turf: #1e8e68;
-      --mustard: #eab308;
-      --muted: #5b5850;
-      /* Remap legacy JS variables so app.js matches the new theme */
-      --lime: #1e8e68;
-      --pink: #d6333f;
-      --gold: #d97706;
-      --cyan: #1f4e8c;
+      --bg: #07090e;
+      --surface: #0f141e;
+      --surface-2: #161d2b;
+      --border: #232d42;
+      --text: #f3f6fc;
+      --muted: #8a97b1;
+      --green: #00e676;
+      --green-dim: rgba(0, 230, 118, 0.14);
+      --yellow: #ffca28;
+      --yellow-dim: rgba(255, 202, 40, 0.14);
+      --red: #ff3d57;
+      --red-dim: rgba(255, 61, 87, 0.14);
+      --accent: #38bdf8;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-      background-color: var(--paper);
-      background-image: radial-gradient(rgba(22, 22, 22, 0.08) 1.25px, transparent 1.25px);
-      background-size: 16px 16px;
-      color: var(--ink);
-      min-height: 100vh;
-      padding: 22px 14px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+      padding-bottom: 36px;
     }
-    .app { max-width: 500px; margin: 0 auto; }
 
-    header { text-align: center; margin-bottom: 22px; position: relative; }
-    .sticker {
-      display: inline-block;
-      background: var(--mustard);
-      color: var(--ink);
+    /* TOP SCOREBOARD TICKER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 9, 14, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-weight: 900;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill {
       font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 5px 14px;
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      transform: rotate(-2.5deg);
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-family: "Impact", "Arial Black", system-ui, sans-serif;
-      font-size: 3.3rem;
-      letter-spacing: 0.03em;
-      line-height: 1;
-      text-transform: uppercase;
-      color: var(--ink);
-      text-shadow:
-        -2px 2px 0 var(--cobalt),
-        3px 3px 0 var(--vermilion);
-      transform: skewX(-4deg);
-    }
-    .tagline {
-      margin-top: 8px;
-      font-size: 0.76rem;
-      font-weight: 900;
-      letter-spacing: 0.16em;
-      color: var(--cobalt);
-      text-transform: uppercase;
-    }
-
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-    .tab-btn {
-      background: var(--card);
-      color: var(--ink);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 11px 6px;
-      font-weight: 900;
-      text-transform: uppercase;
-      font-size: 0.76rem;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      transform: skewX(-4deg);
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-    .tab-btn:hover { transform: skewX(-4deg) translateY(-2px); }
-    .tab-btn.active {
-      background: var(--cobalt);
-      color: #fff;
-      box-shadow: 5px 5px 0 var(--vermilion);
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; animation: slam 0.18s cubic-bezier(.2,.9,.3,1.2); }
-    @keyframes slam {
-      from { opacity: 0; transform: scale(0.97) translateY(6px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .card {
-      position: relative;
-      background: var(--card);
-      border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      padding: 20px 18px;
-      margin-bottom: 18px;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      top: -11px; left: 22px;
-      width: 60px; height: 18px;
-      background: rgba(234, 179, 8, 0.85);
-      border: 2px solid var(--ink);
-      transform: rotate(-3deg);
-    }
-
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .dropzone {
-      position: relative;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: #eee9de;
-      border: 2.5px dashed var(--ink);
-      padding: 20px 10px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.12s ease;
-    }
-    .dropzone:hover { transform: translateY(-2px); background: #e7e0d2; }
-    .dropzone.has-file {
-      border-style: solid;
-      border-color: var(--turf);
-      background: #e6f4ee;
-      box-shadow: 3px 3px 0 var(--ink);
-    }
-    .dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .dropzone .icon { font-size: 1.5rem; }
-    .dropzone .label { font-weight: 900; font-size: 0.82rem; text-transform: uppercase; margin-top: 6px; letter-spacing: 0.04em; color: var(--ink); }
-    .dropzone .filename { font-size: 0.7rem; color: var(--turf); margin-top: 4px; word-break: break-all; font-weight: 800; }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--vermilion);
-      color: #fff;
-      border: 3px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink);
-      padding: 14px;
-      font-weight: 900;
-      font-size: 1rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transform: skewX(-3deg);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .btn-primary:hover { transform: skewX(-3deg) translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
-    .btn-primary:active { transform: skewX(-3deg) translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .btn-ghost {
-      width: 100%;
-      background: var(--paper);
-      color: var(--ink);
-      border: 2.5px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 11px;
-      font-weight: 900;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      cursor: pointer;
-      margin-top: 12px;
-      display: block;
-      text-align: center;
-      text-decoration: none;
-    }
-
-    .error-banner {
-      display: none;
-      margin-top: 12px;
-      background: #fdecec;
-      color: #8f1d27;
-      border: 2.5px solid var(--vermilion);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 10px 12px;
-      font-size: 0.82rem;
       font-weight: 800;
-      word-break: break-word;
-    }
-
-    .verdict-card {
-      display: none;
-      text-align: center;
-      margin-top: 18px;
-      padding: 20px 14px;
-      border: 3px solid var(--ink);
-      background: var(--paper);
-    }
-    .verdict-card.green { box-shadow: 6px 6px 0 var(--turf); border-color: var(--ink); }
-    .verdict-card.yellow { box-shadow: 6px 6px 0 var(--mustard); border-color: var(--ink); }
-    .verdict-card.red { box-shadow: 6px 6px 0 var(--vermilion); border-color: var(--ink); }
-
-    .ring-wrap { position: relative; width: 132px; height: 132px; margin: 0 auto 12px; }
-    .ring-wrap svg { transform: rotate(-90deg); width: 132px; height: 132px; }
-    .ring-bg { fill: none; stroke: #dcd6c8; stroke-width: 12; }
-    .ring-fg { fill: none; stroke: var(--turf); stroke-width: 12; stroke-dasharray: 345.58; stroke-dashoffset: 345.58; transition: stroke-dashoffset 0.8s ease; }
-    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .ring-num { font-size: 2.2rem; font-weight: 900; color: var(--ink); }
-    .ring-sub { font-size: 0.65rem; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-
-    .badge {
-      display: inline-block;
-      padding: 5px 12px;
-      font-weight: 900;
-      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       text-transform: uppercase;
-      border: 2px solid var(--ink);
-      transform: skewX(-6deg) rotate(-1deg);
+      white-space: nowrap;
+    }
+    .pill-green { color: var(--green); border-color: rgba(0,230,118,0.4); background: var(--green-dim); }
+    .pill-yellow { color: var(--yellow); border-color: rgba(255,202,40,0.4); background: var(--yellow-dim); }
+    .pill-red { color: var(--red); border-color: rgba(255,61,87,0.4); background: var(--red-dim); }
+    .pill-code {
+      color: var(--accent);
+      border-color: rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.12);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* LIVE STAT GRID */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .hud-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+    .stat-cap {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .bar-track {
+      height: 5px;
+      background: #0b0e16;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    /* FORMS & BUTTONS */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+    input, select, button, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #0a0e16;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); color: #04140a; width: 100%; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,61,87,0.35); padding: 5px 8px; font-size: 0.72rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; }
+
+    /* AUTH SCREEN */
+    .auth-wrap {
+      max-width: 440px;
+      margin: 24px auto;
+      padding: 14px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #0a0e16;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .field { margin-bottom: 9px; }
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* UPLOAD TILES */
+    .upload-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #0a0e16;
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px 10px;
+      cursor: pointer;
+      min-height: 86px;
+    }
+    .upload-tile.has-file {
+      border-color: var(--green);
+      background: var(--green-dim);
+    }
+    .upload-tile input { display: none; }
+    .upload-title { font-weight: 800; font-size: 0.82rem; }
+    .upload-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* VERDICT SCOREBOARD */
+    .verdict {
+      border-radius: 9px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .verdict.GREEN { border-color: var(--green); background: var(--green-dim); }
+    .verdict.YELLOW { border-color: var(--yellow); background: var(--yellow-dim); }
+    .verdict.RED { border-color: var(--red); background: var(--red-dim); }
+    .verdict-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .verdict-score {
+      font-size: 1.9rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #0a0e16;
+      border: 1px solid var(--border);
+    }
+    .chip-bad { color: var(--red); border-color: rgba(255,61,87,0.5); }
+    .chip-good { color: var(--green); border-color: rgba(0,230,118,0.4); }
+
+    /* LOG FEED */
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
       margin-bottom: 8px;
     }
-    .green .badge { background: var(--turf); color: #fff; }
-    .yellow .badge { background: var(--mustard); color: var(--ink); }
-    .red .badge { background: var(--vermilion); color: #fff; }
-
-    .ing-list { text-align: left; margin: 12px 0; }
-    .ing-row {
-      background: var(--card);
-      border: 2px solid var(--ink);
-      border-left: 5px solid var(--cobalt);
-      padding: 9px 11px;
-      margin-bottom: 7px;
-      font-size: 0.82rem;
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .ing-row.bad { border-left-color: var(--vermilion); background: #fff5f5; }
-    .ing-row strong { display: block; margin-bottom: 2px; }
-
-    .lot-box {
-      display: none;
-      text-align: left;
-      margin-top: 12px;
-      padding: 12px;
-      background: #e6f4ee;
-      border: 2.5px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
+    .log-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
     }
-    .lot-box input[type="text"], .field input, .field select {
-      width: 100%;
-      background: var(--card);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      padding: 9px 10px;
-      margin-top: 5px;
-      font-size: 0.86rem;
+    .comment-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .comment-item {
+      font-size: 0.78rem;
+      background: #0a0e16;
+      border-left: 3px solid var(--accent);
+      padding: 5px 8px;
+      border-radius: 0 5px 5px 0;
+      margin-bottom: 5px;
+    }
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+    .msg-error {
+      background: var(--red-dim);
+      border: 1px solid rgba(255,61,87,0.4);
+      color: var(--red);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.8rem;
       font-weight: 700;
+      margin-bottom: 10px;
     }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .stat-box {
-      background: var(--paper);
-      border: 2.5px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 11px;
-      text-align: center;
-    }
-    .stat-box.over { border-color: var(--vermilion); background: #fdecec; }
-    .stat-box .num { font-size: 1.25rem; font-weight: 900; }
-    .stat-box .sub { font-size: 0.7rem; color: var(--cobalt); text-transform: uppercase; font-weight: 900; }
-
-    .log-item {
-      background: var(--paper);
-      border: 2.5px solid var(--ink);
-      border-left: 5px solid var(--cobalt);
-      padding: 11px;
-      margin-top: 10px;
-    }
-    .log-head { display: flex; justify-content: space-between; align-items: center; }
-    .comment-thread { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--vermilion); }
-    .comment { font-size: 0.78rem; background: var(--card); border: 1.5px solid var(--ink); padding: 6px 8px; margin-top: 5px; }
-    .comment-form { display: flex; gap: 6px; margin-top: 6px; }
-    .comment-form input { flex: 1; background: var(--card); color: var(--ink); border: 2px solid var(--ink); padding: 6px; font-size: 0.78rem; }
-    .comment-form button { background: var(--cobalt); color: #fff; border: 2px solid var(--ink); padding: 6px 10px; font-weight: 900; cursor: pointer; font-size: 0.75rem; }
-
-    .food-card {
-      background: var(--paper);
-      border: 2.5px solid var(--ink);
-      border-left: 6px solid var(--turf);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 11px;
-      margin-top: 9px;
-      font-size: 0.84rem;
-    }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.72rem; font-weight: 900; color: var(--cobalt); text-transform: uppercase; letter-spacing: 0.06em; }
-    .disclaimer { font-size: 0.72rem; color: var(--muted); margin-top: 12px; line-height: 1.45; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="sticker">NSF // Play Clean</div>
-      <h1>AVOUCH</h1>
-      <div class="tagline">Scan. Verify. Fuel Smart.</div>
-    </header>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="scan">Scan</button>
-      <button class="tab-btn" data-tab="track">Daily Log</button>
-      <button class="tab-btn" data-tab="food">Food Swaps</button>
-    </nav>
+  <!-- TOP SCOREBOARD BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>AVOUCH</span>
+    </div>
+    <div class="top-badges" id="topBadges">
+      <span class="pill pill-green">LIVE DB</span>
+    </div>
+  </header>
 
-    <section id="tab-scan" class="panel active">
-      <div class="card">
-        <div class="upload-grid">
-          <label class="dropzone" id="dz-front">
-            <input type="file" id="front-file" accept="image/*" />
-            <div class="icon">📸</div>
-            <div class="label">Front Label</div>
-            <div class="filename" id="front-name">Tap to snap</div>
-          </label>
-          <label class="dropzone" id="dz-ing">
-            <input type="file" id="ing-file" accept="image/*" />
-            <div class="icon">🧾</div>
-            <div class="label">Ingredients</div>
-            <div class="filename" id="ing-name">Tap to snap</div>
-          </label>
-        </div>
-
-        <button class="btn-primary" id="scan-btn">Check This Tub</button>
-        <div id="error-banner" class="error-banner"></div>
-
-        <div id="verdict-card" class="verdict-card">
-          <div class="ring-wrap">
-            <svg viewBox="0 0 132 132">
-              <circle class="ring-bg" cx="66" cy="66" r="55"></circle>
-              <circle class="ring-fg" id="ring-fg" cx="66" cy="66" r="55"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="ring-num" id="ring-num">0</div>
-              <div class="ring-sub">Score</div>
-            </div>
-          </div>
-
-          <span class="badge" id="verdict-badge">STATUS</span>
-          <h2 id="verdict-headline"></h2>
-          <p id="verdict-action" style="font-size:0.88rem;margin:8px 0;"></p>
-
-          <div class="ing-list" id="ing-list"></div>
-
-          <div class="lot-box" id="lot-box">
-            <strong style="color:var(--lime);font-size:0.8rem;text-transform:uppercase;">Verify Your Exact Lot</strong>
-            <div class="field" style="margin-top:6px;">
-              <input type="file" id="lot-file" accept="image/*" />
-              <input type="text" id="lot-input" placeholder="Or type lot # manually" />
-            </div>
-            <button class="btn-primary" id="lot-btn" style="padding:10px;font-size:0.82rem;">Verify Lot on NSF</button>
-            <div id="lot-result" style="font-size:0.8rem;margin-top:8px;"></div>
-          </div>
-
-          <div id="swaps-box" style="display:none;text-align:left;margin-top:12px;">
-            <strong style="font-size:0.78rem;color:var(--cyan);text-transform:uppercase;">3 Certified Swaps</strong>
-            <div id="swaps-list"></div>
-          </div>
-
-          <button class="btn-ghost" id="track-scanned-btn">+ Add to My Daily Log</button>
-          <p class="disclaimer" id="verdict-disclaimer"></p>
-        </div>
+  <!-- AUTH VIEW -->
+  <section id="authView" class="auth-wrap hidden">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Team Access</span>
+        <span class="pill pill-yellow">NSF REGISTRY</span>
       </div>
-    </section>
 
-    <section id="tab-track" class="panel">
-      <div class="card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Log In</button>
+        <button class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+      </div>
+
+      <div id="authError" class="msg-error hidden"></div>
+
+      <form id="authForm">
+        <div class="field hidden" id="fieldName">
+          <label>Full Name</label>
+          <input type="text" id="authName" placeholder="Jordan Miller" />
+        </div>
+
         <div class="field">
-          <label for="sport-select">Your Sport (Sets Default Thresholds)</label>
-          <select id="sport-select"></select>
+          <label>Email</label>
+          <input type="email" id="authEmail" required placeholder="player@team.com" />
         </div>
-        <div class="stat-grid">
-          <div class="stat-box" id="caff-box"><div class="sub">Caffeine</div><div class="num"><span id="caff-total">0</span>/<span id="caff-limit">200</span>mg</div></div>
-          <div class="stat-box" id="zinc-box"><div class="sub">Zinc</div><div class="num"><span id="zinc-total">0</span>/<span id="zinc-limit">34</span>mg</div></div>
-          <div class="stat-box" id="prot-box"><div class="sub">Supp Protein</div><div class="num"><span id="prot-total">0</span>/<span id="prot-limit">40</span>g</div></div>
-          <div class="stat-box" id="count-box"><div class="sub">Non-Rx Supps</div><div class="num"><span id="count-total">0</span>/<span id="count-limit">2</span></div></div>
+
+        <div class="field">
+          <label>Password (6+ chars)</label>
+          <input type="password" id="authPassword" required placeholder="••••••••" />
         </div>
-        <div id="over-warning" class="error-banner" style="margin-bottom:10px;"></div>
-        <div id="food-trigger-box"></div>
-        <div id="log-list"></div>
+
+        <div class="field hidden" id="fieldRole">
+          <label>Role</label>
+          <select id="authRole" onchange="toggleTeamCodeField()">
+            <option value="athlete">Athlete (Join Team)</option>
+            <option value="coach">Coach (Create Team Code)</option>
+          </select>
+        </div>
+
+        <div class="field hidden" id="fieldTeamCode">
+          <label>Coach's 6-Character Team Code</label>
+          <input type="text" id="authTeamCode" maxlength="6" placeholder="AB12CD" style="text-transform:uppercase; font-family:monospace; letter-spacing:0.15em;" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn">Log In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <main id="appView" class="container hidden">
+
+    <!-- LIVE TELEMETRY HUD -->
+    <section class="card" id="hudSection">
+      <div class="card-header">
+        <span class="card-title" id="hudTitle">Today's Intake Scoreboard</span>
+        <select id="sportSelect" style="width:auto; padding:4px 8px; font-size:0.74rem; font-weight:700;" onchange="saveSport()"></select>
       </div>
+      <div class="hud-grid" id="hudGrid"></div>
     </section>
 
-    <section id="tab-food" class="panel">
-      <div class="card">
-        <h3 style="color:var(--lime);text-transform:uppercase;margin-bottom:8px;">Budget Student Fuel</h3>
-        <div class="food-card"><strong>Apple + Peanut Butter (~$0.75)</strong><br/>Clean pre-practice carbs, zero stimulant risk.</div>
-        <div class="food-card"><strong>Chicken Breast + Rice (~$2.00)</strong><br/>30g+ real protein, no mystery blends.</div>
-        <div class="food-card"><strong>3 Eggs + Toast (~$1.00)</strong><br/>Complete amino acids + B vitamins.</div>
-        <div class="food-card"><strong>Banana + Water (~$0.30)</strong><br/>Fast energy + potassium before training.</div>
-        <div class="food-card"><strong>Greek Yogurt Cup (~$1.25)</strong><br/>Dorm-fridge protein for post-lift recovery.</div>
-        <div class="food-card"><strong>Canned Tuna or Beans on Crackers (~$1.20)</strong><br/>Cheap zinc, iron, and protein with zero banned-substance risk.</div>
+    <!-- SCANNER CARD (ATHLETES & COACHES) -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Label Scanner</span>
+        <span class="pill" id="scanStatusPill">READY</span>
       </div>
+
+      <div id="scanError" class="msg-error hidden"></div>
+
+      <form id="scanForm">
+        <div class="row" style="margin-bottom:8px;">
+          <label class="upload-tile" id="frontTile">
+            <input type="file" id="frontImage" accept="image/*" required />
+            <span class="upload-title">1. Front Label</span>
+            <span class="upload-sub" id="frontLabelName">Tap to capture/upload</span>
+          </label>
+          <label class="upload-tile" id="ingTile">
+            <input type="file" id="ingImage" accept="image/*" required />
+            <span class="upload-title">2. Ingredients Panel</span>
+            <span class="upload-sub" id="ingLabelName">Tap to capture/upload</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary" id="scanBtn">Scan Tub Now</button>
+      </form>
+
+      <div id="scanResult" class="hidden" style="margin-top:10px;"></div>
     </section>
-  </div>
+
+    <!-- ROSTER / DAILY LOG FEED -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title" id="logTitle">Daily Log</span>
+        <button class="btn btn-secondary btn-sm" onclick="loadLogs()">Refresh</button>
+      </div>
+      <div id="foodSwapBanner" class="hidden" style="margin-bottom:10px;"></div>
+      <div id="logList"></div>
+    </section>
+
+  </main>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,273 +1,345 @@
-const RING_CIRCUMFERENCE = 345.58;
-let lastScan = null;
+let currentUser = null;
+let authMode = "login";
+let lastScanResult = null;
 
 const $ = (id) => document.getElementById(id);
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    $(`tab-${btn.dataset.tab}`).classList.add("active");
-    if (btn.dataset.tab === "track") loadLogs();
-  });
-});
-
-function bindDropzone(inputId, nameId, dzId) {
-  $(inputId).addEventListener("change", () => {
-    const f = $(inputId).files[0];
-    $(dzId).classList.toggle("has-file", Boolean(f));
-    $(nameId).textContent = f ? f.name : "Tap to snap";
-  });
-}
-bindDropzone("front-file", "front-name", "dz-front");
-bindDropzone("ing-file", "ing-name", "dz-ing");
-
-function showError(msg) {
-  const b = $("error-banner");
-  b.textContent = msg;
-  b.style.display = "block";
+function setAuthMode(mode) {
+  authMode = mode;
+  $("tabLogin").classList.toggle("active", mode === "login");
+  $("tabSignup").classList.toggle("active", mode === "signup");
+  $("fieldName").classList.toggle("hidden", mode === "login");
+  $("fieldRole").classList.toggle("hidden", mode === "login");
+  $("authSubmitBtn").textContent = mode === "login" ? "Log In" : "Create Account";
+  $("authError").classList.add("hidden");
+  toggleTeamCodeField();
 }
 
-function animateScore(target, color) {
-  const fg = $("ring-fg");
-  fg.style.stroke = color;
-  fg.style.strokeDashoffset = RING_CIRCUMFERENCE - (target / 100) * RING_CIRCUMFERENCE;
-  const start = performance.now();
-  function tick(now) {
-    const p = Math.min((now - start) / 650, 1);
-    $("ring-num").textContent = Math.round(p * target);
-    if (p < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
+function toggleTeamCodeField() {
+  const show = authMode === "signup" && $("authRole").value === "athlete";
+  $("fieldTeamCode").classList.toggle("hidden", !show);
 }
 
-$("scan-btn").addEventListener("click", async () => {
-  $("error-banner").style.display = "none";
-  const front = $("front-file").files[0];
-  const ing = $("ing-file").files[0];
-  if (!front || !ing) return showError("Upload both photos first.");
-
-  const btn = $("scan-btn");
-  btn.disabled = true;
-  btn.textContent = "Scanning with Vision AI...";
-  $("verdict-card").style.display = "none";
-
-  const form = new FormData();
-  form.append("front_image", front);
-  form.append("ingredients_image", ing);
-
-  try {
-    const res = await fetch("/scan", { method: "POST", body: form });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Our label scanner is briefly unavailable. Please retry in a moment.");
-    lastScan = data;
-    renderVerdict(data);
-  } catch (err) {
-    showError(err.message || "Scan failed. Try again.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Check This Tub";
-  }
-});
-
-function renderVerdict(data) {
-  const status = (data.status || "YELLOW").toUpperCase();
-  const cls = status === "GREEN" ? "green" : status === "RED" ? "red" : "yellow";
-  const color = status === "GREEN" ? "var(--turf)" : status === "RED" ? "var(--vermilion)" : "var(--mustard)";
-
-  $("verdict-card").className = `verdict-card ${cls}`;
-  $("verdict-card").style.display = "block";
-  $("verdict-badge").textContent = status === "GREEN" ? (data.certifier || "CERTIFIED") : status === "RED" ? "DO NOT TAKE" : "UNVERIFIED";
-  $("verdict-headline").textContent = data.headline || "";
-  $("verdict-action").textContent = data.message || "";
-  $("verdict-disclaimer").textContent = data.screening_score?.disclaimer || "";
-  animateScore(Number(data.screening_score?.score || 0), color);
-
-  const ingList = $("ing-list");
-  ingList.innerHTML = "";
-  if (data.has_proprietary_blend) {
-    ingList.innerHTML += `<div class="ing-row bad"><strong>⚠ Proprietary Blend Detected</strong>Hidden dosages increase contamination risk.</div>`;
-  }
-  (data.ingredient_details || []).forEach((item) => {
-    ingList.innerHTML += `<div class="ing-row ${item.status === "bad" ? "bad" : ""}"><strong>${item.status === "bad" ? "✕" : "✓"} ${item.name}</strong>${item.note}</div>`;
-  });
-
-  $("lot-box").style.display = status === "GREEN" ? "block" : "none";
-  $("lot-result").textContent = "";
-
-  const swapsBox = $("swaps-box");
-  const swapsList = $("swaps-list");
-  swapsList.innerHTML = "";
-  if (data.food_swap_triggered && (data.food_swaps || []).length) {
-    swapsBox.style.display = "block";
-    swapsBox.querySelector("strong").textContent = "Food Swaps (Daily Limit Hit — Skip More Supplements)";
-    data.food_swaps.forEach((f) => {
-      swapsList.innerHTML += `<div class="ing-row"><strong>${f.food} (${f.cost})</strong>${f.why}</div>`;
-    });
-  } else if (status !== "GREEN" && (data.recommendations || []).length) {
-    swapsBox.style.display = "block";
-    swapsBox.querySelector("strong").textContent = "3 Certified Swaps";
-    data.recommendations.forEach((r) => {
-      swapsList.innerHTML += `<div class="ing-row"><strong>${r.brand} ${r.product_name}</strong>${r.certifier}${r.shared_ingredients?.length ? " • Matches: " + r.shared_ingredients.join(", ") : ""}</div>`;
-    });
-  } else {
-    swapsBox.style.display = "none";
-  }
+function showAuthError(msg) {
+  const el = $("authError");
+  el.textContent = msg;
+  el.classList.remove("hidden");
 }
 
-$("lot-btn").addEventListener("click", async () => {
-  if (!lastScan) return;
-  const lotFile = $("lot-file").files[0];
-  const manual = $("lot-input").value.trim();
-  if (!lotFile && !manual) {
-    $("lot-result").textContent = "Snap the lot code or type it in first.";
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+function renderHeader() {
+  const box = $("topBadges");
+  if (!currentUser) {
+    box.innerHTML = `<span class="pill pill-green">LIVE DB</span>`;
     return;
   }
-  $("lot-result").textContent = "Checking lot...";
-  const form = new FormData();
-  form.append("brand", lastScan.detected_brand || "");
-  form.append("product", lastScan.detected_product || "");
-  form.append("lot_code", manual);
-  if (lotFile) form.append("lot_image", lotFile);
+  const roleClass = currentUser.role === "coach" ? "pill-yellow" : "pill-green";
+  box.innerHTML = `
+    <span class="pill ${roleClass}">${currentUser.role}</span>
+    <span class="pill pill-code" title="Click to copy team code" onclick="copyCode('${currentUser.team_code}')">CODE: ${currentUser.team_code}</span>
+    <button class="btn btn-secondary btn-sm" onclick="logout()">Out</button>
+  `;
+}
 
+function copyCode(code) {
+  navigator.clipboard?.writeText(code);
+  alert(`Copied Team Code: ${code}`);
+}
+
+async function checkSession() {
   try {
-    const res = await fetch("/verify-lot", { method: "POST", body: form });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Lot check failed.");
-    const link = data.verify_url ? ` <a href="${data.verify_url}" target="_blank" style="color:var(--cobalt);font-weight:900;">Open NSF</a>` : "";
-    $("lot-result").innerHTML = `${data.lot_verified ? "✓" : "⚠"} ${data.message}${link}`;
-  } catch (err) {
-    $("lot-result").textContent = err.message;
+    const data = await api("/auth/me");
+    currentUser = data.user;
+    if (currentUser) {
+      $("authView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      renderHeader();
+      await loadSettings();
+      await loadLogs();
+    } else {
+      $("authView").classList.remove("hidden");
+      $("appView").classList.add("hidden");
+      renderHeader();
+    }
+  } catch (e) {
+    $("authView").classList.remove("hidden");
+    $("appView").classList.add("hidden");
   }
-});
+}
 
-$("track-scanned-btn").addEventListener("click", async () => {
-  if (!lastScan) return;
-  const est = lastScan.nutrition_estimate || {};
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("authError").classList.add("hidden");
+  const payload = {
+    email: $("authEmail").value.trim(),
+    password: $("authPassword").value,
+  };
+  if (authMode === "signup") {
+    payload.name = $("authName").value.trim();
+    payload.role = $("authRole").value;
+    payload.team_code = $("authTeamCode").value.trim().toUpperCase();
+  }
   try {
-    const res = await fetch("/logs", {
+    const endpoint = authMode === "login" ? "/auth/login" : "/auth/signup";
+    const data = await api(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        product_name: `${lastScan.detected_brand || ""} ${lastScan.detected_product || "Supplement"}`.trim(),
-        caffeine_mg: est.caffeine_mg || 0,
-        zinc_mg: est.zinc_mg || 0,
-        protein_supp_g: est.protein_g || 0,
-        is_non_prescribed: true,
-        score: lastScan.screening_score?.score || 0,
-        status: lastScan.status || "YELLOW",
-      }),
+      body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error("Could not save to daily log.");
-    document.querySelector('[data-tab="track"]').click();
+    currentUser = data.user;
+    $("authView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    renderHeader();
+    await loadSettings();
+    await loadLogs();
   } catch (err) {
-    showError(err.message);
+    showAuthError(err.message);
   }
 });
 
+async function logout() {
+  await api("/auth/logout", { method: "POST" }).catch(() => {});
+  currentUser = null;
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  renderHeader();
+}
+
+/* UPLOAD PREVIEW */
+$("frontImage").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  $("frontTile").classList.toggle("has-file", !!f);
+  $("frontLabelName").textContent = f ? f.name : "Tap to capture/upload";
+});
+$("ingImage").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  $("ingTile").classList.toggle("has-file", !!f);
+  $("ingLabelName").textContent = f ? f.name : "Tap to capture/upload";
+});
+
+/* SETTINGS & SPORT SELECT */
 async function loadSettings() {
   try {
-    const res = await fetch("/settings");
-    if (!res.ok) return;
-    const data = await res.json();
-    const sel = $("sport-select");
-    sel.innerHTML = "";
-    Object.entries(data.sports || {}).forEach(([key, val]) => {
-      const opt = document.createElement("option");
-      opt.value = key;
-      opt.textContent = val.label;
-      if (key === data.thresholds?.sport) opt.selected = true;
-      sel.appendChild(opt);
-    });
-  } catch (err) {
-    console.error("Failed to load settings:", err);
-  }
+    const data = await api("/settings");
+    const sel = $("sportSelect");
+    sel.innerHTML = Object.entries(data.sports)
+      .map(([k, v]) => `<option value="${k}" ${k === data.thresholds.sport ? "selected" : ""}>${v.label}</option>`)
+      .join("");
+    sel.classList.toggle("hidden", currentUser?.role === "coach");
+  } catch (_) {}
 }
 
-$("sport-select").addEventListener("change", async (e) => {
-  await fetch("/settings", {
+async function saveSport() {
+  const sport = $("sportSelect").value;
+  await api("/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sport: e.target.value }),
+    body: JSON.stringify({ sport }),
   });
-  loadLogs();
+  await loadLogs();
+}
+
+/* SCANNER */
+$("scanForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("scanError").classList.add("hidden");
+  const front = $("frontImage").files[0];
+  const ing = $("ingImage").files[0];
+  if (!front || !ing) return;
+
+  const btn = $("scanBtn");
+  btn.disabled = true;
+  btn.textContent = "Scanning...";
+  $("scanStatusPill").textContent = "ANALYZING";
+
+  try {
+    const fd = new FormData();
+    fd.append("front_image", front);
+    fd.append("ingredients_image", ing);
+    const data = await api("/scan", { method: "POST", body: fd });
+    lastScanResult = data;
+    renderScanResult(data);
+    $("scanStatusPill").textContent = data.status;
+  } catch (err) {
+    $("scanError").textContent = err.message;
+    $("scanError").classList.remove("hidden");
+    $("scanStatusPill").textContent = "ERROR";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Scan Tub Now";
+  }
 });
 
+function renderScanResult(d) {
+  const box = $("scanResult");
+  box.classList.remove("hidden");
+  const score = d.screening_score?.score ?? 0;
+  const colorVar = d.status === "GREEN" ? "var(--green)" : d.status === "RED" ? "var(--red)" : "var(--yellow)";
+
+  const flaggedHtml = (d.flagged_terms || [])
+    .map((t) => `<span class="chip chip-bad">⚠ ${t}</span>`).join("");
+  const goodHtml = (d.good_ingredients || [])
+    .map((t) => `<span class="chip chip-good">${t}</span>`).join("");
+
+  const swapsHtml = (d.food_swaps || []).length
+    ? `<div style="margin-top:8px; font-size:0.78rem;">
+         <strong>Food Swaps:</strong>
+         ${d.food_swaps.map((s) => `<div style="margin-top:3px;">• <b>${s.food}</b> (${s.cost}) — ${s.why}</div>`).join("")}
+       </div>`
+    : "";
+
+  const logBtnHtml = currentUser?.role === "athlete"
+    ? `<button class="btn btn-primary" style="margin-top:10px;" onclick="logLastScan()">+ Log To Today's Scoreboard</button>`
+    : "";
+
+  box.innerHTML = `
+    <div class="verdict ${d.status}">
+      <div class="verdict-top">
+        <div>
+          <div style="font-size:0.72rem; font-weight:800; color:${colorVar}; letter-spacing:0.08em;">${d.headline}</div>
+          <div style="font-size:1rem; font-weight:900;">${d.detected_brand || ""} ${d.detected_product || "Supplement"}</div>
+        </div>
+        <div class="verdict-score" style="color:${colorVar};">${score}</div>
+      </div>
+      <div style="font-size:0.82rem;">${d.message}</div>
+      <div class="chip-list">${flaggedHtml}${goodHtml}</div>
+      ${swapsHtml}
+      ${logBtnHtml}
+    </div>
+  `;
+}
+
+async function logLastScan() {
+  if (!lastScanResult) return;
+  const d = lastScanResult;
+  const est = d.nutrition_estimate || {};
+  await api("/logs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      product_name: `${d.detected_brand || ""} ${d.detected_product || "Supplement"}`.trim(),
+      caffeine_mg: est.caffeine_mg || 0,
+      zinc_mg: est.zinc_mg || 0,
+      protein_supp_g: est.protein_g || 0,
+      score: d.screening_score?.score ?? 0,
+      status: d.status,
+      is_non_prescribed: true,
+    }),
+  });
+  await loadLogs();
+}
+
+/* SCOREBOARD & LOGS */
 async function loadLogs() {
   try {
-    const res = await fetch("/logs");
-    if (!res.ok) return;
-    const data = await res.json();
-    const t = data.totals, th = data.thresholds;
+    const data = await api("/logs");
+    const isCoach = data.role === "coach";
+    $("hudTitle").textContent = isCoach ? "Team Roster Activity (Today)" : "Today's Intake Scoreboard";
+    $("logTitle").textContent = isCoach ? `Team Feed • Code ${data.team_code}` : `My Private Log • ${data.date}`;
 
-    $("caff-total").textContent = t.caffeine_mg; $("caff-limit").textContent = th.caffeine_mg;
-    $("zinc-total").textContent = t.zinc_mg; $("zinc-limit").textContent = th.zinc_mg;
-    $("prot-total").textContent = t.protein_supp_g; $("prot-limit").textContent = th.protein_supp_g;
-    $("count-total").textContent = t.non_rx_count; $("count-limit").textContent = th.non_rx_count;
+    const t = data.totals;
+    const lim = data.thresholds;
+    const statCard = (label, val, max, unit) => {
+      const pct = max > 0 ? Math.min(100, Math.round((val / max) * 100)) : 0;
+      const barColor = pct >= 100 ? "var(--red)" : pct >= 75 ? "var(--yellow)" : "var(--green)";
+      return `
+        <div class="stat-box">
+          <div class="stat-label">${label}</div>
+          <div class="stat-val" style="color:${barColor};">${Math.round(val)}<span style="font-size:0.75rem;color:var(--muted);">${unit}</span></div>
+          <div class="stat-cap">Cap: ${Math.round(max)}${unit}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
+        </div>
+      `;
+    };
 
-    $("caff-box").classList.toggle("over", t.caffeine_mg > th.caffeine_mg);
-    $("zinc-box").classList.toggle("over", t.zinc_mg > th.zinc_mg);
-    $("prot-box").classList.toggle("over", t.protein_supp_g > th.protein_supp_g);
-    $("count-box").classList.toggle("over", t.non_rx_count > th.non_rx_count);
+    $("hudGrid").innerHTML = isCoach
+      ? `
+        <div class="stat-box"><div class="stat-label">Team Code</div><div class="stat-val" style="color:var(--accent);font-family:monospace;">${data.team_code}</div><div class="stat-cap">Share with athletes</div></div>
+        <div class="stat-box"><div class="stat-label">Logs Today</div><div class="stat-val">${data.items.length}</div><div class="stat-cap">Active entries</div></div>
+        <div class="stat-box"><div class="stat-label">Flagged Red</div><div class="stat-val" style="color:var(--red);">${data.items.filter(i => i.status === 'RED').length}</div><div class="stat-cap">Review ASAP</div></div>
+        <div class="stat-box"><div class="stat-label">NSF Green</div><div class="stat-val" style="color:var(--green);">${data.items.filter(i => i.status === 'GREEN').length}</div><div class="stat-cap">Verified tubs</div></div>
+      `
+      : [
+          statCard("Caffeine", t.caffeine_mg, lim.caffeine_mg, "mg"),
+          statCard("Zinc", t.zinc_mg, lim.zinc_mg, "mg"),
+          statCard("Protein Supp", t.protein_supp_g, lim.protein_supp_g, "g"),
+          statCard("Supplements", t.non_rx_count, lim.non_rx_count, " tubs"),
+        ].join("");
 
-    const warn = $("over-warning");
-    const fbox = $("food-trigger-box");
-    if (data.over_limit) {
-      warn.style.display = "block";
-      warn.textContent = "Limit reached — switching from supplements to budget whole-food fuel:";
-      fbox.innerHTML = (data.food_swaps || [])
-        .map((f) => `<div class="food-card"><strong>${f.food} (${f.cost})</strong><br/>${f.why}</div>`)
-        .join("");
+    const swapBanner = $("foodSwapBanner");
+    if (data.over_limit && data.food_swaps?.length) {
+      swapBanner.classList.remove("hidden");
+      swapBanner.innerHTML = `<div class="verdict YELLOW"><strong>DAILY LIMIT HIT — EAT REAL FOOD:</strong> ${data.food_swaps.map(s => `${s.food} (${s.cost})`).join(" • ")}</div>`;
     } else {
-      warn.style.display = "none";
-      fbox.innerHTML = "";
+      swapBanner.classList.add("hidden");
     }
 
-    const list = $("log-list");
-    list.innerHTML = "";
-    (data.items || []).forEach((entry) => {
-      const commentsHtml = (entry.comments || [])
-        .map((c) => `<div class="comment"><strong>${c.author}:</strong> ${c.body} <span style="color:var(--muted);">(${c.created_at})</span></div>`)
-        .join("");
-      const el = document.createElement("div");
-      el.className = "log-item";
-      el.innerHTML = `
-        <div class="log-head">
-          <div><strong>${entry.product_name}</strong><div style="font-size:0.72rem;color:var(--muted);">${entry.caffeine_mg}mg caff • ${entry.zinc_mg}mg zinc • ${entry.protein_supp_g}g prot</div></div>
-          <button style="background:none;border:none;color:var(--vermilion);font-weight:900;cursor:pointer;" data-del="${entry.id}">✕</button>
-        </div>
-        <div class="comment-thread">
-          ${commentsHtml}
-          <form class="comment-form" data-log="${entry.id}">
-            <input type="text" placeholder="Add coach comment..." required />
-            <button type="submit">Post</button>
-          </form>
-        </div>`;
-      list.appendChild(el);
-    });
+    const list = $("logList");
+    if (!data.items.length) {
+      list.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);padding:6px 0;">No logs yet today.</div>`;
+      return;
+    }
 
-    list.querySelectorAll("[data-del]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        await fetch(`/logs/${b.dataset.del}`, { method: "DELETE" });
-        loadLogs();
-      })
-    );
-    list.querySelectorAll(".comment-form").forEach((f) =>
-      f.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = f.querySelector("input");
-        await fetch(`/logs/${f.dataset.log}/comments`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ author: "Coach", body: input.value.trim() }),
-        });
-        loadLogs();
-      })
-    );
-  } catch (err) {
-    console.error("Failed to load logs:", err);
+    list.innerHTML = data.items.map((item) => {
+      const badgeClass = item.status === "GREEN" ? "pill-green" : item.status === "RED" ? "pill-red" : "pill-yellow";
+      const commentsHtml = (item.comments || [])
+        .map((c) => `<div class="comment-item"><strong>${c.author}</strong> <span style="color:var(--muted);">(${c.created_at})</span>: ${c.body}</div>`)
+        .join("");
+
+      const coachForm = isCoach
+        ? `<div class="comment-form">
+             <input type="text" id="cmt-${item.id}" placeholder="Post coach note..." />
+             <button class="btn btn-primary btn-sm" style="width:auto;" onclick="postComment(${item.id})">Send</button>
+           </div>`
+        : "";
+
+      return `
+        <div class="log-item">
+          <div class="log-head">
+            <div>
+              <span class="pill ${badgeClass}">${item.status} • ${item.score}</span>
+              <strong style="margin-left:6px;">${item.product_name}</strong>
+            </div>
+            <button class="btn btn-danger" onclick="deleteLog(${item.id})">Del</button>
+          </div>
+          <div class="log-meta">
+            ${isCoach ? `<b>${item.athlete_name || "Athlete"}</b> • ` : ""}${item.created_at} • Caff: ${item.caffeine_mg}mg • Prot: ${item.protein_supp_g}g • Zinc: ${item.zinc_mg}mg
+          </div>
+          <div class="comment-box">
+            ${commentsHtml || `<div style="font-size:0.72rem;color:var(--muted);">No coach comments yet.</div>`}
+            ${coachForm}
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (e) {
+    console.error(e);
   }
 }
 
-loadSettings().then(loadLogs);
+async function postComment(logId) {
+  const input = $(`cmt-${logId}`);
+  const body = (input.value || "").trim();
+  if (!body) return;
+  await api(`/logs/${logId}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
+  await loadLogs();
+}
+
+async function deleteLog(logId) {
+  await api(`/logs/${logId}`, { method: "DELETE" });
+  await loadLogs();
+}
+
+checkSession();

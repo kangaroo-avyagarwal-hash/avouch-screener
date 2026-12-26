@@ -1,0 +1,17 @@
+{
+
+"name": "AVOUCH",
+
+"short_name": "AVOUCH",
+
+"start_url": "/",
+
+"display": "standalone",
+
+"background_color": "#07090e",
+
+"theme_color": "#00e676",
+
+"description": "Athletic supplement scoreboard and NSF verification scanner."
+
+}
