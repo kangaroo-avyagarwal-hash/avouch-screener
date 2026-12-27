@@ -3,38 +3,48 @@ import re
 import json
 import time
 import base64
+from io import BytesIO
 import secrets
 import string
+import unicodedata
+import math
 from datetime import datetime
 from difflib import SequenceMatcher
 from functools import wraps
+from urllib.parse import quote_plus
 import requests
 import psycopg2
 from psycopg2.extras import RealDictCursor
-from flask import Flask, request, jsonify, send_from_directory, session
+from flask import Flask, request, jsonify, send_from_directory, send_file, session
 from werkzeug.security import generate_password_hash, check_password_hash
-from lot_verifier import extract_lot_code_with_vision, verify_lot_against_nsf
+from lot_verifier import (
+    extract_lot_code_with_vision,
+    verify_lot_against_bscg,
+    verify_lot_against_informed_sport,
+    verify_lot_against_nsf,
+)
 
 app = Flask(__name__, static_folder="static")
-app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-in-render")
+secret_key = os.getenv("SECRET_KEY")
+if not secret_key and os.getenv("RENDER", "").lower() == "true":
+    raise RuntimeError("Set SECRET_KEY in the production environment before starting the app.")
+app.secret_key = secret_key or secrets.token_hex(32)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "false").lower() == "true",
+    MAX_CONTENT_LENGTH=24 * 1024 * 1024,
 )
 
 BASE_DIR = os.path.dirname(__file__)
 REGISTRY_PATH = os.path.join(BASE_DIR, "certified_registry.json")
+BSCG_REGISTRY_PATH = os.path.join(BASE_DIR, "bscg_registry.json")
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 _REGISTRY_CACHE = None
+_REGISTRY_MTIME = None
 _BRANDS_CACHE = None
 
-GEMINI_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-3.6-flash",
-    "gemini-3.1-flash-lite",
-    "gemini-helium",
-]
+GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-2.0-flash").split(",") if m.strip()]
 
 SPORT_THRESHOLDS = {
     "general": {"label": "General Athlete", "caffeine_mg": 200, "zinc_mg": 34, "protein_supp_g": 40, "non_rx_count": 2},
@@ -65,10 +75,12 @@ BUDGET_FOOD_SWAPS = {
 
 BANNED_TERMS = {
     "dmaa", "1,3-dimethylamylamine", "dmha", "octodrine", "ephedra", "ephedrine",
-    "sarm", "ostarine", "mk-2866", "ligandrol", "lgd-4033", "rad-140", "testolone",
+    "sarm", "sarms", "ostarine", "mk-2866", "ligandrol", "lgd-4033", "rad-140", "testolone",
     "cardarine", "gw-501516", "andarine", "yk-11", "clenbuterol", "yohimbine",
     "synephrine", "higenamine", "oxilofrine", "b-methylphenethylamine", "bmpea",
 }
+
+RISK_TERMS = set(RISK_INGREDIENT_INFO)
 
 INGREDIENT_INFO = {
     "creatine": "Supports short, high-intensity bursts & strength recovery.",
@@ -87,6 +99,59 @@ INGREDIENT_INFO = {
     "calcium": "Bone strength and muscle contraction.",
     "whey": "Fast-digesting complete dairy protein.",
     "electrolytes": "Minerals that keep you hydrated during sweat sessions.",
+}
+
+RISK_INGREDIENT_INFO = {
+    "guarana": ("Caution", "A botanical caffeine source; the caffeine amount may be hard to total."),
+    "yerba mate": ("Caution", "A botanical caffeine source; check the label for total caffeine."),
+    "green tea extract": ("Caution", "May contribute caffeine; the label may not show the full amount."),
+    "bitter orange": ("Caution", "May contain synephrine, a stimulant that needs trainer review."),
+    "synephrine": ("Caution", "Stimulant ingredient; verify eligibility with your trainer."),
+    "yohimbe": ("Caution", "Stimulant botanical with medication and eligibility concerns."),
+    "yohimbine": ("Caution", "Stimulant ingredient; verify eligibility with your trainer."),
+}
+
+BANNED_NOTES = {
+    "DMAA": "Prohibited stimulant associated with serious health risks and positive drug tests.",
+    "DMHA": "Stimulant with eligibility and safety concerns; do not use without qualified review.",
+    "OCTODRINE": "Stimulant sometimes marketed in workout products; it can create eligibility and health risks.",
+    "EPHEDRA": "Stimulant herb associated with serious heart and blood pressure risks.",
+    "EPHEDRINE": "Stimulant drug that is prohibited in sport and can cause serious heart risks.",
+    "SARM": "Selective androgen receptor modulator marketed for muscle or performance; prohibited in sport.",
+    "SARMS": "Selective androgen receptor modulators marketed for muscle or performance; prohibited in sport.",
+    "SARMs": "Prohibited performance-enhancing drug class; do not use.",
+    "OSTARINE": "Prohibited SARM; do not use.",
+    "MK-2866": "Ostarine, a prohibited SARM; do not use.",
+    "LIGANDROL": "LGD-4033, a prohibited SARM; do not use.",
+    "LGD-4033": "Ligandrol, a prohibited SARM; do not use.",
+    "RAD-140": "Prohibited SARM; do not use.",
+    "TESTOLONE": "RAD-140, a prohibited SARM; do not use.",
+    "CARDARINE": "GW-501516, a prohibited performance-enhancing drug; do not use.",
+    "GW-501516": "Cardarine, a prohibited performance-enhancing drug; do not use.",
+    "ANDARINE": "S-4, a prohibited SARM; do not use.",
+    "YK-11": "A muscle-building compound treated as a prohibited SARM; do not use.",
+    "CLENBUTEROL": "Powerful stimulant and bronchodilator prohibited in sport; do not use.",
+    "HIGENAMINE": "Stimulant found in some botanicals and prohibited in sport.",
+    "OXILOFRINE": "Stimulant with prohibited and health-risk concerns; do not use.",
+    "BMPEA": "Stimulant sometimes hidden in supplements; it can create health and eligibility risks.",
+    "B-METHYLPHENETHYLAMINE": "Stimulant sometimes hidden in supplements; it can create health and eligibility risks.",
+    "SYNEPHRINE": "Stimulant found in bitter orange; check eligibility and ask your trainer.",
+    "YOHIMBINE": "Stimulant flagged for trainer review; verify the exact ingredient and rules.",
+}
+
+FOOD_ALTERNATIVES = {
+    "low_risk": [
+        {"food": "Banana", "why": "Portable carbohydrate for practice.", "allergy_notes": "No major allergen; check personal allergy plan."},
+        {"food": "Oatmeal with fruit", "why": "Filling carbohydrate and fiber.", "allergy_notes": "Oats may have cross-contact with wheat; choose certified gluten-free if needed."},
+        {"food": "Greek yogurt with berries", "why": "Protein and carbohydrate from familiar foods.", "allergy_notes": "Contains milk."},
+        {"food": "Rice with eggs", "why": "Simple carbohydrate and protein.", "allergy_notes": "Contains egg; avoid cross-contact for allergies."},
+        {"food": "Apple", "why": "Portable carbohydrate and fiber.", "allergy_notes": "Check personal allergy plan."},
+    ],
+    "watch": [
+        {"food": "Energy drinks", "why": "Caffeine can be high and may be unsuitable for young athletes.", "allergy_notes": "Check caffeine, sweeteners, and all label allergens."},
+        {"food": "Pre-workout blends", "why": "May hide stimulant amounts in proprietary blends.", "allergy_notes": "Check every ingredient and allergen statement."},
+        {"food": "Herbal stimulant products", "why": "Botanical sources may contain stimulants or undeclared caffeine.", "allergy_notes": "Check ingredients and cross-contact warnings."},
+    ],
 }
 
 RECOMMENDATION_KEYWORDS = {
@@ -127,6 +192,7 @@ FILLER_TOKENS = {
     "berry", "lemon", "lime", "orange", "fruit", "punch", "mango", "grape",
     "lb", "lbs", "kg", "g", "oz", "servings", "serving", "tub", "jar", "bottle",
     "dietary", "supplement", "supplements", "nutrition", "sports", "performance",
+    "on", "us", "can", "europe", "aspac", "india",
 }
 
 
@@ -145,7 +211,7 @@ def _generate_team_code(length: int = 6) -> str:
                 cur.execute("SELECT 1 FROM users WHERE team_code = %s", (code,))
                 if not cur.fetchone():
                     return code
-    return "".join(secrets.choice(alphabet) for _ in range(length))
+    raise RuntimeError("Could not allocate a unique team code. Please retry.")
 
 
 def init_db():
@@ -181,6 +247,10 @@ def init_db():
                     created_at TEXT NOT NULL
                 )
             """)
+            cur.execute("ALTER TABLE logs ADD COLUMN IF NOT EXISTS servings DOUBLE PRECISION NOT NULL DEFAULT 1")
+            cur.execute("ALTER TABLE logs ADD COLUMN IF NOT EXISTS doctor_recommended BOOLEAN NOT NULL DEFAULT FALSE")
+            cur.execute("ALTER TABLE logs ADD COLUMN IF NOT EXISTS product_image BYTEA")
+            cur.execute("ALTER TABLE logs ADD COLUMN IF NOT EXISTS product_image_mime TEXT")
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS comments (
                     id SERIAL PRIMARY KEY,
@@ -199,6 +269,27 @@ def init_db():
                     PRIMARY KEY (user_id, key)
                 )
             """)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS trainer_reviews (
+                    id SERIAL PRIMARY KEY,
+                    share_token TEXT UNIQUE NOT NULL,
+                    team_code TEXT NOT NULL,
+                    athlete_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                    athlete_name TEXT NOT NULL,
+                    product_name TEXT NOT NULL,
+                    verdict TEXT NOT NULL,
+                    certifier TEXT,
+                    question TEXT NOT NULL DEFAULT '',
+                    answer TEXT NOT NULL DEFAULT '',
+                    lot_code TEXT,
+                    lot_photo BYTEA,
+                    lot_photo_mime TEXT,
+                    lot_photo_at TEXT,
+                    created_at TEXT NOT NULL,
+                    answered_at TEXT
+                )
+            """)
+            cur.execute("ALTER TABLE trainer_reviews ADD COLUMN IF NOT EXISTS lot_photo_at TEXT")
         conn.commit()
 
 
@@ -229,7 +320,8 @@ def login_required(fn):
 def clean_text(text: str) -> str:
     if not text:
         return ""
-    text = text.lower()
+    text = unicodedata.normalize("NFKD", str(text)).lower()
+    text = re.sub(r"[\u0080-\u00ff]", " ", text)
     text = re.sub(r"[®™©]", "", text)
     text = re.sub(r"[^a-z0-9\s\-]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
@@ -239,15 +331,17 @@ def resolve_brand_alias(raw_text: str) -> str | None:
     """Safely detect standalone uppercase 'ON' (e.g. 'ON Gold Standard') without false positives."""
     if not raw_text:
         return None
-    if re.search(r"\bON\b", raw_text):
+    if re.search(r"\bON\b", raw_text, re.IGNORECASE):
         return "optimum nutrition"
     return None
 
 
 def normalize_brand(brand: str) -> str:
-    if resolve_brand_alias(brand):
-        return "optimum nutrition"
     b = clean_text(brand)
+    if b in {"on", "o n", "optimum nutrition", "optimum nutrition inc", "optimum nutrition inc."}:
+        return "optimum nutrition"
+    if b in {"oreha sesshu su", "oreha sesshu", "oreha seshu su"}:
+        return "optimum nutrition"
     return BRAND_ALIASES.get(b, b)
 
 
@@ -263,22 +357,67 @@ def _get_item_name(item: dict) -> str:
 
 def _is_trusted_cert(item: dict) -> bool:
     cert = str(item.get("certifier") or item.get("cert") or "").lower()
-    return any(k in cert for k in ("nsf", "informed sport", "informed choice", "informed"))
+    return any(k in cert for k in ("nsf certified for sport", "informed sport", "bscg certified drug free"))
+
+
+def _certification_details(item: dict | None, brand: str, product: str) -> dict | None:
+    if not item:
+        return None
+    certifier = str(item.get("certifier") or item.get("cert") or "Certified registry")
+    query = quote_plus(f"{brand} {product}".strip())
+    cert_lower = certifier.lower()
+    if "nsf" in cert_lower:
+        url = f"https://www.nsfsport.com/certified-products/search-results.php?keyword={query}"
+    elif "informed sport" in cert_lower:
+        url = f"https://sport.wetestyoutrust.com/supplement-search?search={query}"
+    elif "bscg" in cert_lower:
+        url = "https://www.bscg.org/certified-drug-free-database"
+    else:
+        url = None
+    checked_at = datetime.now().astimezone().isoformat(timespec="seconds")
+    return {
+        "brand": item.get("brand", ""),
+        "product_name": _get_item_name(item),
+        "certifier": certifier,
+        "last_checked": checked_at,
+        "official_url": url,
+    }
 
 
 def load_registry() -> list:
-    global _REGISTRY_CACHE
-    if _REGISTRY_CACHE is not None:
-        return _REGISTRY_CACHE
-    if not os.path.exists(REGISTRY_PATH):
+    global _REGISTRY_CACHE, _REGISTRY_MTIME, _BRANDS_CACHE
+    try:
+        mtime = (os.path.getmtime(REGISTRY_PATH), os.path.getmtime(BSCG_REGISTRY_PATH) if os.path.exists(BSCG_REGISTRY_PATH) else 0)
+    except OSError:
         _REGISTRY_CACHE = []
+        _REGISTRY_MTIME = None
+        _BRANDS_CACHE = None
+        return _REGISTRY_CACHE
+    if _REGISTRY_CACHE is not None and mtime == _REGISTRY_MTIME:
         return _REGISTRY_CACHE
     try:
         with open(REGISTRY_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
-            _REGISTRY_CACHE = data if isinstance(data, list) else []
+        if not isinstance(data, list):
+            data = []
+        bscg = []
+        if os.path.exists(BSCG_REGISTRY_PATH):
+            try:
+                with open(BSCG_REGISTRY_PATH, "r", encoding="utf-8") as f:
+                    bscg_data = json.load(f)
+                if isinstance(bscg_data, list):
+                    bscg = bscg_data
+            except (json.JSONDecodeError, OSError) as exc:
+                app.logger.error("Could not load BSCG registry: %s", exc)
+        unique = {}
+        for item in [*data, *bscg]:
+            key = (str(item.get("brand") or "").strip().lower(), clean_text(_get_item_name(item)), str(item.get("certifier") or item.get("cert") or "").strip().lower())
+            unique.setdefault(key, item)
+        _REGISTRY_CACHE = list(unique.values())
     except (json.JSONDecodeError, OSError):
         _REGISTRY_CACHE = []
+    _REGISTRY_MTIME = mtime
+    _BRANDS_CACHE = None
     return _REGISTRY_CACHE
 
 
@@ -310,7 +449,7 @@ def _extract_ingredient_set(text: str) -> set[str]:
     return tokens
 
 
-def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", exclude_name: str = "", limit: int = 3) -> list:
+def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", exclude_name: str = "", limit: int = 3, flagged_terms: list[str] | None = None) -> list:
     registry = load_registry()
     ex_brand = normalize_brand(exclude_brand)
     ex_name = clean_text(exclude_name)
@@ -325,6 +464,14 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
         kw for kw in RECOMMENDATION_KEYWORDS
         if re.search(rf"\b{re.escape(kw)}\b", scanned_norm)
     }
+    if flagged_terms:
+        # Recommend safer products in the same broad supplement category.
+        if any(term.lower() in {"dmaa", "dmha", "octodrine", "ephedrine", "synephrine", "yohimbine"} for term in flagged_terms):
+            target_keywords.update({"pre-workout", "preworkout", "energy", "caffeine"})
+        if any(term.lower() in {"sarm", "ostarine", "mk-2866", "ligandrol", "lgd-4033", "rad-140", "cardarine"} for term in flagged_terms):
+            target_keywords.update({"recovery", "protein", "creatine"})
+        if not target_keywords:
+            target_keywords.update({"protein", "recovery", "creatine"})
 
     scored = []
     for item in registry:
@@ -416,7 +563,8 @@ def analyze_labels_with_vision(front_bytes: bytes, front_mime: str, ing_bytes: b
         raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
 
     known_brands = get_known_brands()
-    brand_hint = ", ".join(known_brands[:250])
+    preferred_brands = ["Optimum Nutrition", "ON", *known_brands]
+    brand_hint = ", ".join(list(dict.fromkeys(preferred_brands))[:250])
 
     prompt = f"""You are reading two photos of a dietary supplement:
 Image 1: Front label of the product.
@@ -434,8 +582,12 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
   "has_proprietary_blend": true or false,
   "estimated_caffeine_mg": 0,
   "estimated_zinc_mg": 0,
-  "estimated_protein_g": 0
+  "estimated_protein_g": 0,
+  "unreadable": false,
+  "unreadable_fields": []
 }}"""
+
+    prompt += " Read the full ingredient panel visually. Do not guess missing text or amounts; use an empty ingredient list when it cannot be read. Set unreadable true if either image is too blurry, obscured, or incomplete to identify the product or ingredients. For estimated amounts, use only quantities clearly printed for one serving; use 0 when an amount is absent or hidden."
 
     payload = {
         "contents": [{
@@ -495,7 +647,7 @@ def _token_overlap(a_tokens: set[str], b_tokens: set[str]) -> float:
     return inter / union
 
 
-def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
+def match_registry_structured(brand_in: str, product_in: str, certifier_filter: str = "") -> dict | None:
     b_clean = normalize_brand(brand_in)
     # If brand is blank or ambiguous, check if standalone uppercase "ON" appears in product name
     if not b_clean:
@@ -505,13 +657,15 @@ def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
 
     p_clean = clean_text(product_in)
     p_tokens = tokenize_product(product_in)
-    if not p_clean and not b_clean:
+    if not p_clean:
         return None
 
     best_item, best_score = None, 0.0
     top_candidates = []
 
     for item in load_registry():
+        if certifier_filter and certifier_filter.lower() not in str(item.get("certifier") or item.get("cert") or "").lower():
+            continue
         raw_r_brand = item.get("brand", "")
         raw_r_name = _get_item_name(item)
         r_brand = normalize_brand(raw_r_brand)
@@ -539,11 +693,18 @@ def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
         if r_brand and b_clean and brand_sim < 0.78:
             continue
 
+        # A product-only scan is not enough to verify a brand-specific product.
+        if r_brand and not b_clean and prod_sim < 0.96:
+            continue
+
         is_generic = r_name in GENERIC_NAMES or p_clean in GENERIC_NAMES or len(r_tokens) <= 1
         if r_brand and is_generic and brand_sim < 0.82:
             continue
 
-        if prod_sim >= 0.72 and combined > best_score:
+        # Certification verdicts require the same normalized product and brand.
+        exact_product = bool(p_tokens and r_tokens and p_tokens == r_tokens)
+        exact_brand = bool(b_clean and r_brand and b_clean == r_brand)
+        if exact_product and exact_brand and combined > best_score:
             best_score, best_item = combined, item
 
     if best_item and best_score >= 0.78:
@@ -565,7 +726,35 @@ def match_registry_structured(brand_in: str, product_in: str) -> dict | None:
 
 def find_terms(text: str, term_set) -> list:
     normalized = clean_text(text)
-    return sorted([t.upper() for t in term_set if re.search(rf"\b{re.escape(t)}\b", normalized)])
+    found = []
+    for term in term_set:
+        normalized_term = clean_text(term)
+        if normalized_term and re.search(rf"(?<!\w){re.escape(normalized_term)}(?!\w)", normalized):
+            found.append(str(term).upper())
+    return sorted(found)
+
+
+def build_ingredient_details(all_ingredients: list[str], bad_terms: list[str], risk_terms: list[str], good_terms: list[str], has_proprietary_blend: bool) -> list[dict]:
+    details = []
+    for term in bad_terms:
+        details.append({"name": term, "status": "bad", "note": BANNED_NOTES.get(term, "Flagged substance; ask your trainer before using this product.")})
+    for term in risk_terms:
+        _, note = RISK_INGREDIENT_INFO.get(term.lower(), ("Caution", "Ask your trainer to review this ingredient."))
+        details.append({"name": term, "status": "caution", "note": note})
+    for term in good_terms:
+        details.append({"name": term, "status": "good", "note": INGREDIENT_INFO.get(term.lower(), "Common sports nutrition ingredient.")})
+    classified = {term.lower() for term in [*bad_terms, *risk_terms, *good_terms]}
+    for ingredient in all_ingredients:
+        name = str(ingredient).strip()
+        if name and name.lower() not in classified:
+            details.append({"name": name, "status": "other", "note": "Ingredient read from the label; no automatic risk category was assigned."})
+    if has_proprietary_blend:
+        details.append({
+            "name": "Proprietary blend",
+            "status": "caution",
+            "note": "This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer.",
+        })
+    return details
 
 
 def calculate_label_score(matched, bad_ingredients, good_ingredients, has_proprietary_blend) -> dict:
@@ -590,15 +779,16 @@ def calculate_label_score(matched, bad_ingredients, good_ingredients, has_propri
 
 def _safe_float(val, default=0.0) -> float:
     try:
-        return float(val) if val not in (None, "") else default
-    except (ValueError, TypeError):
+        number = float(val) if val not in (None, "") else default
+        return number if math.isfinite(number) else default
+    except (ValueError, TypeError, OverflowError):
         return default
 
 
 def _safe_int(val, default=0) -> int:
     try:
         return int(float(val)) if val not in (None, "") else default
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         return default
 
 
@@ -612,7 +802,27 @@ def get_active_thresholds(user_id: int | None = None) -> dict:
     sport_key = rows.get("sport", "general")
     base = SPORT_THRESHOLDS.get(sport_key, SPORT_THRESHOLDS["general"]).copy()
     base["sport"] = sport_key
-    for k in ("caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
+    age = _safe_int(rows.get("age_years"), 0)
+    base["age_years"] = age or None
+    base["age_required"] = age <= 0
+    if not age or age < 12:
+        base["caffeine_mg"] = 0
+    elif age and age <= 18:
+        base["caffeine_mg"] = 100
+    else:
+        base["caffeine_mg"] = 400
+    if not age or age <= 3:
+        base["zinc_mg"] = 7
+    elif age <= 8:
+        base["zinc_mg"] = 12
+    elif age <= 13 and age > 0:
+        base["zinc_mg"] = 23
+    elif age <= 18 and age > 0:
+        base["zinc_mg"] = 34
+    else:
+        base["zinc_mg"] = 40
+    # Caffeine and zinc are age-based general limits.
+    for k in ("protein_supp_g", "non_rx_count"):
         if k in rows:
             base[k] = _safe_float(rows[k], base[k])
     return base
@@ -623,13 +833,15 @@ def get_active_thresholds(user_id: int | None = None) -> dict:
 @app.route("/auth/signup", methods=["POST"])
 def signup():
     d = request.get_json(silent=True) or {}
-    name = (d.get("name") or "").strip()
-    email = (d.get("email") or "").strip().lower()
+    if not isinstance(d, dict):
+        return jsonify({"error": "Invalid signup request."}), 400
+    name = str(d.get("name") or "").strip()
+    email = str(d.get("email") or "").strip().lower()
     password = d.get("password") or ""
-    role = (d.get("role") or "athlete").strip().lower()
-    team_code_in = (d.get("team_code") or "").strip().upper()
+    role = str(d.get("role") or "athlete").strip().lower()
+    team_code_in = str(d.get("team_code") or "").strip().upper()
 
-    if not name or not email or len(password) < 6:
+    if not name or len(name) > 100 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or not isinstance(password, str) or not 6 <= len(password) <= 256:
         return jsonify({"error": "Name, valid email, and a password (6+ chars) are required."}), 400
     if role not in ("athlete", "coach"):
         return jsonify({"error": "Role must be athlete or coach."}), 400
@@ -671,7 +883,9 @@ def signup():
 @app.route("/auth/login", methods=["POST"])
 def login():
     d = request.get_json(silent=True) or {}
-    email = (d.get("email") or "").strip().lower()
+    if not isinstance(d, dict):
+        return jsonify({"error": "Invalid login request."}), 400
+    email = str(d.get("email") or "").strip().lower()
     password = d.get("password") or ""
     if not email or not password:
         return jsonify({"error": "Email and password required."}), 400
@@ -715,13 +929,20 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "registry_count": len(load_registry()), "db": "postgres"})
+    return jsonify({"status": "ok", "registry_count": len(load_registry()), "database_configured": bool(DATABASE_URL)})
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"error": "Image uploads must be 24 MB or smaller."}), 413
 
 
 @app.route("/recheck", methods=["POST"])
 def recheck():
     """Re-runs registry matching when a user manually edits a misread brand/product name."""
     d = request.get_json(silent=True) or {}
+    if not isinstance(d, dict):
+        return jsonify({"error": "Invalid re-check request."}), 400
     brand = str(d.get("brand") or "").strip()
     product = str(d.get("product") or "").strip()
     bad_terms = d.get("flagged_terms") or []
@@ -732,20 +953,15 @@ def recheck():
     screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
 
     if bad_terms:
-        status, headline, message = "RED", "SKIP THIS TUB", f"Flagged ingredient(s) found on {brand} {product}."
+        status, headline, message = "RED", "BANNED INGREDIENT FOUND", "A flagged or prohibited ingredient was detected. Do not use this product; ask your trainer."
     elif matched:
-        cert = str(matched.get("certifier") or matched.get("cert") or "").strip()
-        is_nsf = "nsf" in cert.lower()
-        headline = "NSF REGISTRY MATCH" if is_nsf else f"REGISTRY MATCH ({cert.upper() or 'UNCONFIRMED'})"
-        status, message = (
-            "GREEN",
-            f"Matched {matched.get('brand', '')} {_get_item_name(matched)} in your registry. Verify the lot code on your exact tub to confirm.",
-        )
+        details = _certification_details(matched, brand, product)
+        status, headline, message = "GREEN", "CERTIFIED", f"Exact product match found: {details['brand']} {details['product_name']} ({details['certifier']})."
     else:
         status, headline, message = (
             "YELLOW",
-            "UNVERIFIED",
-            f"{brand} {product} was not found in your certified registry. Check the spelling or verify directly on NSF.",
+            "NOT VERIFIED — ASK YOUR TRAINER",
+            f"{brand} {product} was not found as an exact product match in the connected registries.",
         )
 
     return jsonify({
@@ -755,6 +971,7 @@ def recheck():
         "detected_brand": brand,
         "detected_product": product,
         "certifier": matched.get("certifier") or matched.get("cert") if matched else None,
+        "registry_match": _certification_details(matched, brand, product),
         "screening_score": screening_score,
     })
 
@@ -765,11 +982,17 @@ def scan():
     ing_file = request.files.get("ingredients_image")
     if not front_file or not ing_file:
         return jsonify({"error": "Upload both the front label and ingredients photo."}), 400
+    allowed_mimes = {"image/jpeg", "image/png", "image/webp"}
+    for file in (front_file, ing_file):
+        if file.mimetype not in allowed_mimes:
+            return jsonify({"error": "Use JPEG, PNG, or WebP label photos."}), 400
 
     try:
+        front_bytes = front_file.read()
+        ing_bytes = ing_file.read()
         vision = analyze_labels_with_vision(
-            front_file.read(), front_file.mimetype or "image/png",
-            ing_file.read(), ing_file.mimetype or "image/png",
+            front_bytes, front_file.mimetype or "image/png",
+            ing_bytes, ing_file.mimetype or "image/png",
         )
     except Exception as exc:
         app.logger.error("Vision AI failed: %s", exc)
@@ -789,83 +1012,87 @@ def scan():
     has_prop = bool(vision.get("has_proprietary_blend", False))
 
     bad_terms = find_terms(ing_text, BANNED_TERMS)
+    risk_terms = find_terms(ing_text, RISK_TERMS)
     good_terms = find_terms(ing_text, set(INGREDIENT_INFO.keys()))
-    ingredient_details = [
-        {"name": t, "status": "bad", "note": "Flagged / banned term — do not take."} for t in bad_terms
-    ] + [
-        {"name": t, "status": "good", "note": INGREDIENT_INFO.get(t.lower(), "Common sports ingredient.")} for t in good_terms
-    ]
+    ingredient_details = build_ingredient_details([str(i) for i in ing_list], bad_terms, risk_terms, good_terms, has_prop)
 
-    matched = match_registry_structured(brand, product)
+    readable = bool(brand and product and ing_text) and not bool(vision.get("unreadable", False))
+    matched = match_registry_structured(brand, product) if readable else None
     screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
-    recommendations = get_recommendations(ing_text, brand, product)
+    recommendations = get_recommendations(ing_text, brand, product, limit=3, flagged_terms=bad_terms) if bad_terms or not matched else []
 
     user = current_user()
     today = datetime.now().strftime("%Y-%m-%d")
-    est_caff = _safe_float(vision.get("estimated_caffeine_mg"))
-    est_zinc = _safe_float(vision.get("estimated_zinc_mg"))
-    est_prot = _safe_float(vision.get("estimated_protein_g"))
+    servings = max(0.25, min(20.0, _safe_float(request.form.get("servings"), 1.0)))
+    est_caff = 0.0 if has_prop else max(0.0, _safe_float(vision.get("estimated_caffeine_mg")))
+    est_zinc = 0.0 if has_prop else max(0.0, _safe_float(vision.get("estimated_zinc_mg")))
+    est_prot = max(0.0, _safe_float(vision.get("estimated_protein_g")))
 
-    cur_caff = cur_zinc = cur_prot = cur_count = 0
+    existing_logs = []
     if user:
         with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """SELECT COALESCE(SUM(caffeine_mg), 0) AS caff,
-                              COALESCE(SUM(zinc_mg), 0) AS zinc,
-                              COALESCE(SUM(protein_supp_g), 0) AS prot,
-                              COALESCE(SUM(CASE WHEN is_non_prescribed = 1 THEN 1 ELSE 0 END), 0) AS cnt
-                       FROM logs WHERE date_str = %s AND user_id = %s""",
+                    "SELECT product_name, caffeine_mg, zinc_mg, protein_supp_g FROM logs WHERE date_str = %s AND user_id = %s ORDER BY id ASC",
                     (today, user["id"]),
                 )
-                row = cur.fetchone()
-                cur_caff, cur_zinc, cur_prot, cur_count = row["caff"], row["zinc"], row["prot"], row["cnt"]
+                existing_logs = [dict(row) for row in cur.fetchall()]
 
     thresholds = get_active_thresholds(user["id"] if user else None)
-    exceeded = []
-    if cur_caff + est_caff > thresholds["caffeine_mg"]:
-        exceeded.append("caffeine")
-    if cur_zinc + est_zinc > thresholds["zinc_mg"]:
-        exceeded.append("zinc")
-    if cur_prot + est_prot > thresholds["protein_supp_g"]:
-        exceeded.append("protein")
-    if cur_count + 1 > thresholds["non_rx_count"]:
-        exceeded.append("non_rx_count")
-
-    food_swap_triggered = len(exceeded) > 0
-    food_swaps = []
-    if food_swap_triggered:
-        if "caffeine" in exceeded or est_caff > 0:
-            food_swaps.extend(BUDGET_FOOD_SWAPS["energy"])
-        if "protein" in exceeded or est_prot > 0:
-            food_swaps.extend(BUDGET_FOOD_SWAPS["protein"])
-        if "zinc" in exceeded or est_zinc > 0 or not food_swaps:
-            food_swaps.extend(BUDGET_FOOD_SWAPS["vitamins"])
-        recommendations = []
-        food_swaps = food_swaps[:4]
+    totals_before = {
+        "caffeine_mg": sum(_safe_float(row["caffeine_mg"]) for row in existing_logs),
+        "zinc_mg": sum(_safe_float(row["zinc_mg"]) for row in existing_logs),
+        "protein_supp_g": sum(_safe_float(row["protein_supp_g"]) for row in existing_logs),
+    }
+    intake = {"caffeine_mg": est_caff * servings, "zinc_mg": est_zinc * servings, "protein_supp_g": est_prot * servings}
+    exceeded = [key for key in intake if totals_before[key] + intake[key] > thresholds[key]]
+    over_limit_products = []
+    for key in exceeded:
+        running = 0.0
+        for row in existing_logs:
+            prior = running
+            running += _safe_float(row[key])
+            if prior <= thresholds[key] < running:
+                over_limit_products.append(row["product_name"])
+                break
+        if totals_before[key] <= thresholds[key] < totals_before[key] + intake[key]:
+            over_limit_products.append(f"{brand} {product}".strip())
+    over_limit_products = list(dict.fromkeys(name for name in over_limit_products if name))
 
     if bad_terms:
-        status, headline, message = "RED", "SKIP THIS TUB", f"Flagged ingredient(s) found on {brand} {product}."
-    elif food_swap_triggered:
-        status, headline, message = (
-            "YELLOW",
-            "LIMIT REACHED — EAT REAL FOOD",
-            f"Adding {brand} {product} pushes you past your daily limit ({', '.join(exceeded)}). Grab budget whole food instead.",
-        )
+        status, headline = "RED", "BANNED INGREDIENT FOUND"
+        message = "A flagged or prohibited ingredient was detected. Do not use this product; ask your trainer."
     elif matched:
-        cert = str(matched.get("certifier") or matched.get("cert") or "").strip()
-        is_nsf = "nsf" in cert.lower()
-        headline = "NSF REGISTRY MATCH" if is_nsf else f"REGISTRY MATCH ({cert.upper() or 'UNCONFIRMED'})"
-        status, message = (
-            "GREEN",
-            f"Matched {matched.get('brand', '')} {_get_item_name(matched)} in your registry. Verify the lot code on your exact tub to confirm.",
-        )
+        status, headline = "GREEN", "CERTIFIED"
+        certifier = str(matched.get("certifier") or matched.get("cert") or "certified")
+        message = f"Exact product match found: {matched.get('brand', '')} {_get_item_name(matched)} ({certifier})."
     else:
-        status, headline, message = (
-            "YELLOW",
-            "UNVERIFIED",
-            f"No banned terms seen on {brand} {product}, but it's NOT in our certified registry. Contamination risk remains.",
-        )
+        status, headline = "YELLOW", "NOT VERIFIED - ASK YOUR TRAINER"
+        message = "The label was unreadable or no exact product match was found in the connected certification registries."
+
+    certification = _certification_details(matched, brand, product)
+    intake_warning = None
+    if exceeded:
+        limit_names = {"caffeine_mg": "caffeine", "zinc_mg": "zinc", "protein_supp_g": "supplement protein"}
+        intake_warning = "Over the general limit for " + ", ".join(limit_names.get(key, key) for key in exceeded)
+    food_alternatives = FOOD_ALTERNATIVES if bad_terms or exceeded else {"low_risk": [], "watch": []}
+    food_swaps = []
+    if bad_terms or exceeded:
+        food_swaps = BUDGET_FOOD_SWAPS["energy"] + BUDGET_FOOD_SWAPS["protein"] + BUDGET_FOOD_SWAPS["vitamins"]
+
+    review_share_url = None
+    if user and user["role"] == "athlete" and status != "GREEN":
+        share_token = secrets.token_urlsafe(24)
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO trainer_reviews
+                       (share_token, team_code, athlete_id, athlete_name, product_name, verdict, certifier, created_at)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                    (share_token, user["team_code"], user["id"], user["name"], f"{brand} {product}".strip(), headline, certification["certifier"] if certification else None, datetime.now().astimezone().isoformat(timespec="seconds")),
+                )
+            conn.commit()
+        review_share_url = f"{request.host_url.rstrip('/')}/trainer/{share_token}"
 
     return jsonify({
         "status": status,
@@ -873,21 +1100,26 @@ def scan():
         "message": message,
         "detected_brand": brand,
         "detected_product": product,
-        "certifier": matched.get("certifier") or matched.get("cert") if matched else None,
+        "certifier": certification["certifier"] if certification else None,
+        "registry_match": certification,
         "flagged_terms": bad_terms,
+        "risk_terms": risk_terms,
         "good_ingredients": good_terms,
         "ingredient_details": ingredient_details,
         "has_proprietary_blend": has_prop,
+        "proprietary_blend_warning": "This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer." if has_prop else None,
         "screening_score": screening_score,
-        "recommendations": recommendations,
-        "food_swap_triggered": food_swap_triggered,
-        "exceeded_limits": exceeded,
+        "recommendations": recommendations[:3],
+        "food_alternatives": food_alternatives,
         "food_swaps": food_swaps,
-        "nutrition_estimate": {
-            "caffeine_mg": est_caff,
-            "zinc_mg": est_zinc,
-            "protein_g": est_prot,
-        },
+        "intake_warning": intake_warning,
+        "exceeded_limits": exceeded,
+        "over_limit_products": over_limit_products,
+        "servings": servings,
+        "nutrition_estimate": {"caffeine_mg": est_caff, "zinc_mg": est_zinc, "protein_g": est_prot},
+        "thresholds": thresholds,
+        "trainer_share_url": review_share_url,
+        "review_requested": bool(review_share_url),
     })
 
 
@@ -916,8 +1148,30 @@ def verify_lot():
 
     try:
         matched = match_registry_structured(brand, product)
-        cached_lots = matched.get("lots") if matched else None
-        result = verify_lot_against_nsf(brand, product, lot_code, cached_lots)
+        cert = str((matched or {}).get("certifier") or (matched or {}).get("cert") or "").lower()
+        cached_lots = matched.get("lots") if matched and "nsf certified for sport" in cert else None
+        nsf_result = verify_lot_against_nsf(brand, product, lot_code, cached_lots)
+        if nsf_result.get("lot_verified"):
+            result = nsf_result
+        else:
+            sport_result = verify_lot_against_informed_sport(brand, product, lot_code)
+            if sport_result.get("lot_verified"):
+                result = sport_result
+            else:
+                bscg_match = match_registry_structured(brand, product, "bscg certified drug free")
+                bscg_result = verify_lot_against_bscg(brand, product, lot_code, bscg_match.get("lots") if bscg_match else None)
+                result = bscg_result if bscg_result.get("lot_verified") else {
+                "lot_verified": False,
+                "source": "nsf_informed_sport_bscg",
+                "lot_code": lot_code,
+                "message": (
+                    "This lot was not confirmed automatically by NSF, Informed Sport, or BSCG. "
+                    f"The registry match is {cert.title() if cert else 'unconfirmed'}; check the exact product and batch at the official listings."
+                ),
+                "nsf_verify_url": nsf_result.get("verify_url"),
+                "informed_sport_verify_url": sport_result.get("verify_url"),
+                "bscg_verify_url": bscg_result.get("verify_url"),
+            }
         return jsonify(result)
     except Exception as exc:
         app.logger.error("Lot verification failed: %s", exc)
@@ -928,15 +1182,159 @@ def verify_lot():
         })
 
 
+@app.route("/trainer/<share_token>")
+def trainer_share_page(share_token: str):
+    return send_from_directory(app.static_folder, "trainer.html")
+
+
+@app.route("/trainer-reviews", methods=["POST"])
+@login_required
+def create_trainer_review(user):
+    if user["role"] != "athlete":
+        return jsonify({"error": "Only athletes can send trainer review requests."}), 403
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid review request."}), 400
+    product_name = str(data.get("product_name") or "").strip()[:200]
+    verdict = str(data.get("verdict") or "NOT VERIFIED").strip()[:100]
+    certifier = str(data.get("certifier") or "").strip()[:100] or None
+    if not product_name:
+        return jsonify({"error": "Product name is required."}), 400
+    token = secrets.token_urlsafe(24)
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """INSERT INTO trainer_reviews
+                   (share_token, team_code, athlete_id, athlete_name, product_name, verdict, certifier, created_at)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                (token, user["team_code"], user["id"], user["name"], product_name, verdict, certifier, datetime.now().astimezone().isoformat(timespec="seconds")),
+            )
+        conn.commit()
+    return jsonify({"share_url": f"{request.host_url.rstrip('/')}/trainer/{token}"}), 201
+
+
+@app.route("/api/trainer/<share_token>", methods=["GET"])
+def trainer_share_get(share_token: str):
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT product_name, verdict, certifier, question, answer, lot_code, lot_photo_at, created_at, answered_at FROM trainer_reviews WHERE share_token = %s",
+                (share_token,),
+            )
+            row = cur.fetchone()
+    if not row:
+        return jsonify({"error": "Trainer link not found."}), 404
+    return jsonify(dict(row))
+
+
+@app.route("/api/trainer/<share_token>/lot-photo", methods=["GET"])
+def trainer_share_lot_photo(share_token: str):
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT lot_photo, lot_photo_mime FROM trainer_reviews WHERE share_token = %s", (share_token,))
+            row = cur.fetchone()
+    if not row or not row["lot_photo"]:
+        return jsonify({"error": "No lot photo was attached."}), 404
+    return send_file(BytesIO(row["lot_photo"]), mimetype=row["lot_photo_mime"] or "image/jpeg", download_name="lot-photo")
+
+
+@app.route("/api/trainer/<share_token>/question", methods=["POST"])
+def trainer_share_question(share_token: str):
+    question = (request.form.get("question") or "").strip()
+    lot_code = (request.form.get("lot_code") or "").strip()[:100]
+    lot_file = request.files.get("lot_photo")
+    if not question or len(question) > 2000:
+        return jsonify({"error": "Write a question (up to 2,000 characters)."}), 400
+    if lot_file and lot_file.mimetype not in {"image/jpeg", "image/png", "image/webp"}:
+        return jsonify({"error": "Use a JPEG, PNG, or WebP lot photo."}), 400
+    photo_bytes = lot_file.read() if lot_file else None
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """UPDATE trainer_reviews SET question = %s, lot_code = %s, lot_photo = %s,
+                   lot_photo_mime = %s, lot_photo_at = %s WHERE share_token = %s RETURNING id""",
+                (question, lot_code or None, photo_bytes, lot_file.mimetype if lot_file else None,
+                 datetime.now().astimezone().isoformat(timespec="seconds") if lot_file else None, share_token),
+            )
+            row = cur.fetchone()
+        conn.commit()
+    if not row:
+        return jsonify({"error": "Trainer link not found."}), 404
+    return jsonify({"ok": True, "message": "Your question was sent to the trainer."})
+
+
+@app.route("/trainer-reviews", methods=["GET"])
+@login_required
+def trainer_reviews(user):
+    if user["role"] != "coach":
+        return jsonify({"error": "Only trainers can view team review requests."}), 403
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """SELECT id, athlete_name, product_name, verdict, certifier, question, answer,
+                          lot_code, lot_photo_at, (lot_photo IS NOT NULL) AS has_lot_photo, created_at, answered_at
+                   FROM trainer_reviews WHERE team_code = %s ORDER BY id DESC LIMIT 100""",
+                (user["team_code"],),
+            )
+            rows = [dict(row) for row in cur.fetchall()]
+    return jsonify({"items": rows, "pending": sum(1 for row in rows if not row["answered_at"])})
+
+
+@app.route("/trainer-reviews/<int:review_id>/lot-photo", methods=["GET"])
+@login_required
+def trainer_review_lot_photo(user, review_id: int):
+    if user["role"] != "coach":
+        return jsonify({"error": "Only trainers can view team lot photos."}), 403
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT lot_photo, lot_photo_mime FROM trainer_reviews WHERE id = %s AND team_code = %s", (review_id, user["team_code"]))
+            row = cur.fetchone()
+    if not row or not row["lot_photo"]:
+        return jsonify({"error": "No lot photo was attached."}), 404
+    return send_file(BytesIO(row["lot_photo"]), mimetype=row["lot_photo_mime"] or "image/jpeg", download_name="lot-photo")
+
+
+@app.route("/trainer-reviews/<int:review_id>/answer", methods=["POST"])
+@login_required
+def answer_trainer_review(user, review_id: int):
+    if user["role"] != "coach":
+        return jsonify({"error": "Only trainers can answer review requests."}), 403
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid trainer response."}), 400
+    answer = str(data.get("answer") or "").strip()
+    if not answer or len(answer) > 2000:
+        return jsonify({"error": "Write an answer (up to 2,000 characters)."}), 400
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """UPDATE trainer_reviews SET answer = %s, answered_at = %s
+                   WHERE id = %s AND team_code = %s RETURNING id""",
+                (answer, datetime.now().astimezone().isoformat(timespec="seconds"), review_id, user["team_code"]),
+            )
+            row = cur.fetchone()
+        conn.commit()
+    if not row:
+        return jsonify({"error": "Review request not found on your team."}), 404
+    return jsonify({"ok": True})
+
+
 @app.route("/settings", methods=["GET", "POST"])
 @login_required
 def settings(user):
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({"error": "Invalid settings request."}), 400
         with get_db() as conn:
             with conn.cursor() as cur:
-                for k in ("sport", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
+                for k in ("sport", "age_years", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
                     if k in data and data[k] not in (None, ""):
+                        if k == "age_years":
+                            age = _safe_int(data[k], 0)
+                            if not 1 <= age <= 100:
+                                return jsonify({"error": "Enter an age from 1 to 100 for age-based limits."}), 400
+                            data[k] = age
                         cur.execute(
                             """INSERT INTO user_settings (user_id, key, value)
                                VALUES (%s, %s, %s)
@@ -944,7 +1342,7 @@ def settings(user):
                             (user["id"], k, str(data[k])),
                         )
             conn.commit()
-    return jsonify({"thresholds": get_active_thresholds(user["id"]), "sports": SPORT_THRESHOLDS})
+    return jsonify({"thresholds": get_active_thresholds(user["id"]), "sports": SPORT_THRESHOLDS, "food_alternatives": FOOD_ALTERNATIVES})
 
 
 @app.route("/logs", methods=["GET", "POST"])
@@ -955,28 +1353,41 @@ def logs(user):
     if request.method == "POST":
         if user["role"] != "athlete":
             return jsonify({"error": "Only athletes log daily intake."}), 403
-        d = request.get_json(silent=True) or {}
-        name = (d.get("product_name") or "").strip()
+        d = request.get_json(silent=True) if request.is_json else request.form
+        d = d or {}
+        if not hasattr(d, "get"):
+            return jsonify({"error": "Invalid log request."}), 400
+        name = str(d.get("product_name") or "").strip()
         if not name:
             return jsonify({"error": "Product name required."}), 400
+        servings = max(0.25, min(20.0, _safe_float(d.get("servings"), 1.0)))
+        photo = request.files.get("product_image")
+        if photo and photo.mimetype not in {"image/jpeg", "image/png", "image/webp"}:
+            return jsonify({"error": "Use a JPEG, PNG, or WebP product photo."}), 400
+        is_non_prescribed = str(d.get("is_non_prescribed", "true")).lower() in {"1", "true", "yes", "on"}
+        doctor_recommended = str(d.get("doctor_recommended", "false")).lower() in {"1", "true", "yes", "on"}
         with get_db() as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     """INSERT INTO logs
-                       (user_id, team_code, date_str, product_name, caffeine_mg, zinc_mg, protein_supp_g, is_non_prescribed, score, status, created_at)
-                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                       (user_id, team_code, date_str, product_name, caffeine_mg, zinc_mg, protein_supp_g, is_non_prescribed, score, status, created_at, servings, doctor_recommended, product_image, product_image_mime)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                     (
                         user["id"],
                         user["team_code"],
                         today,
                         name,
-                        _safe_float(d.get("caffeine_mg")),
-                        _safe_float(d.get("zinc_mg")),
-                        _safe_float(d.get("protein_supp_g")),
-                        1 if d.get("is_non_prescribed", True) else 0,
+                        _safe_float(d.get("caffeine_mg")) * servings,
+                        _safe_float(d.get("zinc_mg")) * servings,
+                        _safe_float(d.get("protein_supp_g")) * servings,
+                        1 if is_non_prescribed else 0,
                         _safe_int(d.get("score")),
                         str(d.get("status") or "YELLOW"),
                         datetime.now().strftime("%I:%M %p"),
+                        servings,
+                        doctor_recommended,
+                        photo.read() if photo else None,
+                        photo.mimetype if photo else None,
                     ),
                 )
             conn.commit()
@@ -985,7 +1396,9 @@ def logs(user):
         with conn.cursor() as cur:
             if user["role"] == "coach":
                 cur.execute(
-                    """SELECT l.*, u.name AS athlete_name
+                    """SELECT l.id, l.user_id, l.team_code, l.date_str, l.product_name, l.caffeine_mg,
+                              l.zinc_mg, l.protein_supp_g, l.is_non_prescribed, l.score, l.status,
+                              l.created_at, l.servings, l.doctor_recommended, (l.product_image IS NOT NULL) AS has_photo, u.name AS athlete_name
                        FROM logs l
                        LEFT JOIN users u ON l.user_id = u.id
                        WHERE l.team_code = %s AND l.date_str = %s
@@ -994,7 +1407,9 @@ def logs(user):
                 )
             else:
                 cur.execute(
-                    """SELECT l.*, %s AS athlete_name
+                    """SELECT l.id, l.user_id, l.team_code, l.date_str, l.product_name, l.caffeine_mg,
+                              l.zinc_mg, l.protein_supp_g, l.is_non_prescribed, l.score, l.status,
+                              l.created_at, l.servings, l.doctor_recommended, (l.product_image IS NOT NULL) AS has_photo, %s AS athlete_name
                        FROM logs l
                        WHERE l.user_id = %s AND l.date_str = %s
                        ORDER BY l.id DESC""",
@@ -1029,6 +1444,19 @@ def logs(user):
             or totals["non_rx_count"] > thresholds["non_rx_count"]
         )
     )
+    over_limit_products = []
+    if over_limit:
+        for metric in ("caffeine_mg", "zinc_mg", "protein_supp_g"):
+            if totals[metric] <= thresholds[metric]:
+                continue
+            running = 0.0
+            for item in reversed(items):
+                previous = running
+                running += _safe_float(item.get(metric))
+                if previous <= thresholds[metric] < running:
+                    over_limit_products.append(item["product_name"])
+                    break
+        over_limit_products = list(dict.fromkeys(over_limit_products))
     food_swaps = []
     if over_limit:
         if totals["caffeine_mg"] > thresholds["caffeine_mg"]:
@@ -1046,8 +1474,26 @@ def logs(user):
         "totals": totals,
         "thresholds": thresholds,
         "over_limit": over_limit,
+        "over_limit_products": over_limit_products,
         "food_swaps": food_swaps[:6],
+        "food_alternatives": FOOD_ALTERNATIVES,
     })
+
+
+@app.route("/logs/<int:log_id>/photo", methods=["GET"])
+@login_required
+def log_photo(user, log_id: int):
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT user_id, team_code, product_image, product_image_mime FROM logs WHERE id = %s", (log_id,))
+            row = cur.fetchone()
+    if not row or not row["product_image"]:
+        return jsonify({"error": "Product photo not found."}), 404
+    if user["role"] == "athlete" and row["user_id"] != user["id"]:
+        return jsonify({"error": "Forbidden."}), 403
+    if user["role"] == "coach" and row["team_code"] != user["team_code"]:
+        return jsonify({"error": "Forbidden."}), 403
+    return send_file(BytesIO(row["product_image"]), mimetype=row["product_image_mime"] or "image/jpeg", download_name=f"supplement-{log_id}.jpg")
 
 
 @app.route("/logs/<int:log_id>", methods=["DELETE"])
@@ -1074,6 +1520,8 @@ def add_comment(user, log_id: int):
     if user["role"] != "coach":
         return jsonify({"error": "Only coaches can post coach comments."}), 403
     d = request.get_json(silent=True) or {}
+    if not isinstance(d, dict):
+        return jsonify({"error": "Invalid comment request."}), 400
     body = (d.get("body") or "").strip()
     if not body:
         return jsonify({"error": "Comment cannot be empty."}), 400

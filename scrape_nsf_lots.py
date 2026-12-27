@@ -1,13 +1,15 @@
 import json
 import re
 import time
+from difflib import SequenceMatcher
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import quote_plus, urljoin
 
 import requests
 from bs4 import BeautifulSoup
 
-REGISTRY_PATH = "certified_registry.json"
+REGISTRY_PATH = Path(__file__).resolve().parent / "certified_registry.json"
 NSF_SEARCH_URL = "https://www.nsfsport.com/certified-products/search-results.php?keyword={query}"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; AvouchBot/1.0)"
@@ -28,14 +30,28 @@ def find_nsf_product_url(brand: str, product_name: str) -> str | None:
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    # Fallback across common NSF product-detail link formats
+    # Select the closest matching visible product title rather than blindly
+    # trusting the first product link returned by the search page.
     selectors = "a[href*='product-detail'], a[href*='product_detail'], a[href*='certified-products/']"
+    candidates = []
+    expected = re.sub(r"[^a-z0-9 ]", " ", f"{brand} {product_name}".lower())
+    expected = " ".join(expected.split())
     for a in soup.select(selectors):
         href = a.get("href", "").strip()
         if not href or "search-results" in href:
             continue
-        return urljoin("https://www.nsfsport.com/certified-products/", href)
-    return None
+        label = " ".join(a.get_text(" ", strip=True).lower().split())
+        normalized = re.sub(r"[^a-z0-9 ]", " ", label)
+        normalized = " ".join(normalized.split())
+        if not normalized:
+            continue
+        score = SequenceMatcher(None, expected, normalized).ratio()
+        expected_tokens = set(expected.split())
+        label_tokens = set(normalized.split())
+        score = max(score, len(expected_tokens & label_tokens) / max(1, len(expected_tokens)))
+        candidates.append((score, urljoin("https://www.nsfsport.com/certified-products/", href)))
+    candidates.sort(reverse=True)
+    return candidates[0][1] if candidates and candidates[0][0] >= 0.55 else None
 
 
 def fetch_lots_for_product(product_url: str) -> list[str]:
@@ -72,6 +88,9 @@ def update_registry_lots() -> None:
     total = len(registry)
 
     for idx, item in enumerate(registry, start=1):
+        cert = str(item.get("certifier") or item.get("cert") or "").lower()
+        if "nsf certified for sport" not in cert:
+            continue
         brand = (item.get("brand") or "").strip()
         name = get_product_name(item)
         url = item.get("nsf_url") or item.get("source_url") or item.get("url")

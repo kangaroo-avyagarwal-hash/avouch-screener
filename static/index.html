@@ -310,6 +310,14 @@
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
     .msg-error { color: var(--red); font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
     .hidden { display: none !important; }
+    .verdict-card { border-width: 2px; font-weight: 700; }
+    .ingredient-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .ingredient-row:last-child { border-bottom: 0; }
+    .ingredient-name { font-weight: 800; }
+    .ingredient-note { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+    .pill { display:inline-block; border-radius:99px; padding:3px 8px; font-size:.68rem; font-weight:800; }
+    .food-row { padding:8px 0; border-bottom:1px solid var(--border); }
+    .small-note { color:var(--muted); font-size:.72rem; }
   </style>
 </head>
 <body>
@@ -410,6 +418,10 @@
 
         <h2 class="section-title" id="boardTitle">Leader Board</h2>
         <div id="foodSwapBanner" class="hidden card" style="border-color: var(--yellow);"></div>
+        <div id="trainerReviewCard" class="hidden card">
+          <div style="font-weight:800; margin-bottom:8px;">Trainer review requests</div>
+          <div id="trainerReviewList"></div>
+        </div>
         <div id="boardList"></div>
       </section>
 
@@ -421,16 +433,18 @@
           <form id="scanForm">
             <div class="upload-grid">
               <label class="upload-tile" id="frontTile">
-                <input type="file" id="frontImage" accept="image/*" required />
+                <input type="file" id="frontImage" accept="image/jpeg,image/png,image/webp" capture="environment" required />
                 <div style="font-weight:800; font-size:0.82rem;">1. Front Label</div>
                 <div style="font-size:0.7rem; color:var(--muted);" id="frontName">Tap to upload</div>
               </label>
               <label class="upload-tile" id="ingTile">
-                <input type="file" id="ingImage" accept="image/*" required />
+                <input type="file" id="ingImage" accept="image/jpeg,image/png,image/webp" capture="environment" required />
                 <div style="font-weight:800; font-size:0.82rem;">2. Ingredients</div>
                 <div style="font-size:0.7rem; color:var(--muted);" id="ingName">Tap to upload</div>
               </label>
             </div>
+            <label class="small-note" for="scanServings">Servings you plan to take</label>
+            <input type="number" id="scanServings" min="0.25" max="20" step="0.25" value="1" />
             <button type="submit" class="btn btn-grad" id="scanBtn">Scan Tub Now</button>
           </form>
           <div id="scanResult" class="hidden" style="margin-top:12px;"></div>
@@ -440,11 +454,19 @@
       <!-- TAB: STATS / COACH LIMITS -->
       <section id="tabStats" class="hidden">
         <div class="card">
+          <label for="ageYears" style="font-weight:800;">Age for general intake limits</label>
+          <input type="number" id="ageYears" min="1" max="100" placeholder="Enter age (1–100)" onchange="saveAge()" />
+          <div id="ageLimitNote" class="small-note status-yellow hidden" style="margin-bottom:8px;">Enter your age to set the correct general caffeine and zinc limits.</div>
+          <div class="small-note" style="margin-bottom:12px;">General guidance: avoid caffeine under 12, keep ages 12–18 at or below 100 mg/day, and adults at or below 400 mg/day. Zinc upper limits include food and all supplements; this tracker only counts logged supplements.</div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span style="font-weight:800;">Daily Thresholds</span>
             <select id="sportSelect" style="width:auto; margin:0; padding:5px 8px; font-size:0.76rem;" onchange="saveSport()"></select>
           </div>
           <div class="stat-grid" id="statGrid"></div>
+        </div>
+        <div class="card" id="foodGuideCard">
+          <div style="font-weight:800; margin-bottom:8px;">Food guide</div>
+          <div id="foodGuide"></div>
         </div>
       </section>
 

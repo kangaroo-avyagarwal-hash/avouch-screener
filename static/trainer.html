@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ask My Trainer — AVOUCH</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background:#0b0d10; color:#f5f7fa; }
+    body { margin:0; padding:20px; display:grid; place-items:start center; }
+    main { width:min(100%,480px); }
+    section { background:#161920; border:1px solid #2a2f3c; border-radius:16px; padding:16px; margin:12px 0; }
+    textarea,input,button { width:100%; box-sizing:border-box; font:inherit; border-radius:10px; padding:11px; margin-top:8px; }
+    textarea,input { color:#f5f7fa; background:#0b0d10; border:1px solid #2a2f3c; }
+    button { border:0; background:linear-gradient(90deg,#06b6d4,#4ade80); color:#04140a; font-weight:800; cursor:pointer; }
+    .muted { color:#9ca3af; font-size:.9rem; }
+    .error { color:#f87171; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ask My Trainer</h1>
+    <section id="product">Loading product details…</section>
+    <section>
+      <h2>Send a question</h2>
+      <form id="questionForm">
+        <textarea id="question" required maxlength="2000" placeholder="What should your trainer review?"></textarea>
+        <input id="lotCode" type="text" maxlength="100" placeholder="Lot / batch code (optional)" />
+        <label class="muted">Add a photo of the lot or batch number (optional)<input id="lotPhoto" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        <button type="submit">Send to trainer</button>
+      </form>
+      <p id="formMessage" class="muted"></p>
+    </section>
+    <section id="answer" class="muted">Your trainer's response will appear here.</section>
+  </main>
+  <script>
+    const token = location.pathname.split("/").filter(Boolean).pop();
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    async function refresh() {
+      const r = await fetch(`/api/trainer/${encodeURIComponent(token)}`);
+      const d = await r.json();
+      if (!r.ok) { document.getElementById("product").textContent = d.error || "This link is unavailable."; return; }
+      document.getElementById("product").innerHTML = `<b>${esc(d.product_name)}</b><div class="muted">Scan result: ${esc(d.verdict)}${d.certifier ? ` · ${esc(d.certifier)}` : ""}</div>${d.lot_code ? `<div>Lot: ${esc(d.lot_code)}${d.lot_photo_at ? ` · Photo received ${esc(d.lot_photo_at)}` : ""}</div>` : ""}${d.lot_photo_at ? `<img style="width:100%;margin-top:8px;border-radius:10px;" src="/api/trainer/${encodeURIComponent(token)}/lot-photo" alt="Submitted lot photo"/>` : ""}`;
+      document.getElementById("answer").innerHTML = d.answer ? `<b>Trainer response</b><p>${esc(d.answer)}</p>` : "Your trainer's response will appear here.";
+    }
+    document.getElementById("questionForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData();
+      form.append("question", document.getElementById("question").value);
+      form.append("lot_code", document.getElementById("lotCode").value);
+      if (document.getElementById("lotPhoto").files[0]) form.append("lot_photo", document.getElementById("lotPhoto").files[0]);
+      const response = await fetch(`/api/trainer/${encodeURIComponent(token)}/question`, { method:"POST", body:form });
+      const data = await response.json();
+      document.getElementById("formMessage").textContent = data.message || data.error || "Request failed.";
+      if (response.ok) await refresh();
+    });
+    refresh();
+    setInterval(refresh, 30000);
+  </script>
+</body>
+</html>

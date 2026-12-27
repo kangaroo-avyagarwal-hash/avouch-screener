@@ -3,6 +3,7 @@ import re
 import json
 import time
 import requests
+from difflib import SequenceMatcher
 
 REGISTRY_PATH = os.path.join(os.path.dirname(__file__), "certified_registry.json")
 
@@ -46,8 +47,26 @@ def fetch_from_nih_dsld(query: str) -> list[str]:
     if not hits:
         return []
 
-    first = hits[0]
-    best_id = (first.get("_source") or first).get("id") or first.get("_id")
+    # Search ordering is not a product identity guarantee. Only take a hit
+    # whose displayed brand/name has a strong match to the requested query.
+    def source_of(hit):
+        return hit.get("_source") or hit
+
+    query_tokens = set(re.findall(r"[a-z0-9]+", query.lower()))
+    candidates = []
+    for hit in hits:
+        source = source_of(hit)
+        display = " ".join(str(source.get(k) or "") for k in ("brandName", "brand", "productName", "name", "title"))
+        tokens = set(re.findall(r"[a-z0-9]+", display.lower()))
+        overlap = len(query_tokens & tokens) / max(1, len(query_tokens))
+        ratio = SequenceMatcher(None, query.lower(), display.lower()).ratio()
+        if overlap >= 0.65 or ratio >= 0.72:
+            candidates.append((overlap + ratio, source))
+    if not candidates:
+        return []
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    first = candidates[0][1]
+    best_id = first.get("id") or first.get("_id")
     if not best_id:
         return []
 

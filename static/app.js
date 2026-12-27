@@ -1,7 +1,12 @@
 let currentUser = null;
 let authMode = "login";
 let lastScanResult = null;
+let lastScanPhotos = null;
+let trainerPoll = null;
 const $ = (id) => document.getElementById(id);
+const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[ch]));
 
 function setAuthMode(mode) {
   authMode = mode;
@@ -91,6 +96,9 @@ async function checkSession() {
       renderHeader();
       await loadSettings();
       await loadLogs();
+      await loadTrainerReviews();
+      if (trainerPoll) clearInterval(trainerPoll);
+      trainerPoll = setInterval(loadTrainerReviews, 30000);
     }
   } catch {
     $("authView").classList.remove("hidden");
@@ -119,6 +127,9 @@ $("authForm").addEventListener("submit", async (e) => {
     renderHeader();
     await loadSettings();
     await loadLogs();
+    await loadTrainerReviews();
+    if (trainerPoll) clearInterval(trainerPoll);
+    trainerPoll = setInterval(loadTrainerReviews, 30000);
   } catch (err) {
     $("authError").textContent = err.message;
     $("authError").classList.remove("hidden");
@@ -126,6 +137,8 @@ $("authForm").addEventListener("submit", async (e) => {
 });
 
 async function logout() {
+  if (trainerPoll) clearInterval(trainerPoll);
+  trainerPoll = null;
   await api("/auth/logout", { method: "POST" }).catch(() => {});
   currentUser = null;
   $("authView").classList.remove("hidden");
@@ -149,8 +162,32 @@ async function loadSettings() {
     $("sportSelect").innerHTML = Object.entries(data.sports)
       .map(([k, v]) => `<option value="${k}" ${k === data.thresholds.sport ? "selected" : ""}>${v.label}</option>`)
       .join("");
+    $("ageYears").value = data.thresholds.age_years || "";
+    $("ageLimitNote").classList.toggle("hidden", !data.thresholds.age_required);
     $("sportSelect").classList.toggle("hidden", currentUser?.role === "coach");
+    renderFoodGuide(data.food_alternatives || {});
   } catch {}
+}
+
+async function saveAge() {
+  const age = Number($("ageYears").value);
+  if (!Number.isInteger(age) || age < 1 || age > 100) return;
+  await api("/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ age_years: age }),
+  });
+  await loadLogs();
+}
+
+function renderFoodGuide(data) {
+  const low = data.low_risk || [];
+  const watch = data.watch || [];
+  $("foodGuide").innerHTML = `
+    <strong class="status-green">Low-risk whole foods</strong>
+    ${low.map((item) => `<div class="food-row"><b>${escapeHTML(item.food)}</b><div class="small-note">${escapeHTML(item.why)}</div><div class="small-note">Allergy notes: ${escapeHTML(item.allergy_notes)}</div></div>`).join("")}
+    <strong class="status-yellow" style="display:block;margin-top:10px;">Foods to watch</strong>
+    ${watch.map((item) => `<div class="food-row"><b>${escapeHTML(item.food)}</b><div class="small-note">${escapeHTML(item.why)}</div><div class="small-note">Allergy notes: ${escapeHTML(item.allergy_notes)}</div></div>`).join("")}`;
 }
 
 async function saveSport() {
@@ -164,28 +201,56 @@ async function saveSport() {
 
 function renderScanResult(d) {
   const cls = d.status === "GREEN" ? "status-green" : d.status === "RED" ? "status-red" : "status-yellow";
+  const registry = d.registry_match;
+  const groups = {
+    good: (d.ingredient_details || []).filter((item) => item.status === "good"),
+    caution: (d.ingredient_details || []).filter((item) => item.status === "caution"),
+    bad: (d.ingredient_details || []).filter((item) => item.status === "bad"),
+    other: (d.ingredient_details || []).filter((item) => item.status === "other"),
+  };
+  const renderIngredients = (label, icon, css, rows) => rows.length
+    ? `<div style="margin-top:10px;"><b class="${css}">${icon} ${label}</b>${rows.map((item) => `<div class="ingredient-row"><div class="ingredient-name">${escapeHTML(item.name)}</div><div class="ingredient-note">${escapeHTML(item.note)}</div></div>`).join("")}</div>`
+    : "";
+  const recs = d.recommendations || [];
+  const recHtml = recs.length
+    ? `<div style="margin-top:12px;"><b>Verified alternatives</b>${recs.slice(0, 3).map((item) => `<div class="food-row"><b>${escapeHTML(item.brand)} ${escapeHTML(item.product_name)}</b><div class="small-note">${escapeHTML(item.certifier)} · ${escapeHTML((item.shared_ingredients || []).join(", "))}</div></div>`).join("")}</div>`
+    : "";
+  const food = d.food_alternatives || {};
+  const foodHtml = [...(food.low_risk || []), ...(food.watch || [])].length
+    ? `<div style="margin-top:12px;"><b>Whole-food alternatives</b>${[...(food.low_risk || []), ...(food.watch || [])].map((item) => `<div class="food-row"><b>${escapeHTML(item.food)}</b><div class="small-note">${escapeHTML(item.why)} Allergy notes: ${escapeHTML(item.allergy_notes)}</div></div>`).join("")}</div>`
+    : "";
+  const certHtml = registry
+    ? `<div class="small-note" style="margin-top:8px;">${escapeHTML(registry.brand)} ${escapeHTML(registry.product_name)} · ${escapeHTML(registry.certifier)} · Checked ${escapeHTML(registry.last_checked)}${registry.official_url ? ` · <a href="${escapeHTML(registry.official_url)}" target="_blank" rel="noopener noreferrer">Official listing</a>` : ""}</div>`
+    : "";
+  const reviewHtml = d.trainer_share_url
+    ? `<div style="margin-top:12px;"><b>Ask your trainer</b><input id="trainerShareLink" readonly value="${escapeHTML(d.trainer_share_url)}"/><button type="button" class="btn btn-dark btn-sm" onclick="copyTrainerLink()">Copy share link</button></div>`
+    : currentUser?.role === "athlete" ? `<button type="button" class="btn btn-dark" style="margin-top:10px;" onclick="createTrainerLink()">Ask my trainer about this product</button>` : "";
   $("scanResult").classList.remove("hidden");
   $("scanResult").innerHTML = `
-    <div style="padding:12px; border-radius:12px; background:var(--surface-2);">
+    <div class="card verdict-card ${cls}" style="margin:0;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong class="${cls}">${d.headline}</strong>
-        <strong style="font-size:1.3rem;">${d.screening_score?.score ?? 0}</strong>
+        <strong style="font-size:1.1rem;">${escapeHTML(d.headline)}</strong>
       </div>
-      <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">${d.message}</div>
-
-      <div style="margin-top:10px; font-size:0.72rem; color:var(--muted); font-weight:700;">Misread from glare? Edit &amp; re-check:</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px;">
-        <input type="text" id="editBrand" value="${(d.detected_brand || "").replace(/"/g, "&quot;")}" placeholder="Brand" style="margin:0; padding:7px 9px; font-size:0.8rem;" />
-        <input type="text" id="editProduct" value="${(d.detected_product || "").replace(/"/g, "&quot;")}" placeholder="Product" style="margin:0; padding:7px 9px; font-size:0.8rem;" />
-      </div>
-      <button type="button" class="btn btn-dark btn-sm" style="width:100%; margin-top:6px;" onclick="recheckMatch()">Re-check Registry Match</button>
+      <div style="font-size:0.85rem; margin-top:6px;">${escapeHTML(d.message)}</div>
+      ${certHtml}
+      ${d.intake_warning ? `<div class="card status-yellow" style="margin-top:10px;">${escapeHTML(d.intake_warning)}${d.over_limit_products?.length ? `<div class="small-note">Products: ${escapeHTML(d.over_limit_products.join(", "))}</div>` : ""}</div>` : ""}
+      ${d.proprietary_blend_warning ? `<div class="card status-yellow" style="margin-top:8px;">${escapeHTML(d.proprietary_blend_warning)}</div>` : ""}
+      ${renderIngredients("Good ingredients", "✓", "status-green", groups.good)}
+      ${renderIngredients("Needs trainer review", "!", "status-yellow", groups.caution)}
+      ${renderIngredients("Flagged ingredients", "✕", "status-red", groups.bad)}
+      ${renderIngredients("Other label ingredients", "•", "", groups.other)}
+      ${recs.length ? recHtml : ""}
+      ${foodHtml}
 
       <div style="margin-top:10px; display:flex; gap:6px;">
         <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
         <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
       </div>
+      <label class="small-note">Lot / batch photo (optional)<input type="file" id="lotImageInput" accept="image/jpeg,image/png,image/webp" capture="environment" /></label>
       <div id="lotResult" style="font-size:0.78rem; margin-top:6px;"></div>
-      ${currentUser?.role === "athlete" ? `<button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Log to Today</button>` : ""}
+      ${reviewHtml}
+      ${currentUser?.role === "athlete" ? `<label class="small-note" style="display:block;margin-top:10px;"><input type="checkbox" id="doctorRecommended" style="width:auto; margin:0 6px 0 0;"/>My doctor recommended this</label><button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Save photo and servings to today</button>` : ""}
+      <details style="margin-top:12px;"><summary class="small-note">Correct a misread product name</summary><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"><input type="text" id="editBrand" value="${escapeHTML(d.detected_brand)}" placeholder="Brand"/><input type="text" id="editProduct" value="${escapeHTML(d.detected_product)}" placeholder="Product"/></div><button type="button" class="btn btn-dark btn-sm" onclick="recheckMatch()">Re-check match</button></details>
     </div>`;
 }
 
@@ -200,9 +265,11 @@ $("scanForm").addEventListener("submit", async (e) => {
   $("scanBtn").textContent = "Compressing & Scanning...";
   try {
     const [front, ing] = await Promise.all([compressImage(frontRaw), compressImage(ingRaw)]);
+    lastScanPhotos = { front, ing };
     const fd = new FormData();
     fd.append("front_image", front);
     fd.append("ingredients_image", ing);
+    fd.append("servings", $("scanServings").value || "1");
     lastScanResult = await api("/scan", { method: "POST", body: fd });
     renderScanResult(lastScanResult);
   } catch (err) {
@@ -230,7 +297,10 @@ async function recheckMatch() {
         has_proprietary_blend: lastScanResult.has_proprietary_blend || false,
       }),
     });
-    lastScanResult = { ...lastScanResult, ...updated };
+    const prior = lastScanResult;
+    lastScanResult = prior.food_swap_triggered
+      ? { ...prior, ...updated, status: prior.status, headline: prior.headline, message: prior.message }
+      : { ...prior, ...updated };
     renderScanResult(lastScanResult);
   } catch (err) {
     $("scanError").textContent = err.message;
@@ -241,7 +311,8 @@ async function recheckMatch() {
 async function verifyLot() {
   if (!lastScanResult) return;
   const lotCode = ($("lotCodeInput")?.value || "").trim();
-  if (!lotCode) {
+  const lotPhoto = $("lotImageInput")?.files?.[0];
+  if (!lotCode && !lotPhoto) {
     $("lotResult").innerHTML = `<span class="status-yellow">Enter a lot code first.</span>`;
     return;
   }
@@ -249,12 +320,22 @@ async function verifyLot() {
   fd.append("brand", $("editBrand")?.value || lastScanResult.detected_brand || "");
   fd.append("product", $("editProduct")?.value || lastScanResult.detected_product || "");
   fd.append("lot_code", lotCode);
+  if (lotPhoto) fd.append("lot_image", lotPhoto);
   try {
     const res = await api("/verify-lot", { method: "POST", body: fd });
     const cls = res.lot_verified ? "status-green" : "status-yellow";
-    $("lotResult").innerHTML = `<span class="${cls}">${res.message || (res.lot_verified ? "Lot verified!" : "Lot not confirmed.")}</span>`;
+    const sourceLinks = [
+      ["NSF", res.nsf_verify_url],
+      ["Informed Sport", res.informed_sport_verify_url],
+      ["BSCG", res.bscg_verify_url],
+      ["Open official listing", res.verify_url],
+    ].filter(([, url]) => url);
+    const linksHTML = sourceLinks.map(([label, url]) =>
+      ` <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`
+    ).join(" · ");
+    $("lotResult").innerHTML = `<span class="${cls}">${escapeHTML(res.message || (res.lot_verified ? "Lot verified!" : "Lot not confirmed."))}</span>${linksHTML}`;
   } catch (err) {
-    $("lotResult").innerHTML = `<span class="status-red">${err.message}</span>`;
+    $("lotResult").innerHTML = `<span class="status-red">${escapeHTML(err.message)}</span>`;
   }
 }
 
@@ -262,21 +343,48 @@ async function logLastScan() {
   if (!lastScanResult) return;
   const d = lastScanResult;
   const est = d.nutrition_estimate || {};
-  await api("/logs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      product_name: `${d.detected_brand || ""} ${d.detected_product || "Supplement"}`.trim(),
-      caffeine_mg: est.caffeine_mg || 0,
-      zinc_mg: est.zinc_mg || 0,
-      protein_supp_g: est.protein_g || 0,
-      score: d.screening_score?.score ?? 0,
-      status: d.status,
-      is_non_prescribed: true,
-    }),
-  });
+  const form = new FormData();
+  form.append("product_name", `${d.detected_brand || ""} ${d.detected_product || "Supplement"}`.trim());
+  form.append("caffeine_mg", est.caffeine_mg || 0);
+  form.append("zinc_mg", est.zinc_mg || 0);
+  form.append("protein_supp_g", est.protein_g || 0);
+  form.append("servings", d.servings || $("scanServings").value || 1);
+  form.append("score", d.screening_score?.score ?? 0);
+  form.append("status", d.status);
+  form.append("is_non_prescribed", "true");
+  form.append("doctor_recommended", $("doctorRecommended")?.checked ? "true" : "false");
+  if (lastScanPhotos?.front) form.append("product_image", lastScanPhotos.front);
+  await api("/logs", { method: "POST", body: form });
   switchTab("tabDashboard");
   await loadLogs();
+}
+
+async function copyTrainerLink() {
+  const link = $("trainerShareLink")?.value;
+  if (!link) return;
+  try { await navigator.clipboard.writeText(link); }
+  catch { $("trainerShareLink").select(); document.execCommand("copy"); }
+}
+
+async function createTrainerLink() {
+  if (!lastScanResult) return;
+  try {
+    const result = await api("/trainer-reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_name: `${lastScanResult.detected_brand || ""} ${lastScanResult.detected_product || "Supplement"}`.trim(),
+        verdict: lastScanResult.headline,
+        certifier: lastScanResult.certifier || "",
+      }),
+    });
+    lastScanResult.trainer_share_url = result.share_url;
+    renderScanResult(lastScanResult);
+    await loadTrainerReviews();
+  } catch (error) {
+    $("scanError").textContent = error.message;
+    $("scanError").classList.remove("hidden");
+  }
 }
 
 async function loadLogs() {
@@ -294,7 +402,7 @@ async function loadLogs() {
     } else {
       $("heroKicker").textContent = redCount > 0 ? "Check Label" : "Locked In";
       $("heroStat").textContent = `${greenCount} Clean Logs Today`;
-      $("heroFootLeft").textContent = `NSF Verified`;
+      $("heroFootLeft").textContent = `Age-based general limits`;
     }
 
     const t = data.totals;
@@ -317,10 +425,11 @@ async function loadLogs() {
 
     if (data.over_limit && data.food_swaps?.length) {
       $("foodSwapBanner").classList.remove("hidden");
-      $("foodSwapBanner").innerHTML = `<strong style="color:var(--yellow);">Limit Hit — Food Swaps:</strong> ${data.food_swaps.map((s) => `${s.food} (${s.cost})`).join(" • ")}`;
+      $("foodSwapBanner").innerHTML = `<strong style="color:var(--yellow);">Over the general limit</strong><div>${escapeHTML((data.over_limit_products || []).join(", ") || "Review today's supplement log.")}</div><div class="small-note">${data.food_swaps.map((s) => `${escapeHTML(s.food)} (${escapeHTML(s.cost)})`).join(" · ")}</div>`;
     } else {
       $("foodSwapBanner").classList.add("hidden");
     }
+    renderFoodGuide(data.food_alternatives || {});
 
     if (!items.length) {
       $("boardList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:0.85rem;">No logs yet today. Tap <b>Scan</b> to check a tub.</div>`;
@@ -331,7 +440,7 @@ async function loadLogs() {
       const cls = item.status === "GREEN" ? "status-green" : item.status === "RED" ? "status-red" : "status-yellow";
       const label = item.status === "GREEN" ? "Success" : item.status === "RED" ? "Flagged" : "Caution";
       const comments = (item.comments || [])
-        .map((c) => `<div class="comment-item"><strong>${c.author}:</strong> ${c.body}</div>`)
+        .map((c) => `<div class="comment-item"><strong>${escapeHTML(c.author)}:</strong> ${escapeHTML(c.body)}</div>`)
         .join("");
       const coachInput = isCoach
         ? `<div class="comment-row">
@@ -347,11 +456,13 @@ async function loadLogs() {
                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </div>
               <div>
-                <div class="board-name">${isCoach ? (item.athlete_name || "Athlete") : item.product_name}</div>
-                <div class="board-date">${item.created_at}</div>
+                <div class="board-name">${escapeHTML(isCoach ? (item.athlete_name || "Athlete") : item.product_name)}</div>
+                ${item.has_photo ? `<img src="/logs/${item.id}/photo" alt="Scanned supplement" style="width:48px;height:48px;object-fit:cover;border-radius:8px;margin-top:4px;"/>` : ""}
+                <div class="board-date">${escapeHTML(item.created_at)}</div>
+                ${item.doctor_recommended ? `<div class="small-note status-green">Doctor recommended</div>` : ""}
               </div>
             </div>
-            <div class="board-mid">${isCoach ? item.product_name : `Score ${item.score}`}</div>
+            <div class="board-mid">${isCoach ? escapeHTML(item.product_name) : `Score ${escapeHTML(item.score)}`}</div>
             <div class="board-status ${cls}">${label}</div>
           </div>
           ${comments}
@@ -373,6 +484,42 @@ async function postComment(logId) {
     body: JSON.stringify({ body }),
   });
   await loadLogs();
+}
+
+async function loadTrainerReviews() {
+  const card = $("trainerReviewCard");
+  if (!card || currentUser?.role !== "coach") {
+    if (card) card.classList.add("hidden");
+    return;
+  }
+  try {
+    const data = await api("/trainer-reviews");
+    const items = data.items || [];
+    card.classList.toggle("hidden", items.length === 0);
+    card.querySelector("div").textContent = `Trainer review requests · ${data.pending || 0} pending`;
+    $("trainerReviewList").innerHTML = items.map((item) => `
+      <div class="food-row">
+        <b>${escapeHTML(item.athlete_name)} · ${escapeHTML(item.product_name)}</b>
+        <div class="small-note">${escapeHTML(item.verdict)}${item.certifier ? ` · ${escapeHTML(item.certifier)}` : ""} · ${escapeHTML(item.created_at)}</div>
+        ${item.question ? `<div style="margin-top:5px;">${escapeHTML(item.question)}</div>` : `<div class="small-note">Waiting for the athlete’s question.</div>`}
+        ${item.lot_code ? `<div>Lot: ${escapeHTML(item.lot_code)} ${item.lot_photo_at ? `· Photo date ${escapeHTML(item.lot_photo_at)}` : ""}</div>` : ""}
+        ${item.has_lot_photo ? `<img src="/trainer-reviews/${item.id}/lot-photo" alt="Lot photo" style="width:100%;max-height:220px;object-fit:contain;margin-top:6px;border-radius:8px;"/>` : ""}
+        ${item.answer ? `<div class="status-green" style="margin-top:6px;">Answer: ${escapeHTML(item.answer)}</div>` : `<textarea id="trainer-answer-${item.id}" placeholder="Reply to athlete" style="width:100%;margin-top:6px;"></textarea><button class="btn btn-dark btn-sm" onclick="answerTrainerReview(${item.id})">Send answer</button>`}
+      </div>`).join("");
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function answerTrainerReview(reviewId) {
+  const answer = ($(`trainer-answer-${reviewId}`)?.value || "").trim();
+  if (!answer) return;
+  await api(`/trainer-reviews/${reviewId}/answer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answer }),
+  });
+  await loadTrainerReviews();
 }
 
 checkSession();

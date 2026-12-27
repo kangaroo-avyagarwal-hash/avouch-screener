@@ -1,8 +1,9 @@
 import json
 from pathlib import Path
 
-REGISTRY_PATH = Path("certified_registry.json")
-INCOMING_PATH = Path("incoming_registry.json")  # Change to match your scraped input file
+BASE_DIR = Path(__file__).resolve().parent
+REGISTRY_PATH = BASE_DIR / "certified_registry.json"
+INCOMING_PATH = BASE_DIR / "incoming_registry.json"
 
 
 def make_key(item: dict) -> tuple[str, str]:
@@ -56,8 +57,11 @@ def update_registry(
         key = make_key(item)
         if not key[1]:
             continue
-        index[key] = item
-        ordered_keys.append(key)
+        if key in index:
+            index[key] = merge_entry(index[key], item)
+        else:
+            index[key] = item
+            ordered_keys.append(key)
 
     added = 0
     updated = 0
@@ -80,8 +84,11 @@ def update_registry(
 
     merged_registry = [index[k] for k in ordered_keys]
 
-    with registry_path.open("w", encoding="utf-8") as f:
-        json.dump(merged_registry, f, indent=2)
+    temp_path = registry_path.with_suffix(".json.tmp")
+    with temp_path.open("w", encoding="utf-8") as f:
+        json.dump(merged_registry, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    temp_path.replace(registry_path)
 
     print(f"Registry updated: {updated} merged, {added} added, {len(merged_registry)} total.")
 
