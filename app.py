@@ -16,6 +16,7 @@ import requests
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from flask import Flask, request, jsonify, send_from_directory, send_file, session
+from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 from lot_verifier import (
     extract_lot_code_with_vision,
@@ -955,6 +956,23 @@ def request_too_large(_error):
     return jsonify({"error": "Image uploads must be 24 MB or smaller."}), 413
 
 
+@app.errorhandler(Exception)
+def handle_unexpected_error(error):
+    if isinstance(error, HTTPException):
+        return error.get_response()
+    error_id = secrets.token_hex(4)
+    app.logger.exception("Unhandled request error id=%s path=%s", error_id, request.path)
+    message = (
+        f"Scan failed on the server (reference {error_id}). Check the Render logs for the matching traceback."
+        if request.path == "/scan"
+        else f"Server error (reference {error_id}). Check the Render logs for the matching traceback."
+    )
+    return jsonify({
+        "error": message,
+        "error_id": error_id,
+    }), 500
+
+
 @app.route("/recheck", methods=["POST"])
 def recheck():
     """Re-runs registry matching when a user manually edits a misread brand/product name."""
@@ -1012,6 +1030,8 @@ def scan():
             front_bytes, front_file.mimetype or "image/png",
             ing_bytes, ing_file.mimetype or "image/png",
         )
+        if not isinstance(vision, dict):
+            raise RuntimeError("The Gemini API returned an invalid label-analysis response. Please retry the scan.")
     except Exception as exc:
         app.logger.error("Vision AI failed: %s", exc)
         return jsonify({
