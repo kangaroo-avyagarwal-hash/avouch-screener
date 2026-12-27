@@ -44,7 +44,7 @@ _REGISTRY_CACHE = None
 _REGISTRY_MTIME = None
 _BRANDS_CACHE = None
 
-GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-2.0-flash").split(",") if m.strip()]
+GEMINI_MODELS = [m.strip() for m in os.getenv("GEMINI_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
 
 SPORT_THRESHOLDS = {
     "general": {"label": "General Athlete", "caffeine_mg": 200, "zinc_mg": 34, "protein_supp_g": 40, "non_rx_count": 2},
@@ -559,7 +559,7 @@ def analyze_labels_with_vision(front_bytes: bytes, front_mime: str, ing_bytes: b
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         app.logger.error("GEMINI_API_KEY environment variable is missing.")
-        raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
+        raise RuntimeError("The label scanner is not configured yet. Add GEMINI_API_KEY to the Render service environment.")
 
     known_brands = get_known_brands()
     preferred_brands = ["Optimum Nutrition", "ON", *known_brands]
@@ -606,6 +606,8 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
         candidates.insert(0, discovered)
 
     last_status = None
+    last_provider_error = ""
+    last_network_error = False
     for model_name in candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         for attempt in range(2):
@@ -613,6 +615,7 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
                 resp = requests.post(url, headers=headers, json=payload, timeout=22)
             except requests.RequestException as exc:
                 app.logger.error("Network error calling %s: %s", model_name, exc)
+                last_network_error = True
                 break
             if resp.status_code == 200:
                 try:
@@ -623,13 +626,29 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
                     app.logger.error("Invalid JSON response from %s: %s", model_name, exc)
                     break
             last_status = resp.status_code
+            last_provider_error = resp.text[:1200]
+            app.logger.error(
+                "Gemini request failed: model=%s status=%s response=%s",
+                model_name, resp.status_code, last_provider_error,
+            )
             if resp.status_code in (429, 503):
                 time.sleep(1.0)
                 continue
             break
 
     app.logger.error("All Gemini models failed. Last HTTP status: %s | Tried: %s", last_status, candidates)
-    raise RuntimeError("Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.")
+    public_errors = {
+        400: "The AI service rejected the scan request. Check the configured Gemini model and try again.",
+        401: "The AI service rejected GEMINI_API_KEY. Check the key in the Render environment.",
+        403: "GEMINI_API_KEY is not allowed to use the Gemini API. Check the key and API access in Google AI Studio.",
+        404: "The configured Gemini model is unavailable. Set GEMINI_MODELS to a supported vision model.",
+        429: "The Gemini API quota or rate limit was reached. Check the Google AI Studio usage limits and try again.",
+    }
+    if last_status in public_errors:
+        raise RuntimeError(public_errors[last_status])
+    if last_network_error and last_status is None:
+        raise RuntimeError("The app could not reach the Gemini API. Check the Render service network and try again.")
+    raise RuntimeError("The AI label scanner is temporarily unavailable. Please try again shortly.")
 
 
 def _similar(a: str, b: str) -> float:
@@ -996,7 +1015,7 @@ def scan():
     except Exception as exc:
         app.logger.error("Vision AI failed: %s", exc)
         return jsonify({
-            "error": "Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.",
+            "error": str(exc) if isinstance(exc, RuntimeError) else "Our label scanner is briefly unavailable. Please retry in a moment or check the photo lighting.",
             "retryable": True,
         }), 503
 
