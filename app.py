@@ -154,6 +154,27 @@ FOOD_ALTERNATIVES = {
     ],
 }
 
+HOMEMADE_ALTERNATIVES = [
+    {
+        "name": "Banana Oat Recovery Shake",
+        "ingredients": "Milk or fortified soy drink, banana, oats, and plain yogurt",
+        "why": "A simple mix of carbohydrates and protein using familiar foods.",
+        "allergy_notes": "Contains dairy if made with milk or yogurt; oats may have wheat cross-contact.",
+    },
+    {
+        "name": "Peanut Butter Overnight Oats",
+        "ingredients": "Rolled oats, milk or soy drink, peanut butter, and berries",
+        "why": "Easy to prep ahead for a filling practice-day snack.",
+        "allergy_notes": "Contains peanuts; check oats for gluten cross-contact.",
+    },
+    {
+        "name": "Yogurt Fruit Power Bowl",
+        "ingredients": "Greek yogurt, berries, banana, and pumpkin seeds",
+        "why": "A no-blender option with protein, fruit, and crunch.",
+        "allergy_notes": "Contains dairy; pumpkin seeds may not fit every allergy plan.",
+    },
+]
+
 RECOMMENDATION_KEYWORDS = {
     "whey", "isolate", "casein", "protein", "plant", "vegan", "mass", "gainer",
     "creatine", "pre-workout", "preworkout", "energy", "caffeine", "bcaa", "eaa",
@@ -776,25 +797,56 @@ def build_ingredient_details(all_ingredients: list[str], bad_terms: list[str], r
     return details
 
 
-def calculate_label_score(matched, bad_ingredients, good_ingredients, has_proprietary_blend) -> dict:
-    if bad_ingredients:
-        return {
-            "score": 0,
-            "tier": "HIGH RISK",
-            "disclaimer": "Banned term(s) detected on visible label. Contamination risk is always higher in unverified products.",
-        }
-    score = 50 + (40 if matched else 0) + min(len(good_ingredients) * 2, 10) - (20 if has_proprietary_blend else 0)
-    score = max(5, min(score, 95))
-    tier = "LOW LABEL RISK" if score >= 85 else ("CAUTION — UNVERIFIED" if score >= 45 else "ELEVATED CAUTION")
+def calculate_label_score(
+    matched,
+    bad_ingredients,
+    good_ingredients,
+    has_proprietary_blend,
+    risk_ingredients=None,
+    readable=True,
+) -> dict:
+    score = 60
+    factors = [{"label": "Starting label score", "points": 60, "reason": "Every scan starts at 60 points."}]
+    if matched:
+        score += 25
+        factors.append({"label": "Exact certification match", "points": 25, "reason": "The brand and product matched a connected registry."})
+    elif readable:
+        score -= 15
+        factors.append({"label": "No exact certification match", "points": -15, "reason": "No exact brand and product match was found."})
+    else:
+        score -= 20
+        factors.append({"label": "Label could not be fully read", "points": -20, "reason": "A full readable label is needed to check the product and ingredients."})
+
+    good_count = min(len(set(good_ingredients or [])), 5)
+    if good_count:
+        points = good_count * 3
+        score += points
+        factors.append({"label": "Recognized ingredients", "points": points, "reason": f"{good_count} recognized ingredient(s) added 3 points each."})
+
+    bad_count = len(set(bad_ingredients or []))
+    if bad_count:
+        points = -min(bad_count * 60, 100)
+        score += points
+        factors.append({"label": "Flagged ingredients", "points": points, "reason": f"{bad_count} flagged ingredient(s) were detected on the visible label."})
+
+    risk_count = min(len(set(risk_ingredients or [])), 3)
+    if risk_count:
+        points = -risk_count * 10
+        score += points
+        factors.append({"label": "Ingredients needing review", "points": points, "reason": f"{risk_count} stimulant or botanical ingredient(s) need trainer review."})
+
+    if has_proprietary_blend:
+        score -= 10
+        factors.append({"label": "Proprietary blend", "points": -10, "reason": "Exact ingredient amounts are hidden."})
+
+    score = max(0, min(score, 100))
+    tier = "STRONG LABEL SIGNAL" if score >= 80 else ("MIXED LABEL SIGNAL" if score >= 50 else "LOW LABEL SIGNAL")
     return {
         "score": score,
         "tier": tier,
-        "disclaimer": (
-            "Label screening score reflects visible text & registry status only. "
-            "Contamination with undeclared substances is always a risk—especially with proprietary blends or uncertified tubs."
-        ),
+        "factors": factors,
+        "disclaimer": "This is a label and registry screening score, not a guarantee that a product is safe or free from contamination.",
     }
-
 
 def _safe_float(val, default=0.0) -> float:
     try:
@@ -983,10 +1035,13 @@ def recheck():
     product = str(d.get("product") or "").strip()
     bad_terms = d.get("flagged_terms") or []
     good_terms = d.get("good_ingredients") or []
+    risk_terms = d.get("risk_terms") or []
     has_prop = bool(d.get("has_proprietary_blend", False))
 
     matched = match_registry_structured(brand, product)
-    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
+    readable = bool(brand and product) and bool(d.get("label_readable", True))
+    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable)
+    verified = bool(matched and not bad_terms and readable)
 
     if bad_terms:
         status, headline, message = "RED", "BANNED INGREDIENT FOUND", "A flagged or prohibited ingredient was detected. Do not use this product; ask your trainer."
@@ -1002,6 +1057,7 @@ def recheck():
 
     return jsonify({
         "status": status,
+        "verified": verified,
         "headline": headline,
         "message": message,
         "detected_brand": brand,
@@ -1056,8 +1112,8 @@ def scan():
 
     readable = bool(brand and product and ing_text) and not bool(vision.get("unreadable", False))
     matched = match_registry_structured(brand, product) if readable else None
-    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop)
-    recommendations = get_recommendations(ing_text, brand, product, limit=3, flagged_terms=bad_terms) if bad_terms or not matched else []
+    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable)
+    recommendations = get_recommendations(ing_text, brand, product, limit=3, flagged_terms=bad_terms)
 
     user = current_user()
     today = datetime.now().strftime("%Y-%m-%d")
@@ -1132,8 +1188,10 @@ def scan():
             conn.commit()
         review_share_url = f"{request.host_url.rstrip('/')}/trainer/{share_token}"
 
+    verified = bool(matched and not bad_terms and readable)
     return jsonify({
         "status": status,
+        "verified": verified,
         "headline": headline,
         "message": message,
         "detected_brand": brand,
@@ -1149,6 +1207,7 @@ def scan():
         "proprietary_blend_warning": "This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer." if has_prop else None,
         "screening_score": screening_score,
         "recommendations": recommendations[:3],
+        "homemade_alternatives": HOMEMADE_ALTERNATIVES,
         "food_alternatives": food_alternatives,
         "food_swaps": food_swaps,
         "intake_warning": intake_warning,

@@ -200,86 +200,45 @@ async function saveSport() {
 }
 
 function renderScanResult(d) {
-  const cls = d.status === "GREEN" ? "status-green" : d.status === "RED" ? "status-red" : "status-yellow";
+  const verified = typeof d.verified === "boolean" ? d.verified : d.status === "GREEN";
+  const statusClass = verified ? "status-green" : d.status === "RED" ? "status-red" : "status-yellow";
   const registry = d.registry_match;
-  const groups = {
-    good: (d.ingredient_details || []).filter((item) => item.status === "good"),
-    caution: (d.ingredient_details || []).filter((item) => item.status === "caution"),
-    bad: (d.ingredient_details || []).filter((item) => item.status === "bad"),
-    other: (d.ingredient_details || []).filter((item) => item.status === "other"),
-  };
-  const renderIngredients = (label, icon, css, rows) => rows.length
-    ? `<div style="margin-top:10px;"><b class="${css}">${icon} ${label}</b>${rows.map((item) => `<div class="ingredient-row"><div class="ingredient-name">${escapeHTML(item.name)}</div><div class="ingredient-note">${escapeHTML(item.note)}</div></div>`).join("")}</div>`
-    : "";
-  const renderSpotlight = (title, rows, kind, emptyText) => {
-    const shown = rows.slice(0, 3);
-    const extra = rows.slice(3);
-    const ingredientRows = (items, offset = 0) => items.map((item, index) =>
-      `<div class="spotlight-ingredient"><span class="spotlight-number">${String(index + offset + 1).padStart(2, "0")}</span><div><div class="spotlight-name">${escapeHTML(item.name)}</div><div class="spotlight-note">${escapeHTML(item.note)}</div></div></div>`
-    ).join("");
-    return `<section class="scan-spotlight ${kind}">
-      <div class="scan-spotlight-head"><div class="scan-spotlight-title"><span class="scan-spotlight-icon">${kind === "bad" ? "!" : "+"}</span>${title}</div><span class="scan-count">${rows.length} FOUND</span></div>
-      ${rows.length ? ingredientRows(shown) : `<div class="spotlight-note">${emptyText}</div>`}
-      ${extra.length ? `<details class="spotlight-more"><summary>Show ${extra.length} more ingredient${extra.length === 1 ? "" : "s"}</summary><div class="scan-extra-ingredients">${ingredientRows(extra, 3)}</div></details>` : ""}
-    </section>`;
-  };
-  const recs = d.recommendations || [];
-  const recHtml = recs.length
-    ? `<div style="margin-top:12px;"><b>Verified alternatives</b>${recs.slice(0, 3).map((item) => `<div class="food-row"><b>${escapeHTML(item.brand)} ${escapeHTML(item.product_name)}</b><div class="small-note">${escapeHTML(item.certifier)} · ${escapeHTML((item.shared_ingredients || []).join(", "))}</div></div>`).join("")}</div>`
-    : "";
-  const food = d.food_alternatives || {};
-  const foodHtml = [...(food.low_risk || []), ...(food.watch || [])].length
-    ? `<div style="margin-top:12px;"><b>Whole-food alternatives</b>${[...(food.low_risk || []), ...(food.watch || [])].map((item) => `<div class="food-row"><b>${escapeHTML(item.food)}</b><div class="small-note">${escapeHTML(item.why)} Allergy notes: ${escapeHTML(item.allergy_notes)}</div></div>`).join("")}</div>`
-    : "";
-  const certHtml = registry
-    ? `<div class="small-note" style="margin-top:8px;">${escapeHTML(registry.brand)} ${escapeHTML(registry.product_name)} · ${escapeHTML(registry.certifier)} · Checked ${escapeHTML(registry.last_checked)}${registry.official_url ? ` · <a href="${escapeHTML(registry.official_url)}" target="_blank" rel="noopener noreferrer">Official listing</a>` : ""}</div>`
-    : "";
-  const reviewHtml = d.trainer_share_url
-    ? `<div style="margin-top:12px;"><b>Ask your trainer</b><input id="trainerShareLink" readonly value="${escapeHTML(d.trainer_share_url)}"/><button type="button" class="btn btn-dark btn-sm" onclick="copyTrainerLink()">Copy share link</button></div>`
-    : currentUser?.role === "athlete" ? `<button type="button" class="btn btn-dark" style="margin-top:10px;" onclick="createTrainerLink()">Ask my trainer about this product</button>` : "";
-  const scoutNote = d.status === "GREEN"
-    ? "Nice work checking the tub before it joins your routine."
-    : d.status === "RED"
-      ? "Great catch. Keep this one on the bench and ask your trainer."
-      : "Good call checking first. Your trainer can help with the next step.";
-  const emblem = d.status === "GREEN" ? "&#10003;" : d.status === "RED" ? "!" : "?";
-  const labelReadable = d.label_readable !== false;
-  const labelStatus = d.label_readable === false ? "RE-READ LABEL" : "LABEL READ";
+  const scoreInfo = d.screening_score || {};
+  const score = Math.max(0, Math.min(100, Number(scoreInfo.score) || 0));
+  const factors = scoreInfo.factors || [];
+  const factorHtml = factors.map((factor) => {
+    const points = Number(factor.points) || 0;
+    const tone = points > 0 ? "positive" : points < 0 ? "negative" : "neutral";
+    return `<div class="score-factor"><span class="factor-points ${tone}">${points > 0 ? "+" : ""}${points}</span><div><b>${escapeHTML(factor.label)}</b><small>${escapeHTML(factor.reason)}</small></div></div>`;
+  }).join("");
+  const alternatives = (d.recommendations || []).slice(0, 3);
+  const alternativesHtml = alternatives.length ? alternatives.map((item, index) => {
+    const similar = (item.shared_ingredients || []).slice(0, 3).join(", ") || "Similar supplement type";
+    const certName = item.certifier || "Certification registry";
+    const certLower = certName.toLowerCase();
+    const officialUrl = certLower.includes("nsf") ? "https://www.nsfsport.com/certified-products/" : certLower.includes("bscg") ? "https://www.bscg.org/certified-drug-free-database" : "https://sport.wetestyoutrust.com/supplement-search";
+    return `<article class="simple-alt"><span class="alt-number">0${index + 1}</span><div class="alt-main"><b>${escapeHTML(item.brand)} ${escapeHTML(item.product_name)}</b><small>${escapeHTML(certName)} | Similar: ${escapeHTML(similar)}</small></div><a href="${officialUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHTML(certName)} official listing">&rarr;</a></article>`;
+  }).join("") : `<p class="simple-empty">No close registry alternatives were found for this label.</p>`;
+  const homemade = (d.homemade_alternatives || []).slice(0, 3);
+  const homemadeHtml = homemade.map((item, index) => `<article class="simple-alt homemade-alt"><span class="alt-number">0${index + 1}</span><div class="alt-main"><b>${escapeHTML(item.name)}</b><small>${escapeHTML(item.ingredients)}</small><small>${escapeHTML(item.why)} Allergy note: ${escapeHTML(item.allergy_notes)}</small></div></article>`).join("");
+  const certHtml = registry ? `<div class="simple-cert">Registry record: ${escapeHTML(registry.certifier)} | Checked ${escapeHTML(registry.last_checked)}${registry.official_url ? ` | <a href="${escapeHTML(registry.official_url)}" target="_blank" rel="noopener noreferrer">Official listing</a>` : ""}</div>` : "";
+  const reviewHtml = d.trainer_share_url ? `<div class="simple-extra"><b>Trainer review link</b><input id="trainerShareLink" readonly value="${escapeHTML(d.trainer_share_url)}"/><button type="button" class="btn btn-dark btn-sm" onclick="copyTrainerLink()">Copy link</button></div>` : currentUser?.role === "athlete" ? `<button type="button" class="btn btn-dark btn-sm" style="margin-top:8px;" onclick="createTrainerLink()">Ask my trainer</button>` : "";
   $("scanResult").classList.remove("hidden");
   $("scanResult").innerHTML = `
-    <div class="card verdict-card ${cls}" style="margin:0;">
-      <div class="scan-report-head">
-        <div class="scan-emblem">${emblem}</div>
-        <div><span class="scan-eyebrow">AVOUCH SCOUT REPORT</span><strong class="scan-verdict">${escapeHTML(d.headline)}</strong></div>
-      </div>
-      <div class="scan-message">${escapeHTML(d.message)}</div>
-      <div class="scan-coach-note"><span class="note-star">&#10022;</span><span>${scoutNote}</span></div>
-      <div class="scan-checkpoints" aria-label="Scan checkpoints">
-        <div class="scan-checkpoint"><b>&#10003;</b> 01 PHOTOS</div>
-        <div class="scan-checkpoint ${labelReadable ? "" : "needs-attention"}"><b>${labelReadable ? "&#10003;" : "!"}</b> 02 ${labelStatus}</div>
-        <div class="scan-checkpoint ${registry ? "" : "needs-attention"}"><b>${registry ? "&#10003;" : "?"}</b> 03 ${registry ? "MATCH" : "NO MATCH"}</div>
-      </div>
+    <div class="card simple-result ${statusClass}" style="margin:0;">
+      <div class="simple-verdict-top"><span class="verified-badge ${verified ? "yes" : "no"}">${verified ? "&#10003; VERIFIED" : "&#10005; NOT VERIFIED"}</span><span class="simple-product">${escapeHTML(`${d.detected_brand || ""} ${d.detected_product || ""}`.trim())}</span></div>
+      <p class="simple-message">${escapeHTML(d.message)}</p>
       ${certHtml}
-      ${d.intake_warning ? `<div class="card status-yellow" style="margin-top:10px;">${escapeHTML(d.intake_warning)}${d.over_limit_products?.length ? `<div class="small-note">Products: ${escapeHTML(d.over_limit_products.join(", "))}</div>` : ""}</div>` : ""}
-      ${d.proprietary_blend_warning ? `<div class="card status-yellow" style="margin-top:8px;">${escapeHTML(d.proprietary_blend_warning)}</div>` : ""}
-      <div class="scan-spotlights">
-        ${renderSpotlight("GOOD TEAMMATES", groups.good, "good", labelReadable ? "No familiar performance-support ingredients were highlighted from this label." : "The label was hard to read, so ingredient screening is incomplete.")}
-        ${renderSpotlight("RED FLAGS", groups.bad, "bad", labelReadable ? "No flagged ingredients were detected in the visible ingredient list." : "The label was hard to read; a clean screen cannot be confirmed.")}
-      </div>
-      ${renderIngredients("Needs trainer review", "!", "status-yellow", groups.caution)}
-      ${groups.other.length ? `<details style="margin-top:10px;"><summary class="small-note">Other label ingredients (${groups.other.length})</summary>${renderIngredients("Label list", "&#8226;", "", groups.other)}</details>` : ""}
-      ${recs.length ? recHtml : ""}
-      ${foodHtml}
-
-      <div class="scan-result-actions" style="display:flex; gap:6px;">
-        <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
-        <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
-      </div>
-      <label class="small-note">Lot / batch photo (optional)<input type="file" id="lotImageInput" accept="image/jpeg,image/png,image/webp" capture="environment" /></label>
-      <div id="lotResult" style="font-size:0.78rem; margin-top:6px;"></div>
-      ${reviewHtml}
-      ${currentUser?.role === "athlete" ? `<label class="small-note" style="display:block;margin-top:10px;"><input type="checkbox" id="doctorRecommended" style="width:auto; margin:0 6px 0 0;"/>My doctor recommended this</label><button class="btn btn-grad" style="margin-top:10px;" onclick="logLastScan()">+ Save photo and servings to today</button>` : ""}
-      <details style="margin-top:12px;"><summary class="small-note">Correct a misread product name</summary><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;"><input type="text" id="editBrand" value="${escapeHTML(d.detected_brand)}" placeholder="Brand"/><input type="text" id="editProduct" value="${escapeHTML(d.detected_product)}" placeholder="Product"/></div><button type="button" class="btn btn-dark btn-sm" onclick="recheckMatch()">Re-check match</button></details>
+      <section class="score-panel"><div class="score-overview"><div class="score-ring" style="--score:${score}%;--score-color:${score >= 80 ? "#4ade80" : score >= 50 ? "#fbbf24" : "#f87171"}"><span>${score}<small>%</small></span></div><div><b>LABEL SAFETY SCORE</b><strong>${escapeHTML(scoreInfo.tier || "SCREENING ESTIMATE")}</strong><small>Why points changed</small></div></div>
+        <div class="score-factors">${factorHtml}</div>
+        <p class="score-disclaimer">${escapeHTML(scoreInfo.disclaimer || "This label score is a screening estimate, not a safety guarantee.")}</p>
+      </section>
+      ${d.intake_warning ? `<div class="simple-warning">${escapeHTML(d.intake_warning)}${d.over_limit_products?.length ? ` | Products: ${escapeHTML(d.over_limit_products.join(", "))}` : ""}</div>` : ""}
+      ${d.proprietary_blend_warning ? `<div class="simple-warning">${escapeHTML(d.proprietary_blend_warning)}</div>` : ""}
+      <section class="simple-section"><h3>VERIFIED ALTERNATIVES (${alternatives.length}/3)</h3><p class="simple-section-note">Matched by label ingredients or supplement type.</p>${alternativesHtml}</section>
+      <section class="simple-section"><h3>3 HOMEMADE ALTERNATIVES</h3><p class="simple-section-note">Simple food-based options to make at home.</p>${homemadeHtml}</section>
+      <section class="simple-section lot-section"><h3>CHECK LOT CODE</h3><p class="simple-section-note">Type the batch code or add a clear photo.</p><div class="lot-entry"><input type="text" id="lotCodeInput" placeholder="Lot / batch code" style="margin:0;"/><button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify</button></div><label class="small-note">Lot code photo<input type="file" id="lotImageInput" accept="image/jpeg,image/png,image/webp" capture="environment"/></label><div id="lotResult" class="lot-result"></div></section>
+      <details class="simple-more"><summary>More scan options</summary>${reviewHtml}${currentUser?.role === "athlete" ? `<label class="small-note doctor-check"><input type="checkbox" id="doctorRecommended"/> My doctor recommended this</label><button class="btn btn-grad" style="margin-top:8px;" onclick="logLastScan()">Save scan to today</button>` : ""}<details><summary>Ingredient notes</summary>${(d.ingredient_details || []).map((item) => `<div class="ingredient-row"><b>${escapeHTML(item.name)}</b><div class="ingredient-note">${escapeHTML(item.note)}</div></div>`).join("")}</details><details><summary>Correct a misread product name</summary><div class="edit-product-row"><input type="text" id="editBrand" value="${escapeHTML(d.detected_brand)}" placeholder="Brand"/><input type="text" id="editProduct" value="${escapeHTML(d.detected_product)}" placeholder="Product"/></div><button type="button" class="btn btn-dark btn-sm" onclick="recheckMatch()">Re-check match</button></details></details>
     </div>`;
 }
 
@@ -321,7 +280,9 @@ async function recheckMatch() {
       body: JSON.stringify({
         brand,
         product,
+        label_readable: lastScanResult.label_readable !== false,
         flagged_terms: lastScanResult.flagged_terms || [],
+        risk_terms: lastScanResult.risk_terms || [],
         good_ingredients: lastScanResult.good_ingredients || [],
         has_proprietary_blend: lastScanResult.has_proprietary_blend || false,
       }),
