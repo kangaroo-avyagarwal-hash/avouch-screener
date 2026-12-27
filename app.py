@@ -80,8 +80,6 @@ BANNED_TERMS = {
     "synephrine", "higenamine", "oxilofrine", "b-methylphenethylamine", "bmpea",
 }
 
-RISK_TERMS = set(RISK_INGREDIENT_INFO)
-
 INGREDIENT_INFO = {
     "creatine": "Supports short, high-intensity bursts & strength recovery.",
     "creatine monohydrate": "Gold-standard form for power and muscle energy.",
@@ -110,6 +108,7 @@ RISK_INGREDIENT_INFO = {
     "yohimbe": ("Caution", "Stimulant botanical with medication and eligibility concerns."),
     "yohimbine": ("Caution", "Stimulant ingredient; verify eligibility with your trainer."),
 }
+RISK_TERMS = set(RISK_INGREDIENT_INFO)
 
 BANNED_NOTES = {
     "DMAA": "Prohibited stimulant associated with serious health risks and positive drug tests.",
