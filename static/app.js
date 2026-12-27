@@ -211,6 +211,18 @@ function renderScanResult(d) {
   const renderIngredients = (label, icon, css, rows) => rows.length
     ? `<div style="margin-top:10px;"><b class="${css}">${icon} ${label}</b>${rows.map((item) => `<div class="ingredient-row"><div class="ingredient-name">${escapeHTML(item.name)}</div><div class="ingredient-note">${escapeHTML(item.note)}</div></div>`).join("")}</div>`
     : "";
+  const renderSpotlight = (title, rows, kind, emptyText) => {
+    const shown = rows.slice(0, 3);
+    const extra = rows.slice(3);
+    const ingredientRows = (items, offset = 0) => items.map((item, index) =>
+      `<div class="spotlight-ingredient"><span class="spotlight-number">${String(index + offset + 1).padStart(2, "0")}</span><div><div class="spotlight-name">${escapeHTML(item.name)}</div><div class="spotlight-note">${escapeHTML(item.note)}</div></div></div>`
+    ).join("");
+    return `<section class="scan-spotlight ${kind}">
+      <div class="scan-spotlight-head"><div class="scan-spotlight-title"><span class="scan-spotlight-icon">${kind === "bad" ? "!" : "+"}</span>${title}</div><span class="scan-count">${rows.length} FOUND</span></div>
+      ${rows.length ? ingredientRows(shown) : `<div class="spotlight-note">${emptyText}</div>`}
+      ${extra.length ? `<details class="spotlight-more"><summary>Show ${extra.length} more ingredient${extra.length === 1 ? "" : "s"}</summary><div class="scan-extra-ingredients">${ingredientRows(extra, 3)}</div></details>` : ""}
+    </section>`;
+  };
   const recs = d.recommendations || [];
   const recHtml = recs.length
     ? `<div style="margin-top:12px;"><b>Verified alternatives</b>${recs.slice(0, 3).map((item) => `<div class="food-row"><b>${escapeHTML(item.brand)} ${escapeHTML(item.product_name)}</b><div class="small-note">${escapeHTML(item.certifier)} · ${escapeHTML((item.shared_ingredients || []).join(", "))}</div></div>`).join("")}</div>`
@@ -225,24 +237,41 @@ function renderScanResult(d) {
   const reviewHtml = d.trainer_share_url
     ? `<div style="margin-top:12px;"><b>Ask your trainer</b><input id="trainerShareLink" readonly value="${escapeHTML(d.trainer_share_url)}"/><button type="button" class="btn btn-dark btn-sm" onclick="copyTrainerLink()">Copy share link</button></div>`
     : currentUser?.role === "athlete" ? `<button type="button" class="btn btn-dark" style="margin-top:10px;" onclick="createTrainerLink()">Ask my trainer about this product</button>` : "";
+  const scoutNote = d.status === "GREEN"
+    ? "Nice work checking the tub before it joins your routine."
+    : d.status === "RED"
+      ? "Great catch. Keep this one on the bench and ask your trainer."
+      : "Good call checking first. Your trainer can help with the next step.";
+  const emblem = d.status === "GREEN" ? "&#10003;" : d.status === "RED" ? "!" : "?";
+  const labelReadable = d.label_readable !== false;
+  const labelStatus = d.label_readable === false ? "RE-READ LABEL" : "LABEL READ";
   $("scanResult").classList.remove("hidden");
   $("scanResult").innerHTML = `
     <div class="card verdict-card ${cls}" style="margin:0;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:1.1rem;">${escapeHTML(d.headline)}</strong>
+      <div class="scan-report-head">
+        <div class="scan-emblem">${emblem}</div>
+        <div><span class="scan-eyebrow">AVOUCH SCOUT REPORT</span><strong class="scan-verdict">${escapeHTML(d.headline)}</strong></div>
       </div>
-      <div style="font-size:0.85rem; margin-top:6px;">${escapeHTML(d.message)}</div>
+      <div class="scan-message">${escapeHTML(d.message)}</div>
+      <div class="scan-coach-note"><span class="note-star">&#10022;</span><span>${scoutNote}</span></div>
+      <div class="scan-checkpoints" aria-label="Scan checkpoints">
+        <div class="scan-checkpoint"><b>&#10003;</b> 01 PHOTOS</div>
+        <div class="scan-checkpoint ${labelReadable ? "" : "needs-attention"}"><b>${labelReadable ? "&#10003;" : "!"}</b> 02 ${labelStatus}</div>
+        <div class="scan-checkpoint ${registry ? "" : "needs-attention"}"><b>${registry ? "&#10003;" : "?"}</b> 03 ${registry ? "MATCH" : "NO MATCH"}</div>
+      </div>
       ${certHtml}
       ${d.intake_warning ? `<div class="card status-yellow" style="margin-top:10px;">${escapeHTML(d.intake_warning)}${d.over_limit_products?.length ? `<div class="small-note">Products: ${escapeHTML(d.over_limit_products.join(", "))}</div>` : ""}</div>` : ""}
       ${d.proprietary_blend_warning ? `<div class="card status-yellow" style="margin-top:8px;">${escapeHTML(d.proprietary_blend_warning)}</div>` : ""}
-      ${renderIngredients("Good ingredients", "✓", "status-green", groups.good)}
+      <div class="scan-spotlights">
+        ${renderSpotlight("GOOD TEAMMATES", groups.good, "good", labelReadable ? "No familiar performance-support ingredients were highlighted from this label." : "The label was hard to read, so ingredient screening is incomplete.")}
+        ${renderSpotlight("RED FLAGS", groups.bad, "bad", labelReadable ? "No flagged ingredients were detected in the visible ingredient list." : "The label was hard to read; a clean screen cannot be confirmed.")}
+      </div>
       ${renderIngredients("Needs trainer review", "!", "status-yellow", groups.caution)}
-      ${renderIngredients("Flagged ingredients", "✕", "status-red", groups.bad)}
-      ${renderIngredients("Other label ingredients", "•", "", groups.other)}
+      ${groups.other.length ? `<details style="margin-top:10px;"><summary class="small-note">Other label ingredients (${groups.other.length})</summary>${renderIngredients("Label list", "&#8226;", "", groups.other)}</details>` : ""}
       ${recs.length ? recHtml : ""}
       ${foodHtml}
 
-      <div style="margin-top:10px; display:flex; gap:6px;">
+      <div class="scan-result-actions" style="display:flex; gap:6px;">
         <input type="text" id="lotCodeInput" placeholder="Lot code (optional)" style="margin:0; padding:7px 10px; font-size:0.8rem;" />
         <button type="button" class="btn btn-dark btn-sm" onclick="verifyLot()">Verify Lot</button>
       </div>

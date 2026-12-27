@@ -1138,6 +1138,7 @@ def scan():
         "message": message,
         "detected_brand": brand,
         "detected_product": product,
+        "label_readable": readable,
         "certifier": certification["certifier"] if certification else None,
         "registry_match": certification,
         "flagged_terms": bad_terms,
