@@ -473,6 +473,49 @@
     .doctor-check { display:flex; align-items:center; gap:6px; margin-top:10px; }
     .doctor-check input { width:auto; margin:0; }
     .edit-product-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px; }
+    .product-summary { display:flex; align-items:flex-start; gap:12px; }
+    .product-summary-main { min-width:0; flex:1; }
+    .product-photo { width:82px; height:102px; flex:0 0 82px; object-fit:cover; object-position:center; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:#0b0e13; }
+    .product-summary .simple-verdict-top { display:block; }
+    .product-summary .verified-badge { padding:8px 10px; font-size:.9rem; }
+    .product-summary .simple-product { max-width:none; padding-top:8px; text-align:left; font-family:"Space Grotesk",sans-serif; font-size:1rem; color:#f5f7fa; }
+    .product-summary .simple-message { margin:5px 0 0; font-size:.72rem; font-weight:600; color:#9eabbc; }
+    .product-summary .simple-cert { font-size:.62rem; }
+    .result-score { margin-top:13px; }
+    .allergy-callout { display:flex; gap:10px; align-items:center; margin-top:11px; padding:10px 11px; border:1px solid; border-radius:13px; }
+    .allergy-callout > span { display:grid; place-items:center; width:27px; height:27px; flex:0 0 27px; border-radius:9px; font-weight:900; }
+    .allergy-callout div { min-width:0; }
+    .allergy-callout b { display:block; font-size:.68rem; letter-spacing:.06em; }
+    .allergy-callout small { display:block; margin-top:2px; font-size:.67rem; line-height:1.35; }
+    .allergy-callout.danger { color:#ffb9bf; border-color:rgba(255,98,107,.3); background:rgba(255,72,86,.08); }
+    .allergy-callout.danger > span { color:#311015; background:#ff626b; }
+    .allergy-callout.clear { color:#a6f1c6; border-color:rgba(67,223,140,.24); background:rgba(67,223,140,.055); }
+    .allergy-callout.clear > span { color:#042014; background:#43df8c; }
+    .allergy-callout.muted { color:#bec9d8; border-color:rgba(148,163,184,.15); background:rgba(148,163,184,.04); }
+    .allergy-callout.muted > span { color:#d7e2f1; background:#343e4d; }
+    .nutrient-icon { color:#a9f4dc; background:rgba(67,223,170,.11); }
+    .nutrient-line { padding:8px 0; border-top:1px solid rgba(255,255,255,.06); }
+    .nutrient-line > div:first-child { display:flex; justify-content:space-between; align-items:center; color:#eef2f7; font-size:.73rem; }
+    .nutrient-line strong { color:#f5f7fa; font-family:"Space Grotesk",sans-serif; }
+    .nutrient-line strong small { color:#8995a6; font-family:"Nunito",sans-serif; font-size:.65rem; font-weight:700; }
+    .nutrient-track { height:5px; margin-top:6px; overflow:hidden; border-radius:99px; background:#343a46; }
+    .nutrient-track i { display:block; height:100%; border-radius:inherit; }
+    .ingredient-section > h3 { margin-bottom:10px; }
+    .breakdown-columns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .breakdown-columns > div { min-width:0; }
+    .breakdown-title { display:flex; align-items:center; justify-content:space-between; padding:6px 7px; border-radius:8px; font-size:.62rem; font-weight:900; letter-spacing:.07em; }
+    .breakdown-title span { opacity:.7; }
+    .negative-title { color:#ff9da6; background:rgba(255,98,107,.08); }
+    .positive-title { color:#8beab4; background:rgba(67,223,140,.08); }
+    .label-detail-row { display:flex; align-items:flex-start; gap:7px; padding:8px 2px; border-bottom:1px solid rgba(255,255,255,.055); }
+    .detail-dot { display:grid; place-items:center; width:19px; height:19px; flex:0 0 19px; border-radius:7px; font-size:.65rem; font-weight:900; }
+    .detail-dot.bad { color:#ffb9bf; background:rgba(255,98,107,.14); }
+    .detail-dot.good { color:#a6f1c6; background:rgba(67,223,140,.12); }
+    .label-detail-row b { display:block; color:#e8edf4; font-size:.67rem; }
+    .label-detail-row small { display:block; margin-top:2px; color:#8f9bad; font-size:.59rem; line-height:1.35; }
+    .detail-empty { padding:9px 2px; color:#8995a6; font-size:.64rem; line-height:1.4; }
+    .alternative-allergy { color:#8fd7c3 !important; }
+    @media (max-width:380px) { .product-photo { width:64px; height:84px; flex-basis:64px; } .breakdown-columns { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion: no-preference) {
       .scan-emblem { animation: scout-pop .42s cubic-bezier(.2,.8,.2,1) both; }
       @keyframes scout-pop { from { transform:scale(.72) rotate(-12deg); opacity:.25; } to { transform:scale(1) rotate(0); opacity:1; } }
@@ -503,6 +546,13 @@
             <option value="coach">Coach (Create Team Code)</option>
           </select>
           <input type="text" id="authTeamCode" class="hidden" maxlength="6" placeholder="6-Char Team Code" style="text-transform:uppercase; font-family:monospace;" />
+          <div id="athleteSetupFields" class="hidden">
+            <label class="small-note" for="signupAge">Player age</label>
+            <input type="number" id="signupAge" min="1" max="100" placeholder="Age" />
+            <label class="small-note" for="signupAllergies">Allergies (comma separated)</label>
+            <input type="text" id="signupAllergies" maxlength="400" placeholder="e.g. peanuts, milk, sesame" />
+            <div class="small-note">We’ll flag these when they appear in a scanned label.</div>
+          </div>
           <button type="submit" class="btn btn-grad" id="authSubmitBtn">Log In</button>
         </form>
       </div>
@@ -617,6 +667,9 @@
           <input type="number" id="ageYears" min="1" max="100" placeholder="Enter age (1–100)" onchange="saveAge()" />
           <div id="ageLimitNote" class="small-note status-yellow hidden" style="margin-bottom:8px;">Enter your age to set the correct general caffeine and zinc limits.</div>
           <div class="small-note" style="margin-bottom:12px;">General guidance: avoid caffeine under 12, keep ages 12–18 at or below 100 mg/day, and adults at or below 400 mg/day. Zinc upper limits include food and all supplements; this tracker only counts logged supplements.</div>
+          <label for="allergiesText" style="font-weight:800;">My allergies</label>
+          <input type="text" id="allergiesText" maxlength="400" placeholder="e.g. peanuts, milk, sesame" onchange="saveAllergies()" />
+          <div class="small-note" style="margin-bottom:12px;">Use commas between allergies. Avouch checks visible label ingredients and allergen statements.</div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <span style="font-weight:800;">Daily Thresholds</span>
             <select id="sportSelect" style="width:auto; margin:0; padding:5px 8px; font-size:0.76rem;" onchange="saveSport()"></select>

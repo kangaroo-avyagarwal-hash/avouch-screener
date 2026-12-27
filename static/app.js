@@ -2,6 +2,7 @@ let currentUser = null;
 let authMode = "login";
 let lastScanResult = null;
 let lastScanPhotos = null;
+let lastScanPhotoUrl = null;
 let trainerPoll = null;
 const $ = (id) => document.getElementById(id);
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -15,6 +16,7 @@ function setAuthMode(mode) {
   $("authName").classList.toggle("hidden", mode === "login");
   $("authRole").classList.toggle("hidden", mode === "login");
   $("authSubmitBtn").textContent = mode === "login" ? "Log In" : "Create Account";
+  $("athleteSetupFields").classList.toggle("hidden", mode !== "signup" || $("authRole").value !== "athlete");
   $("authError").classList.add("hidden");
   toggleTeamCode();
 }
@@ -22,6 +24,8 @@ function setAuthMode(mode) {
 function toggleTeamCode() {
   const show = authMode === "signup" && $("authRole").value === "athlete";
   $("authTeamCode").classList.toggle("hidden", !show);
+  $("athleteSetupFields").classList.toggle("hidden", !show);
+  $("signupAge").required = show;
 }
 
 function switchTab(tabId) {
@@ -114,6 +118,10 @@ $("authForm").addEventListener("submit", async (e) => {
     payload.name = $("authName").value.trim();
     payload.role = $("authRole").value;
     payload.team_code = $("authTeamCode").value.trim().toUpperCase();
+    if (payload.role === "athlete") {
+      payload.age_years = Number($("signupAge").value);
+      payload.allergies = $("signupAllergies").value.trim();
+    }
   }
   try {
     const data = await api(authMode === "login" ? "/auth/login" : "/auth/signup", {
@@ -163,6 +171,7 @@ async function loadSettings() {
       .map(([k, v]) => `<option value="${k}" ${k === data.thresholds.sport ? "selected" : ""}>${v.label}</option>`)
       .join("");
     $("ageYears").value = data.thresholds.age_years || "";
+    $("allergiesText").value = data.profile?.allergies_text || "";
     $("ageLimitNote").classList.toggle("hidden", !data.thresholds.age_required);
     $("sportSelect").classList.toggle("hidden", currentUser?.role === "coach");
     renderFoodGuide(data.food_alternatives || {});
@@ -178,6 +187,14 @@ async function saveAge() {
     body: JSON.stringify({ age_years: age }),
   });
   await loadLogs();
+}
+
+async function saveAllergies() {
+  await api("/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ allergies: $("allergiesText").value.trim() }),
+  });
 }
 
 function renderFoodGuide(data) {
@@ -206,6 +223,21 @@ function renderScanResult(d) {
   const scoreInfo = d.screening_score || {};
   const score = Math.max(0, Math.min(100, Number(scoreInfo.score) || 0));
   const scoreColor = score >= 80 ? "#4ade80" : score >= 50 ? "#fbbf24" : "#f87171";
+  const profileAllergies = d.profile_allergies || [];
+  const allergyAlerts = d.allergy_alerts || [];
+  const allergyHtml = allergyAlerts.length
+    ? `<div class="allergy-callout danger"><span>!</span><div><b>PERSONAL ALLERGEN MATCH</b><small>${escapeHTML(allergyAlerts.join(", "))} matched visible label text. Check with your care team before use.</small></div></div>`
+    : d.label_readable === false && profileAllergies.length
+      ? `<div class="allergy-callout muted"><span>!</span><div><b>ALLERGY CHECK INCOMPLETE</b><small>The label wasn’t clear enough to check for ${escapeHTML(profileAllergies.join(", "))}.</small></div></div>`
+    : profileAllergies.length
+      ? `<div class="allergy-callout clear"><span>✓</span><div><b>NO SAVED ALLERGEN MATCH</b><small>Checked this label for ${escapeHTML(profileAllergies.join(", "))}.</small></div></div>`
+      : `<div class="allergy-callout muted"><span>i</span><div><b>PERSONAL ALLERGY CHECK</b><small>Add allergies in your player profile to personalize this scan.</small></div></div>`;
+  const scoreDetails = d.ingredient_details || [];
+  const labelRows = (items, good, empty) => items.length ? items.slice(0, 3).map((item) => `<div class="label-detail-row"><span class="detail-dot ${good ? "good" : "bad"}">${good ? "✓" : "!"}</span><span><b>${escapeHTML(item.name)}</b><small>${escapeHTML(item.note)}</small></span></div>`).join("") : `<div class="detail-empty">${empty}</div>`;
+  const negatives = scoreDetails.filter((item) => ["bad", "caution"].includes(item.status));
+  const positives = scoreDetails.filter((item) => item.status === "good");
+  const dailyTotals = d.daily_totals || {};
+  const dailyBar = (label, amount, max) => { const pct = max > 0 ? Math.min(100, Math.round((Number(amount) || 0) / max * 100)) : 0; return `<div class="nutrient-line"><div><b>${label}</b><strong>${Math.round((Number(amount) || 0) * 10) / 10} <small>/ ${max || "—"} mg</small></strong></div><div class="nutrient-track"><i style="width:${pct}%;background:${pct >= 100 ? "#ff626b" : pct >= 75 ? "#ffd34e" : "#43dfaa"}"></i></div></div>`; };
   const factors = scoreInfo.factors || [];
   const factorHtml = factors.map((factor) => {
     const points = Number(factor.points) || 0;
@@ -227,14 +259,15 @@ function renderScanResult(d) {
   $("scanResult").classList.remove("hidden");
   $("scanResult").innerHTML = `
     <div class="card simple-result ${statusClass}" style="margin:0;">
-      <div class="simple-verdict-top"><span class="verified-badge ${verified ? "yes" : "no"}"><span class="verdict-mark">${verified ? "&#10003;" : "!"}</span><span>${verified ? "VERIFIED" : "NOT VERIFIED"}<small>${verified ? "Exact registry match" : "Trainer check recommended"}</small></span></span><span class="simple-product">${escapeHTML(`${d.detected_brand || ""} ${d.detected_product || ""}`.trim())}</span></div>
-      <p class="simple-message">${escapeHTML(d.message)}</p>
-      ${certHtml}
+      <div class="product-summary">${lastScanPhotoUrl ? `<img class="product-photo" src="${escapeHTML(lastScanPhotoUrl)}" alt="Scanned front label"/>` : ""}<div class="product-summary-main"><div class="simple-verdict-top"><span class="verified-badge ${verified ? "yes" : "no"}"><span class="verdict-mark">${verified ? "&#10003;" : "!"}</span><span>${verified ? "VERIFIED" : "NOT VERIFIED"}<small>${verified ? "Exact registry match" : "Trainer check recommended"}</small></span></span><span class="simple-product">${escapeHTML(`${d.detected_brand || ""} ${d.detected_product || ""}`.trim())}</span></div><p class="simple-message">${escapeHTML(d.message)}</p>${certHtml}</div></div>
       <section class="score-panel"><div class="score-overview"><div class="score-ring" style="--score:${score}%;--score-color:${scoreColor}"><span>${score}<small>%</small></span></div><div><b>LABEL SAFETY SCORE</b><strong>${escapeHTML(scoreInfo.tier || "SCREENING ESTIMATE")}</strong><small>Based on the visible label and registry match</small></div></div>
         <div class="score-meter" role="img" aria-label="Label safety score ${score} percent"><span style="width:${score}%;background:${scoreColor}"></span></div>
         <details class="score-breakdown"><summary>Why this score?</summary><div class="score-factors">${factorHtml}</div></details>
         <p class="score-disclaimer">${escapeHTML(scoreInfo.disclaimer || "This label score is a screening estimate, not a safety guarantee.")}</p>
       </section>
+      ${allergyHtml}
+      <section class="simple-section nutrient-section"><div class="section-heading"><span class="section-icon nutrient-icon">↗</span><div><h3>TODAY’S TOTALS</h3><p class="simple-section-note">Includes this planned serving</p></div></div>${d.has_proprietary_blend ? `<div class="detail-empty">This label hides exact amounts, so we can’t total the caffeine or zinc.</div>` : `${dailyBar("Caffeine", dailyTotals.caffeine_mg, d.thresholds?.caffeine_mg)}${dailyBar("Zinc", dailyTotals.zinc_mg, d.thresholds?.zinc_mg)}`}</section>
+      <section class="simple-section ingredient-section"><h3>LABEL BREAKDOWN</h3><div class="breakdown-columns"><div><div class="breakdown-title negative-title">WATCH OUT</div>${labelRows(negatives, false, "No flagged ingredients found on the visible label.")}</div><div><div class="breakdown-title positive-title">GOOD SIGNALS</div>${labelRows(positives, true, "No recognized positives identified.")}</div></div></section>
       ${d.intake_warning ? `<div class="simple-warning">${escapeHTML(d.intake_warning)}${d.over_limit_products?.length ? ` | Products: ${escapeHTML(d.over_limit_products.join(", "))}` : ""}</div>` : ""}
       ${d.proprietary_blend_warning ? `<div class="simple-warning">${escapeHTML(d.proprietary_blend_warning)}</div>` : ""}
       <section class="simple-section alternatives-section"><div class="section-heading"><span class="section-icon verified-icon">&#10003;</span><div><h3>VERIFIED ALTERNATIVES</h3><p class="simple-section-note">${alternatives.length} of 3 found · similar label ingredients</p></div></div>${alternativesHtml}</section>
@@ -256,6 +289,8 @@ $("scanForm").addEventListener("submit", async (e) => {
   try {
     const [front, ing] = await Promise.all([compressImage(frontRaw), compressImage(ingRaw)]);
     lastScanPhotos = { front, ing };
+    if (lastScanPhotoUrl) URL.revokeObjectURL(lastScanPhotoUrl);
+    lastScanPhotoUrl = URL.createObjectURL(front);
     const fd = new FormData();
     fd.append("front_image", front);
     fd.append("ingredients_image", ing);
@@ -287,6 +322,7 @@ async function recheckMatch() {
         risk_terms: lastScanResult.risk_terms || [],
         good_ingredients: lastScanResult.good_ingredients || [],
         has_proprietary_blend: lastScanResult.has_proprietary_blend || false,
+        allergy_alerts: lastScanResult.allergy_alerts || [],
       }),
     });
     const prior = lastScanResult;

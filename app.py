@@ -111,6 +111,43 @@ RISK_INGREDIENT_INFO = {
 }
 RISK_TERMS = set(RISK_INGREDIENT_INFO)
 
+ALLERGEN_ALIASES = {
+    "peanuts": ["peanut", "peanuts", "groundnut", "arachis"],
+    "tree nuts": ["tree nut", "almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "macadamia", "brazil nut", "pine nut"],
+    "milk": ["milk", "dairy", "whey", "casein", "lactose", "milk powder"],
+    "egg": ["egg", "eggs", "albumen", "albumin"],
+    "soy": ["soy", "soya", "soybean", "soybeans"],
+    "wheat": ["wheat", "wheat flour", "wheat protein"],
+    "gluten": ["gluten", "barley", "rye", "malt"],
+    "sesame": ["sesame", "tahini"],
+    "fish": ["fish", "anchovy", "salmon", "cod", "tuna"],
+    "shellfish": ["shellfish", "shrimp", "prawn", "crab", "lobster", "crayfish"],
+}
+
+
+def parse_allergies(value: str | list | None) -> list[str]:
+    raw_parts = value if isinstance(value, list) else re.split(r"[,;\n]+", str(value or ""))
+    allergies = []
+    for part in raw_parts:
+        cleaned = clean_text(str(part))
+        if not cleaned:
+            continue
+        canonical = next((name for name, aliases in ALLERGEN_ALIASES.items() if cleaned == name or cleaned in aliases), str(part).strip())
+        if canonical.lower() not in {item.lower() for item in allergies}:
+            allergies.append(canonical)
+    return allergies[:30]
+
+
+def detect_profile_allergens(allergies: list[str] | None, label_text: str) -> list[str]:
+    normalized = f" {clean_text(label_text)} "
+    found = []
+    for allergy in allergies or []:
+        canonical = parse_allergies([allergy])[0]
+        aliases = ALLERGEN_ALIASES.get(canonical, [canonical])
+        if any(re.search(rf"(?<![a-z0-9]){re.escape(clean_text(alias))}(?![a-z0-9])", normalized) for alias in aliases):
+            found.append(canonical)
+    return found
+
 BANNED_NOTES = {
     "DMAA": "Prohibited stimulant associated with serious health risks and positive drug tests.",
     "DMHA": "Stimulant with eligibility and safety concerns; do not use without qualified review.",
@@ -172,6 +209,24 @@ HOMEMADE_ALTERNATIVES = [
         "ingredients": "Greek yogurt, berries, banana, and pumpkin seeds",
         "why": "A no-blender option with protein, fruit, and crunch.",
         "allergy_notes": "Contains dairy; pumpkin seeds may not fit every allergy plan.",
+    },
+    {
+        "name": "Rice & Black Bean Bowl",
+        "ingredients": "Rice, black beans, salsa, and avocado",
+        "why": "A filling mix of carbohydrates and plant protein for recovery.",
+        "allergy_notes": "Check packaged salsa and beans for cross-contact statements.",
+    },
+    {
+        "name": "Banana Rice Cake Stack",
+        "ingredients": "Plain rice cakes, banana, and cinnamon",
+        "why": "A quick, portable carbohydrate snack before practice.",
+        "allergy_notes": "Check rice cake packaging for cross-contact warnings.",
+    },
+    {
+        "name": "Potato & Bean Practice Bowl",
+        "ingredients": "Baked potato, black beans, and salsa",
+        "why": "Simple, filling carbohydrates with plant protein and fiber.",
+        "allergy_notes": "Check packaged salsa and beans for cross-contact statements.",
     },
 ]
 
@@ -470,7 +525,7 @@ def _extract_ingredient_set(text: str) -> set[str]:
     return tokens
 
 
-def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", exclude_name: str = "", limit: int = 3, flagged_terms: list[str] | None = None) -> list:
+def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", exclude_name: str = "", limit: int = 3, flagged_terms: list[str] | None = None, user_allergies: list[str] | None = None) -> list:
     registry = load_registry()
     ex_brand = normalize_brand(exclude_brand)
     ex_name = clean_text(exclude_name)
@@ -512,6 +567,9 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
         item_ing_text = ", ".join(str(i) for i in item_ing_list) if isinstance(item_ing_list, list) else str(item_ing_list)
         item_ing_clean = clean_text(item_ing_text)
         item_set = _extract_ingredient_set(item_ing_text)
+        matched_allergens = detect_profile_allergens(user_allergies, item_ing_text)
+        if matched_allergens:
+            continue
 
         # 1. Match on actual ingredients (higher weight)
         shared_ings = {ing for ing in target_ings if ing in item_set or (len(ing) >= 4 and ing in item_ing_clean)}
@@ -543,6 +601,8 @@ def get_recommendations(scanned_ingredients_text: str, exclude_brand: str = "", 
             "lots": item.get("lots") or [],
             "shared_ingredients": reasons,
             "match_score": score,
+            "allergens_checked": bool(user_allergies and item_ing_text),
+            "allergen_data_available": bool(item_ing_text),
         })
         if len(matches) >= limit:
             break
@@ -600,6 +660,8 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
   "product_name": "exact product name without flavor or tub weight",
   "raw_front_text": "brief text visible on the front label",
   "ingredients": ["list", "of", "all", "visible", "ingredient", "names"],
+  "declared_allergens": ["allergens explicitly named in a Contains or May Contain statement"],
+  "allergen_statement": "exact visible Contains / May Contain statement, or empty string",
   "has_proprietary_blend": true or false,
   "estimated_caffeine_mg": 0,
   "estimated_zinc_mg": 0,
@@ -608,7 +670,7 @@ Extract the information accurately into ONLY valid JSON (no markdown fences):
   "unreadable_fields": []
 }}"""
 
-    prompt += " Read the full ingredient panel visually. Do not guess missing text or amounts; use an empty ingredient list when it cannot be read. Set unreadable true if either image is too blurry, obscured, or incomplete to identify the product or ingredients. For estimated amounts, use only quantities clearly printed for one serving; use 0 when an amount is absent or hidden."
+    prompt += " Read the full ingredient panel visually. Copy allergens only when explicitly visible in a Contains or May Contain statement; do not infer or guess allergens. Do not guess missing text or amounts; use an empty ingredient list when it cannot be read. Set unreadable true if either image is too blurry, obscured, or incomplete to identify the product or ingredients. For estimated amounts, use only quantities clearly printed for one serving; use 0 when an amount is absent or hidden."
 
     payload = {
         "contents": [{
@@ -804,6 +866,7 @@ def calculate_label_score(
     has_proprietary_blend,
     risk_ingredients=None,
     readable=True,
+    allergen_alerts=None,
 ) -> dict:
     score = 60
     factors = [{"label": "Starting label score", "points": 60, "reason": "Every scan starts at 60 points."}]
@@ -838,6 +901,12 @@ def calculate_label_score(
     if has_proprietary_blend:
         score -= 10
         factors.append({"label": "Proprietary blend", "points": -10, "reason": "Exact ingredient amounts are hidden."})
+
+    allergy_count = len(set(allergen_alerts or []))
+    if allergy_count:
+        points = -min(allergy_count * 25, 75)
+        score += points
+        factors.append({"label": "Personal allergen match", "points": points, "reason": "A saved allergy matched a visible ingredient or allergen statement."})
 
     score = max(0, min(score, 100))
     tier = "STRONG LABEL SIGNAL" if score >= 80 else ("MIXED LABEL SIGNAL" if score >= 50 else "LOW LABEL SIGNAL")
@@ -876,6 +945,7 @@ def get_active_thresholds(user_id: int | None = None) -> dict:
     age = _safe_int(rows.get("age_years"), 0)
     base["age_years"] = age or None
     base["age_required"] = age <= 0
+    base["allergies"] = parse_allergies(rows.get("allergies", ""))
     if not age or age < 12:
         base["caffeine_mg"] = 0
     elif age and age <= 18:
@@ -911,11 +981,17 @@ def signup():
     password = d.get("password") or ""
     role = str(d.get("role") or "athlete").strip().lower()
     team_code_in = str(d.get("team_code") or "").strip().upper()
+    age_years = _safe_int(d.get("age_years"), 0)
+    allergies = str(d.get("allergies") or "").strip()
 
     if not name or len(name) > 100 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or not isinstance(password, str) or not 6 <= len(password) <= 256:
         return jsonify({"error": "Name, valid email, and a password (6+ chars) are required."}), 400
     if role not in ("athlete", "coach"):
         return jsonify({"error": "Role must be athlete or coach."}), 400
+    if role == "athlete" and not 1 <= age_years <= 100:
+        return jsonify({"error": "Enter your age from 1 to 100 to set your daily intake guidance."}), 400
+    if len(allergies) > 400:
+        return jsonify({"error": "Allergy notes must be 400 characters or fewer."}), 400
 
     with get_db() as conn:
         with conn.cursor() as cur:
@@ -943,6 +1019,11 @@ def signup():
                 (email, name, generate_password_hash(password), role, team_code, datetime.now().isoformat()),
             )
             user_id = cur.fetchone()["id"]
+            if role == "athlete":
+                cur.execute(
+                    "INSERT INTO user_settings (user_id, key, value) VALUES (%s, %s, %s), (%s, %s, %s)",
+                    (user_id, "age_years", str(age_years), user_id, "allergies", allergies),
+                )
         conn.commit()
 
     session["user_id"] = user_id
@@ -1040,7 +1121,8 @@ def recheck():
 
     matched = match_registry_structured(brand, product)
     readable = bool(brand and product) and bool(d.get("label_readable", True))
-    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable)
+    allergy_alerts = d.get("allergy_alerts") if isinstance(d.get("allergy_alerts"), list) else []
+    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable, allergy_alerts)
     verified = bool(matched and not bad_terms and readable)
 
     if bad_terms:
@@ -1065,6 +1147,7 @@ def recheck():
         "certifier": matched.get("certifier") or matched.get("cert") if matched else None,
         "registry_match": _certification_details(matched, brand, product),
         "screening_score": screening_score,
+        "allergy_alerts": allergy_alerts,
     })
 
 
@@ -1112,9 +1195,6 @@ def scan():
 
     readable = bool(brand and product and ing_text) and not bool(vision.get("unreadable", False))
     matched = match_registry_structured(brand, product) if readable else None
-    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable)
-    recommendations = get_recommendations(ing_text, brand, product, limit=3, flagged_terms=bad_terms)
-
     user = current_user()
     today = datetime.now().strftime("%Y-%m-%d")
     servings = max(0.25, min(20.0, _safe_float(request.form.get("servings"), 1.0)))
@@ -1133,6 +1213,14 @@ def scan():
                 existing_logs = [dict(row) for row in cur.fetchall()]
 
     thresholds = get_active_thresholds(user["id"] if user else None)
+    allergen_source = " ".join([
+        ing_text,
+        str(vision.get("allergen_statement") or ""),
+        " ".join(str(item) for item in vision.get("declared_allergens", []) if item),
+    ])
+    allergen_alerts = detect_profile_allergens(thresholds.get("allergies", []), allergen_source)
+    screening_score = calculate_label_score(matched, bad_terms, good_terms, has_prop, risk_terms, readable, allergen_alerts)
+    recommendations = get_recommendations(ing_text, brand, product, limit=3, flagged_terms=bad_terms, user_allergies=thresholds.get("allergies", []))
     totals_before = {
         "caffeine_mg": sum(_safe_float(row["caffeine_mg"]) for row in existing_logs),
         "zinc_mg": sum(_safe_float(row["zinc_mg"]) for row in existing_logs),
@@ -1202,12 +1290,17 @@ def scan():
         "flagged_terms": bad_terms,
         "risk_terms": risk_terms,
         "good_ingredients": good_terms,
+        "allergy_alerts": allergen_alerts,
+        "profile_allergies": thresholds.get("allergies", []),
         "ingredient_details": ingredient_details,
         "has_proprietary_blend": has_prop,
         "proprietary_blend_warning": "This label hides the exact amounts, so we can't total your caffeine or zinc. Ask your trainer." if has_prop else None,
         "screening_score": screening_score,
         "recommendations": recommendations[:3],
-        "homemade_alternatives": HOMEMADE_ALTERNATIVES,
+        "homemade_alternatives": [
+            item for item in HOMEMADE_ALTERNATIVES
+            if not detect_profile_allergens(thresholds.get("allergies", []), item["ingredients"])
+        ][:3],
         "food_alternatives": food_alternatives,
         "food_swaps": food_swaps,
         "intake_warning": intake_warning,
@@ -1215,6 +1308,10 @@ def scan():
         "over_limit_products": over_limit_products,
         "servings": servings,
         "nutrition_estimate": {"caffeine_mg": est_caff, "zinc_mg": est_zinc, "protein_g": est_prot},
+        "daily_totals": {
+            "caffeine_mg": totals_before["caffeine_mg"] + intake["caffeine_mg"],
+            "zinc_mg": totals_before["zinc_mg"] + intake["zinc_mg"],
+        },
         "thresholds": thresholds,
         "trainer_share_url": review_share_url,
         "review_requested": bool(review_share_url),
@@ -1426,13 +1523,16 @@ def settings(user):
             return jsonify({"error": "Invalid settings request."}), 400
         with get_db() as conn:
             with conn.cursor() as cur:
-                for k in ("sport", "age_years", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count"):
-                    if k in data and data[k] not in (None, ""):
+                for k in ("sport", "age_years", "caffeine_mg", "zinc_mg", "protein_supp_g", "non_rx_count", "allergies"):
+                    if k in data and (k == "allergies" or data[k] not in (None, "")):
                         if k == "age_years":
                             age = _safe_int(data[k], 0)
                             if not 1 <= age <= 100:
                                 return jsonify({"error": "Enter an age from 1 to 100 for age-based limits."}), 400
                             data[k] = age
+                        elif k == "allergies":
+                            if not isinstance(data[k], str) or len(data[k]) > 400:
+                                return jsonify({"error": "Allergy notes must be 400 characters or fewer."}), 400
                         cur.execute(
                             """INSERT INTO user_settings (user_id, key, value)
                                VALUES (%s, %s, %s)
@@ -1440,7 +1540,8 @@ def settings(user):
                             (user["id"], k, str(data[k])),
                         )
             conn.commit()
-    return jsonify({"thresholds": get_active_thresholds(user["id"]), "sports": SPORT_THRESHOLDS, "food_alternatives": FOOD_ALTERNATIVES})
+    thresholds = get_active_thresholds(user["id"])
+    return jsonify({"thresholds": thresholds, "sports": SPORT_THRESHOLDS, "food_alternatives": FOOD_ALTERNATIVES, "profile": {"allergies_text": ", ".join(thresholds.get("allergies", []))}})
 
 
 @app.route("/logs", methods=["GET", "POST"])
